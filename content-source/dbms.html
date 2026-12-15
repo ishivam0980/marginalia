@@ -1,0 +1,2381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DBMS — Complete Interview Guide</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f1f5f9;
+      --bg-header: rgba(255, 255, 255, 0.92);
+      --bg-code: #0f172a;
+      --text-code: #e2e8f0;
+      --border-code: #1e293b;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-text: #1e40af;
+      --hook-bg: #fefce8;
+      --hook-border: #eab308;
+      --hook-text: #713f12;
+      --table-stripe: #f8fafc;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-surface: #111827;
+      --bg-surface-alt: #1e293b;
+      --bg-header: rgba(17, 24, 39, 0.92);
+      --bg-code: #020617;
+      --text-code: #e2e8f0;
+      --border-code: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #1f2937;
+      --border-strong: #334155;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-text: #93c5fd;
+      --hook-bg: rgba(234, 179, 8, 0.1);
+      --hook-border: #ca8a04;
+      --hook-text: #fef08a;
+      --table-stripe: #162032;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-header);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem 0.65rem;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--radius-sm);
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.825rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 0.1rem;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.45rem 0.8rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-surface-alt);
+    }
+
+    .tab-btn.active {
+      color: var(--accent-text);
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .main-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3.5rem;
+    }
+
+    .section-panel {
+      display: none;
+    }
+
+    .section-panel.active {
+      display: block;
+    }
+
+    .section-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1.1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .section-heading {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .count-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .section-toggle-btn {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.9rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .section-toggle-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .q-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.2rem;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .q-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .q-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .q-title-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-text);
+      background-color: var(--accent-soft);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 0.18rem 0.5rem;
+      flex-shrink: 0;
+      margin-top: 0.12rem;
+    }
+
+    .q-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 650;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .q-prompt-extra {
+      margin-top: 0.7rem;
+      padding-left: 0.1rem;
+      color: var(--text-secondary);
+      font-size: 0.93rem;
+    }
+
+    .q-prompt-extra p {
+      margin: 0.35rem 0;
+    }
+
+    .toggle-answer-btn {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-text);
+      background-color: var(--accent-soft);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 0.4rem 0.75rem;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-answer-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .toggle-answer-btn[aria-expanded="true"] {
+      color: var(--text-secondary);
+      background-color: var(--bg-surface-alt);
+      border-color: var(--border-strong);
+    }
+
+    .answer-box {
+      margin-top: 0.95rem;
+      padding-top: 0.95rem;
+      border-top: 1px dashed var(--border-strong);
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+    }
+
+    .answer-box[hidden] {
+      display: none;
+    }
+
+    .answer-box p {
+      margin: 0 0 0.6rem;
+    }
+
+    .answer-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .answer-box ul,
+    .answer-box ol {
+      margin: 0.35rem 0 0.7rem;
+      padding-left: 1.35rem;
+    }
+
+    .answer-box li {
+      margin-bottom: 0.3rem;
+    }
+
+    .code-wrapper {
+      margin: 0.65rem 0 0.75rem;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-code);
+      border: 1px solid var(--border-code);
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.35rem 0.8rem;
+      background-color: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid var(--border-code);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .copy-code-btn {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 4px;
+      padding: 0.15rem 0.5rem;
+      cursor: pointer;
+    }
+
+    .copy-code-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    pre.code-block {
+      margin: 0;
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--text-code);
+      background-color: var(--bg-code);
+      tab-size: 4;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 0.65rem 0 0.8rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: left;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+    }
+
+    table.data-table th:last-child,
+    table.data-table td:last-child {
+      border-right: none;
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table th {
+      background-color: var(--bg-surface-alt);
+      color: var(--text-primary);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    table.data-table tbody tr:nth-child(even) {
+      background-color: var(--table-stripe);
+    }
+
+    .memory-hook {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      background-color: var(--hook-bg);
+      border-left: 4px solid var(--hook-border);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      color: var(--hook-text);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 640px) {
+      .q-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toggle-answer-btn {
+        align-self: flex-start;
+      }
+
+      .section-toolbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .section-toggle-btn {
+        width: 100%;
+        text-align: center;
+      }
+
+      .q-card {
+        padding: 0.95rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-wrap">
+          <span class="brand-tag">DBMS</span>
+          <h1 class="brand-title">Database Management Systems — Interview Guide</h1>
+        </div>
+        <button type="button" id="themeToggle" class="theme-btn" aria-label="Toggle color theme">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+      <nav class="nav-tabs" role="tablist" aria-label="DBMS Guide Sections">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-section="1">1 Must-Know Core</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-section="2">2 Output-Based/Tricky</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-section="3">3 Practical Problems</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-section="4">4 More Advanced Questions</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="appRoot" class="main-container"></main>
+
+  <script>
+    const SECTIONS_META = [
+      { id: 1, title: "1 Must-Know Core" },
+      { id: 2, title: "2 Tricky / True-False" },
+      { id: 3, title: "3 Practical Problems" },
+      { id: 4, title: "4 More Advanced Questions" }
+    ];
+
+    const GUIDE_DATA = [
+      // ==================== SECTION 1: MUST-KNOW CORE ====================
+      {
+        id: "s1-q1",
+        section: 1,
+        badge: "Q1",
+        question: "Data vs Information?",
+        answerBlocks: [
+          { type: "p", text: "Data raw facts/bits hain, khud se koi meaning nahi (2116, 2.79, 112). Jab context milta hai (weight, height, BMI columns) aur process hota hai, to wo information ban jaata hai, jisse decision lete hain." },
+          { type: "hook", text: "💡 Data + context = Information." }
+        ]
+      },
+      {
+        id: "s1-q2",
+        section: 1,
+        badge: "Q2",
+        question: "Database, DBMS aur File System me difference?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "File system: OS ki built-in cheez (.txt, .csv), koi structure ya rules nahi. Almirah me random thunse hue papers.",
+              "Database: organized, structured data (tables, rows, columns). Folders aur labels wali almirah.",
+              "DBMS: wo software jo database me add, delete, update, search karta hai (MySQL, PostgreSQL). Almirah ka wo banda jo jaanta hai kahan kya hai."
+            ]
+          },
+          { type: "p", text: "students.txt me Rahul ko dhundhna = poori file padho. DBMS me SELECT * FROM student WHERE name='Rahul' = turant." }
+        ]
+      },
+      {
+        id: "s1-q3",
+        section: 1,
+        badge: "Q3",
+        question: "DBMS vs RDBMS?",
+        answerBlocks: [
+          { type: "p", text: "DBMS general category hai. RDBMS uska ek type hai jo relational model par bana hai: data tables me, PK/FK relationships, strong constraints, SQL (MySQL, PostgreSQL, Oracle, SQL Server)." },
+          { type: "p", text: "Trap: \"DBMS relationships support nahi karta\" mat bol. Har RDBMS ek DBMS hai, har DBMS RDBMS nahi (MongoDB DBMS hai par RDBMS nahi)." }
+        ]
+      },
+      {
+        id: "s1-q4",
+        section: 1,
+        badge: "Q4",
+        question: "File system ki problems jo DBMS solve karta hai (advantages of DBMS)?",
+        answerBlocks: [
+          {
+            type: "table",
+            headers: ["File system problem", "DBMS ka solution"],
+            rows: [
+              ["Redundancy aur inconsistency", "Single copy, FK se relation, normalization"],
+              ["Data access mushkil (har naye query ke liye naya program)", "SQL aur indexes"],
+              ["Data isolation (alag files, alag formats)", "Central schema"],
+              ["Integrity problems", "Constraints: PK, FK, UNIQUE, NOT NULL, CHECK"],
+              ["Atomicity problems", "Transactions aur rollback"],
+              ["Concurrent access anomalies", "Locking / MVCC"],
+              ["Security", "Authorization, roles, GRANT, views"],
+              ["Backup aur recovery (durability)", "Logs, checkpoints, backups"]
+            ]
+          },
+          { type: "p", text: "Example: post like karne par posts.likes aur notifications dono update hone chahiye. Ek transaction me ya dono ho, ya koi nahi (atomicity). Social media file system me user, post, likes sab alag files me duplicate hote. DBMS me FK se relation, to redundancy kam." }
+        ]
+      },
+      {
+        id: "s1-q5",
+        section: 1,
+        badge: "Q5",
+        question: "Data abstraction aur uske 3 levels?",
+        answerBlocks: [
+          { type: "p", text: "Complexity chhupana, sirf relevant cheez dikhana. Swiggy me tu address daalta hai aur order karta hai, DB me data kaise store hai ye nahi jaanta." },
+          {
+            type: "table",
+            headers: ["Level", "Kya batata hai", "Kaun dekhta hai"],
+            rows: [
+              ["Physical (Internal)", "Disk par kaise stored: blocks, B+ tree, compression", "DBA / system"],
+              ["Logical (Conceptual)", "Kaunsa data, tables, relationships, constraints", "Developer / DBA"],
+              ["View (External)", "Har user group ko filtered view", "End users"]
+            ]
+          },
+          { type: "p", text: "Same DB, delivery boy ko sirf naam aur address dikhta hai, accountant ko sirf payment details." }
+        ]
+      },
+      {
+        id: "s1-q6",
+        section: 1,
+        badge: "Q6",
+        question: "Schema vs Instance? Schema ke types? \"Schema\" bolne par generally kaunsa?",
+        answerBlocks: [
+          { type: "p", text: "Schema = DB ka design/blueprint (structure, kam badalta hai). Instance = kisi particular time par actual data (snapshot, roz badalta hai). ALTER TABLE schema badalta hai. INSERT/UPDATE/DELETE instance badalte hain." },
+          { type: "p", text: "Types: Physical schema (disk par kaise), Logical schema (tables, attributes, relations, constraints), View/External schema (subschema, user-wise view). Generally \"schema\" bolne par logical schema samajhte hain." },
+          { type: "hook", text: "💡 Schema = building ka blueprint, Instance = abhi andar kaun-kaun hai." }
+        ]
+      },
+      {
+        id: "s1-q7",
+        section: 1,
+        badge: "Q7",
+        question: "Data independence? Physical vs Logical? Kaunsa harder?",
+        answerBlocks: [
+          { type: "p", text: "Ek level ka schema badlo to upar wale level ko change na karna pade." },
+          {
+            type: "ul",
+            items: [
+              "Physical data independence: internal storage badlo (HDD→SSD, index lagana, file organization) bina logical schema badle.",
+              "Logical data independence: logical schema badlo (naya column add) bina external views/applications badle."
+            ]
+          },
+          { type: "p", text: "Logical independence harder hai, kyunki applications aur views seedha logical structure par depend karte hain." }
+        ]
+      },
+      {
+        id: "s1-q8",
+        section: 1,
+        badge: "Q8",
+        question: "Data model kya hai? Types?",
+        answerBlocks: [
+          { type: "p", text: "Logical design describe karne ka tool: data, relationships, semantics, constraints. Types: Relational (tables, sabse common), ER (diagram se design), Object-oriented, Object-relational, aur semi-structured (JSON/XML). Purane hierarchical/network models bhi hain, aur NoSQL ke key-value, document, graph models (Section 4)." }
+        ]
+      },
+      {
+        id: "s1-q9",
+        section: 1,
+        badge: "Q9",
+        question: "DDL, DML, DCL, TCL?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "DDL: schema define (CREATE, ALTER, DROP, TRUNCATE)",
+              "DML: data manipulate (INSERT, UPDATE, DELETE, aur SELECT retrieve ke liye)",
+              "DCL: permissions (GRANT, REVOKE)",
+              "TCL: transactions (COMMIT, ROLLBACK, SAVEPOINT)"
+            ]
+          },
+          { type: "p", text: "SQL ek hi language me sab handle karti hai." }
+        ]
+      },
+      {
+        id: "s1-q10",
+        section: 1,
+        badge: "Q10",
+        question: "Application DB se kaise baat karti hai?",
+        answerBlocks: [
+          { type: "p", text: "Application SQL nahi bolti, to API/driver use hota hai: Java → JDBC, C/C++ → ODBC (ye language-neutral standard hai, par C/C++ me common). Node me mysql2, pg, mongoose. Prepared statements use karo, SQL injection se bachne ke liye." }
+        ]
+      },
+      {
+        id: "s1-q11",
+        section: 1,
+        badge: "Q11",
+        question: "DBA kaun hai? Roles?",
+        answerBlocks: [
+          { type: "p", text: "Poore DB ka central control. Kaam: schema definition, storage structure aur access methods (physical schema), schema modification (naya attribute), authorization (kaun kya dekhe), aur routine maintenance (backups, security patches, upgrades, performance tuning)." }
+        ]
+      },
+      {
+        id: "s1-q12",
+        section: 1,
+        badge: "Q12",
+        question: "DBMS application architecture (1, 2, 3-tier)?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "1-tier: client, app aur DB sab ek machine par (local development).",
+              "2-tier: client seedha DB server se baat karta hai (JDBC/ODBC). Business logic client me, security weak (malicious query bhej sakta hai), scaling mushkil.",
+              "3-tier: Client → Application/Backend server → DB server. Backend authentication aur business logic karta hai, DB client ke liye hidden. Better security, maintainability, scalability. Sab real web apps yahi hain."
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q13",
+        section: 1,
+        badge: "Q13",
+        question: "DBMS ke internal components?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Query processor: parser, optimizer, executor",
+              "Storage manager: buffer manager, file/index manager",
+              "Transaction manager: concurrency control manager (isolation) aur recovery manager (atomicity, durability)",
+              "Catalog/Data dictionary: metadata (tables, columns, indexes)"
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q14",
+        section: 1,
+        badge: "Q14",
+        question: "Relational model ki terminology?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Relation = table, Tuple = row, Attribute = column",
+              "Domain = attribute ke allowed values ka set",
+              "Degree = attributes ki count, Cardinality = tuples ki count",
+              "Relation schema = Student(student_id, name, branch), Instance = abhi ki rows"
+            ]
+          },
+          { type: "p", text: "Properties: duplicate tuples nahi, tuples/attributes ka order matter nahi karta, values atomic, attribute names unique." }
+        ]
+      },
+      {
+        id: "s1-q15",
+        section: 1,
+        badge: "Q15",
+        question: "Keys?",
+        answerBlocks: [
+          {
+            type: "table",
+            headers: ["Key", "Matlab"],
+            rows: [
+              ["Super key", "Attributes ka koi bhi set jo row ko uniquely identify kare (extra attributes ho sakte hain)"],
+              ["Candidate key", "Minimal super key, koi attribute hataya to unique nahi rahegi"],
+              ["Primary key", "Chuni hui candidate key, ek hi per table, NULL nahi"],
+              ["Alternate key", "Baaki candidate keys"],
+              ["Foreign key", "Doosre table ki PK/candidate key ko refer karta hai, referential integrity"],
+              ["Composite key", "2+ attributes ki key"],
+              ["Simple key", "Ek attribute ki key"],
+              ["Natural key", "Real-world meaning (email, PAN)"],
+              ["Surrogate key", "Artificial, no meaning (auto-increment id, UUID)"]
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q16",
+        section: 1,
+        badge: "Q16",
+        question: "Integrity constraints? Referential actions?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Domain: value domain ke andar (CHECK(age >= 18))",
+              "Entity integrity: PK NULL nahi ho sakti",
+              "Referential integrity: FK value ya to parent me exist kare ya NULL ho",
+              "Key constraint: PK/UNIQUE duplicate nahi"
+            ]
+          },
+          { type: "p", text: "Parent delete/update par FK action: CASCADE, SET NULL, SET DEFAULT, RESTRICT/NO ACTION. FK NULL ya duplicate ho sakti hai, aur self-referencing bhi (employee → manager)." }
+        ]
+      },
+      {
+        id: "s1-q17",
+        section: 1,
+        badge: "Q17",
+        question: "ER model: entity aur attribute types?",
+        answerBlocks: [
+          { type: "p", text: "Entity = real-world cheez, entity set = same type ki entities. Attribute types:" },
+          {
+            type: "ul",
+            items: [
+              "Simple / Composite (address = street + city + pin)",
+              "Single-valued / Multivalued (phone numbers)",
+              "Stored / Derived (age DOB se derived)",
+              "Key attribute (underlined)"
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q18",
+        section: 1,
+        badge: "Q18",
+        question: "Relationship, degree, cardinality, participation?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Degree: unary (recursive, employee manages employee), binary, ternary, n-ary.",
+              "Cardinality: 1:1, 1:N, N:1, M:N.",
+              "Participation: Total = entity set ki har entity relationship me participate karegi (double line). Partial = kuch kar bhi sakti hain, nahi bhi (single line)."
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q19",
+        section: 1,
+        badge: "Q19",
+        question: "Strong vs Weak entity?",
+        answerBlocks: [
+          { type: "p", text: "Strong: apni khud ki PK hai, attributes se hi uniquely identify. Weak: apne attributes se identify nahi ho sakti, owner entity ki PK + apna partial key (discriminator) chahiye. Weak entity identifying relationship (double diamond) se owner se judti hai, aur usme total participation hoti hai." },
+          { type: "p", text: "Example: Payment(PaymentNo) loan ke andar 1, 2, 3... Key = (LoanID, PaymentNo), to weak." },
+          { type: "p", text: "Dependency ≠ weakness. Order customer par depend karta hai par uska apna OrderID hai, to strong. Weak hona identity problem hai, existence dependency nahi. Aur ye design choice hai: Payment me global PaymentID (Razorpay jaisa) diya to strong, sirf per-loan number diya to weak." },
+          { type: "hook", text: "💡 Test: \"kya sirf apne attributes se unique ho rahi hai?\" Haan = strong, nahi = weak." }
+        ]
+      },
+      {
+        id: "s1-q20",
+        section: 1,
+        badge: "Q20",
+        question: "Specialization, Generalization, Aggregation?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Specialization: ek general entity ko sub-entities me todna (top-down). Account → Savings, Current.",
+              "Generalization: similar entities ko ek general entity me jodna (bottom-up).",
+              "Aggregation: ek relationship ko higher-level entity ki tarah treat karna, taaki wo kisi aur relationship me participate kare. Example: Employee works-on Project ko aggregate karke Manager monitors (works-on) banate hain. Ternary banate to manager har work me force hota."
+            ]
+          },
+          { type: "p", text: "Constraints: disjoint/overlapping aur total/partial." }
+        ]
+      },
+      {
+        id: "s1-q21",
+        section: 1,
+        badge: "Q21",
+        question: "ER diagram kaise banate hain (checklist)?",
+        answerBlocks: [
+          {
+            type: "ol",
+            items: [
+              "Entities (strong/weak), specialization/generalization, aggregation",
+              "Attributes aur unke types, key attributes",
+              "Relationships, strong/weak (identifying), cardinality, participation (total/partial)"
+            ]
+          },
+          { type: "p", text: "Assumptions interviewer ko bata de, aur faltu attributes mat daal warna diagram bada ho jaata hai. Notation: entity = rectangle, weak = double rectangle, attribute = ellipse, multivalued = double ellipse, derived = dashed ellipse, key = underline, partial key = dashed underline, relationship = diamond, identifying = double diamond, total = double line." }
+        ]
+      },
+      {
+        id: "s1-q22",
+        section: 1,
+        badge: "Q22",
+        question: "ER se Relational model ke rules?",
+        answerBlocks: [
+          {
+            type: "table",
+            headers: ["ER construct", "Relational mapping"],
+            rows: [
+              ["Strong entity", "Table, PK = key attribute"],
+              ["Composite attribute", "Flatten: street, city, pin"],
+              ["Multivalued attribute", "Alag table: (entity PK, value), PK dono"],
+              ["Derived attribute", "Store nahi, compute karo"],
+              ["Weak entity", "Table: owner PK + partial key = composite PK, FK to owner (ON DELETE CASCADE)"],
+              ["1:N", "FK N side table me"],
+              ["1:1", "FK kisi ek side me (total participation wali side me), ya merge"],
+              ["M:N", "Alag table, dono PKs as FK, composite PK, relationship attributes yahin"],
+              ["Unary", "Self-referencing FK (M:N ho to alag table)"],
+              ["Ternary", "Table jisme teeno ki FKs"],
+              ["Aggregation", "Relationship ka table ek entity ki tarah treat"],
+              ["Specialization", "Niche dekh"]
+            ]
+          },
+          { type: "p", text: "Specialization ke options: (a) super table + sub tables (sub ki PK = FK to super), sab cases me kaam karta hai, (b) sirf sub tables (total + disjoint ho tab), (c) ek table + type column (disjoint, NULLs), (d) ek table + flags (overlapping)." }
+        ]
+      },
+      {
+        id: "s1-q23",
+        section: 1,
+        badge: "Q23",
+        question: "Normalization kya hai? Anomalies?",
+        answerBlocks: [
+          { type: "p", text: "Relations ko tod ke redundancy kam karna aur anomalies hataana. Ye optimization isliye hai ki update/consistency easy ho, read speed ke liye nahi (joins badh sakte hain)." },
+          { type: "p", text: "Anomalies (ek jagah course aur uska teacher repeat hota ho):" },
+          {
+            type: "ul",
+            items: [
+              "Insertion: poora data nahi hai to row insert nahi hoti (student ke bina course add nahi kar sakte)",
+              "Update: ek jagah update, ek jagah miss to inconsistency",
+              "Deletion: aakhri student hataya to course ki info bhi chali gayi"
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q24",
+        section: 1,
+        badge: "Q24",
+        question: "Functional dependency, Armstrong axioms, closure?",
+        answerBlocks: [
+          { type: "p", text: "A → B: A ki value pata ho to B ki value fix hai. A determinant, B dependent. Example: course_id → course_name." },
+          {
+            type: "ul",
+            items: [
+              "Trivial: RHS ⊆ LHS ({student_id, course_id} → course_id). Non-trivial: otherwise.",
+              "Armstrong axioms (RAT): Reflexive (B ⊆ A ⇒ A→B), Augmentation (A→B ⇒ AX→BX), Transitive (A→B, B→C ⇒ A→C).",
+              "Derived: Union (X→Y, X→Z ⇒ X→YZ), Decomposition (X→YZ ⇒ X→Y, X→Z), Pseudotransitivity (X→Y, WY→Z ⇒ WX→Z).",
+              "Attribute closure X⁺: X se jo-jo determine ho sakta hai. Uses: candidate key dhundhna, FD implied hai ya nahi check karna."
+            ]
+          },
+          { type: "p", text: "Transitivity ka example: student_id → dept_id, dept_id → dept_name, to student_id → dept_name." }
+        ]
+      },
+      {
+        id: "s1-q25",
+        section: 1,
+        badge: "Q25",
+        question: "1NF, 2NF, 3NF, BCNF?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "1NF: har cell atomic, koi multivalued/repeating group nahi (ek cell me multiple courses galat).",
+              "2NF: 1NF + koi partial dependency nahi, yaani koi non-prime attribute kisi candidate key ke sirf ek hisse par depend na kare.",
+              "3NF: 2NF + koi transitive dependency nahi (Key → A → B, A, B non-prime). Formal: har non-trivial X → A me ya X superkey ho ya A prime attribute ho.",
+              "BCNF: har non-trivial X → Y me X superkey ho."
+            ]
+          },
+          { type: "p", text: "Prime attribute = kisi candidate key ka part. BCNF ⊂ 3NF ⊂ 2NF ⊂ 1NF. BCNF check: saare FDs likho, superkeys nikalo, har FD ka LHS check karo." }
+        ]
+      },
+      {
+        id: "s1-q26",
+        section: 1,
+        badge: "Q26",
+        question: "Lossless join aur dependency preservation? 3NF vs BCNF?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Lossless join: decompose karke natural join karne par original hi mile (spurious tuples nahi). R1, R2 lossless hain agar R1 ∩ R2 → R1 ya R1 ∩ R2 → R2.",
+              "Dependency preserving: saare FDs decomposed tables me bina join ke check ho sakein."
+            ]
+          },
+          { type: "p", text: "3NF decomposition hamesha lossless aur dependency preserving ho sakti hai. BCNF hamesha lossless hoti hai, par dependency preserving guarantee nahi. Isliye jab constraints bina joins ke enforce karne hon to 3NF prefer karte hain." }
+        ]
+      },
+      {
+        id: "s1-q27",
+        section: 1,
+        badge: "Q27",
+        question: "Transaction aur ACID?",
+        answerBlocks: [
+          { type: "p", text: "Transaction = logical unit of work ki instructions ka set." },
+          {
+            type: "ul",
+            items: [
+              "Atomicity: all or nothing, beech me fail hua to saare changes rollback.",
+              "Consistency: DB ek valid state se doosri valid state me jaye, koi constraint na tute.",
+              "Isolation: concurrent transactions ek doosre ko disturb na karein. Matlab ye nahi ki ek-ek karke chalein, bas result aisa ho jaise koi serial order me chale hon.",
+              "Durability: commit ke baad change permanent, crash ya power-off se na jaye."
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q28",
+        section: 1,
+        badge: "Q28",
+        question: "ACID kaun achieve karta hai?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "A + D: recovery manager (logs, undo/redo)",
+              "I: concurrency control manager (locks/MVCC)",
+              "C: constraints + application logic, aur A, I, D ka by-product"
+            ]
+          },
+          { type: "p", text: "Serial execution consistent hota hai, to serializable schedules bhi consistent rehte hain. Isi liye consistency ko serializability se jod ke dekha jaata hai." }
+        ]
+      },
+      {
+        id: "s1-q29",
+        section: 1,
+        badge: "Q29",
+        question: "Transaction states?",
+        answerBlocks: [
+          { type: "p", text: "Active (execute ho raha) → Partially Committed (last statement ho gaya, changes abhi buffer me) → Committed (permanent). Koi error aaye to Failed → rollback hoke Aborted. Aborted ke baad transaction restart (hardware/software error) ya kill (logical error) hota hai." }
+        ]
+      },
+      {
+        id: "s1-q30",
+        section: 1,
+        badge: "Q30",
+        question: "Concurrency ke fayde aur problems?",
+        answerBlocks: [
+          { type: "p", text: "Fayde: kam response/wait time, resources ka max use, zyada throughput." },
+          { type: "p", text: "Problems:" },
+          {
+            type: "ul",
+            items: [
+              "Dirty read: T2 ne T1 ka uncommitted data padha, T1 rollback hua.",
+              "Non-repeatable read: T1 ne same row do baar padhi, beech me T2 ne commit karke update kiya, alag value mili.",
+              "Phantom read: T1 ne condition par rows padhi, T2 ne matching row insert/delete kiya, dobara padhne par row count badal gaya.",
+              "Lost update: dono ne same value padhi, dono ne update kiya, ek ka update overwrite ho gaya (1000 → T1 +500 → T2 +200 ne 1200 likha, 1700 hona tha)."
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q31",
+        section: 1,
+        badge: "Q31",
+        question: "Serial vs Non-serial schedule? Kitne schedules?",
+        answerBlocks: [
+          { type: "p", text: "Serial: ek transaction pura ho tabhi doosri shuru, 100% consistent. Non-serial: operations interleave hote hain, consistent ho bhi sakta hai nahi bhi." },
+          { type: "p", text: "n transactions ke serial schedules = n!. Operations n1, n2, ... ho to total interleavings = (n1+n2+…)! / (n1!·n2!·…), non-serial = total − n!." },
+          { type: "p", text: "Non-serial schedule serializable hai agar kisi serial schedule ke equivalent ho." }
+        ]
+      },
+      {
+        id: "s1-q32",
+        section: 1,
+        badge: "Q32",
+        question: "Conflict serializability?",
+        answerBlocks: [
+          { type: "p", text: "Conflicting pair: same data item, alag transactions, kam se kam ek write (RW, WR, WW). Baaki pairs swap ho sakte hain." },
+          { type: "p", text: "Check karne ke tareeke: (1) non-conflicting adjacent pairs swap karke serial schedule tak pahunch, ya (2) precedence graph: conflict hone par Ti → Tj edge jahan Ti ka operation pehle tha. Cycle nahi ⇒ conflict serializable. Serial order topological sort se (indegree 0 wala nikalo, uske outgoing edges hatao, repeat)." },
+          { type: "p", text: "Cycle nahi hone par kyun serializable? Topological order ke hisaab se conflicting operations ka relative order wahi rahta hai, to non-conflicting swaps se schedule serial ban jaata hai." },
+          { type: "p", text: "Cycle ho to conflict serializable nahi, par ye nahi keh sakte ki inconsistent hai. View serializability check karni padti hai." }
+        ]
+      },
+      {
+        id: "s1-q33",
+        section: 1,
+        badge: "Q33",
+        question: "View serializability?",
+        answerBlocks: [
+          { type: "p", text: "Schedule S, serial schedule S' ke view equivalent hai agar:" },
+          {
+            type: "ol",
+            items: [
+              "Har item ka initial read same transaction kare",
+              "Har item ka final write same transaction kare",
+              "Read-from same ho (agar Ty ne Tx ka likha padha, to S' me bhi aisa)"
+            ]
+          },
+          { type: "p", text: "Conflict serializable ⇒ view serializable. Jo view serializable hokar conflict serializable nahi, usme blind write (bina padhe write) zaroor hota hai. Shortcut: agar conflict serializable nahi hai aur blind write bhi nahi, to view serializable bhi nahi." }
+        ]
+      },
+      {
+        id: "s1-q34",
+        section: 1,
+        badge: "Q34",
+        question: "Recoverable, Cascadeless aur Strict schedules?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Recoverable: agar T2 ne T1 se padha, to T1 pehle commit kare.",
+              "Cascadeless (ACA): sirf committed data padho, to cascading rollback nahi.",
+              "Strict: jab tak last writer commit/abort na ho, us item ko na padho na likho."
+            ]
+          },
+          { type: "p", text: "Strict ⊂ Cascadeless ⊂ Recoverable. Serializability aur recoverability alag cheezein hain, schedule serializable hokar bhi irrecoverable ho sakta hai." }
+        ]
+      },
+      {
+        id: "s1-q35",
+        section: 1,
+        badge: "Q35",
+        question: "Locking: granularity aur lock types?",
+        answerBlocks: [
+          { type: "p", text: "Granularity: row, page, table. Chhota granule = zyada concurrency par zyada lock overhead. Large (table) = kam overhead par zero concurrency. InnoDB row-level default, PostgreSQL row + table level." },
+          {
+            type: "ul",
+            items: [
+              "Shared (S): read ke liye, multiple allowed.",
+              "Exclusive (X): write ke liye, akela."
+            ]
+          },
+          {
+            type: "table",
+            headers: ["Lock", "S", "X"],
+            rows: [
+              ["S", "✅", "❌"],
+              ["X", "❌", "❌"]
+            ]
+          },
+          { type: "p", text: "Lock upgrade (S→X) aur downgrade (X→S) bhi hota hai. Hierarchical locking me intention locks (IS, IX, SIX) use hote hain (Section 4)." }
+        ]
+      },
+      {
+        id: "s1-q36",
+        section: 1,
+        badge: "Q36",
+        question: "Isolation levels aur kaunsi anomaly?",
+        answerBlocks: [
+          {
+            type: "table",
+            headers: ["Level", "Read lock", "Write lock", "Dirty", "Non-repeatable", "Phantom"],
+            rows: [
+              ["Read Uncommitted", "koi nahi", "X end tak", "✅ possible", "✅", "✅"],
+              ["Read Committed", "S, read ke turant baad release", "X end tak", "❌", "✅", "✅"],
+              ["Repeatable Read", "S end tak", "X end tak", "❌", "❌", "✅"],
+              ["Serializable", "S + range/predicate lock end tak", "X + range lock", "❌", "❌", "❌"]
+            ]
+          },
+          { type: "p", text: "Ye lock-based picture hai. PostgreSQL/InnoDB MVCC use karte hain, details alag hain (Section 4)." }
+        ]
+      },
+      {
+        id: "s1-q37",
+        section: 1,
+        badge: "Q37",
+        question: "Atomicity aur Durability kaise achieve hoti hai (recovery)?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Shadow copy: DB ki duplicate copy par kaam, commit par db-pointer new copy par. Crash par old copy safe. Poora DB copy hota hai, to bahut slow.",
+              "Log-based recovery (real DBs): pehle log me likho, phir DB me.",
+              "Deferred modification: transaction ke dauran sirf log, DB commit ke baad. Crash before commit: ignore (UNDO nahi chahiye). Crash after commit: REDO.",
+              "Immediate modification: DB turant update, log me old + new value. Crash before commit: UNDO. After commit: REDO.",
+              "WAL (Write-Ahead Logging): data page disk par jaane se pehle uska log record disk par aana chahiye, aur commit ack se pehle commit record flush hona chahiye.",
+              "Checkpoint: dirty buffers flush + checkpoint record, taaki recovery poore log se nahi, checkpoint se shuru ho."
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q38",
+        section: 1,
+        badge: "Q38",
+        question: "Indexing kya hai? Kyun important? DS?",
+        answerBlocks: [
+          { type: "p", text: "Search fast karne ki optimization technique. Index search key aur uska pointer (block ya record pointer) store karta hai, search key par sorted. Almost sab DBs me B+ tree use hota hai. Bina index ke full table scan." }
+        ]
+      },
+      {
+        id: "s1-q39",
+        section: 1,
+        badge: "Q39",
+        question: "Index ke types?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Dense: har search-key value (ya record) ke liye entry, record pointer.",
+              "Sparse: sirf kuch values ke liye (jaise har block ka first key), block pointer. Data file sorted honi chahiye.",
+              "Primary index: data file jis key par sorted hai, us key par. Key attribute ho to sparse kaafi.",
+              "Clustering index: sorted file, par non-key attribute (duplicates). Ek entry per distinct value, pointing first occurrence par.",
+              "Secondary index: file us attribute par sorted nahi, to dense hona zaruri, har value ke saare record pointers.",
+              "Multilevel index: index ka bhi index (outer sparse levels), levels kam hote jaate hain."
+            ]
+          },
+          { type: "p", text: "Block milne ke baad us block ke andar search RAM me hota hai (linear ya binary), disk cost nahi. Isliye cost = block accesses ginte hain. Index blocks par binary search = ⌈log₂(index blocks)⌉, plus 1 data block." }
+        ]
+      },
+      {
+        id: "s1-q40",
+        section: 1,
+        badge: "Q40",
+        question: "B+ tree itna popular kyun?",
+        answerBlocks: [
+          { type: "p", text: "Disk ke liye design hua: high fanout (internal nodes me sirf keys, to ek block me zyada keys), isliye tree bahut shallow (3-4 levels), balanced, saare data leaves me, aur leaves linked list se jude hote hain to range queries fast. B-tree me internal nodes me bhi data pointers hote hain, to fanout kam aur range scan mushkil. Hash index range queries nahi kar sakta, BST disk ke liye bahut deep." }
+        ]
+      },
+      {
+        id: "s1-q41",
+        section: 1,
+        badge: "Q41",
+        question: "Relational algebra ke operators?",
+        answerBlocks: [
+          { type: "p", text: "Procedural query language (SQL declarative hai). Basic 6:" },
+          {
+            type: "ul",
+            items: [
+              "σ selection (rows filter), π projection (columns, duplicates hata deta hai)",
+              "∪ union, − difference, × cartesian product (R×S: |R|·|S| tuples), ρ rename"
+            ]
+          },
+          { type: "p", text: "Derived: ∩ (R − (R − S)), join ⋈ (R ⋈_θ S = σ_θ(R × S)), natural join, outer joins, division ÷, aggregation γ." },
+          { type: "p", text: "∪, −, ∩ ke liye relations union-compatible hone chahiye (same degree aur domains). Division R(A,B) ÷ S(B) = wo A jo S ke saare B ke saath R me aate hain. Example: \"student jisne saare courses liye\"." }
+        ]
+      },
+
+      // ==================== SECTION 2: TRICKY / TRUE-FALSE ====================
+      {
+        id: "s2-t1",
+        section: 2,
+        badge: "T1",
+        question: "ALTER TABLE aur INSERT me kya badalta hai?",
+        answerBlocks: [
+          { type: "p", text: "ALTER TABLE schema badalta hai, INSERT/UPDATE/DELETE instance." }
+        ]
+      },
+      {
+        id: "s2-t2",
+        section: 2,
+        badge: "T2",
+        question: "Order customer par depend karta hai to weak entity?",
+        answerBlocks: [
+          { type: "p", text: "Nahi. Existence dependency se weak nahi hota, identity ki problem se hota hai. Order ka apna OrderID hai, to strong." }
+        ]
+      },
+      {
+        id: "s2-t3",
+        section: 2,
+        badge: "T3",
+        question: "FK NULL ho sakti hai? Duplicate? PK NULL?",
+        answerBlocks: [
+          { type: "p", text: "FK NULL aur duplicate dono ho sakti hai. PK kabhi NULL nahi, aur unique hoti hai." }
+        ]
+      },
+      {
+        id: "s2-t4",
+        section: 2,
+        badge: "T4",
+        question: "UNIQUE column me multiple NULL?",
+        answerBlocks: [
+          { type: "p", text: "Standard SQL/MySQL/PostgreSQL/Oracle me multiple NULL allowed (NULL = NULL nahi hota). SQL Server me sirf ek NULL." }
+        ]
+      },
+      {
+        id: "s2-t5",
+        section: 2,
+        badge: "T5",
+        question: "3NF hai to BCNF bhi hogi?",
+        answerBlocks: [
+          { type: "p", text: "Nahi. R(Student, Subject, Teacher) me {Student, Subject} → Teacher aur Teacher → Subject: sab attributes prime hain to 3NF, par Teacher superkey nahi to BCNF nahi." }
+        ]
+      },
+      {
+        id: "s2-t6",
+        section: 2,
+        badge: "T6",
+        question: "BCNF decomposition hamesha dependency preserve karta hai?",
+        answerBlocks: [
+          { type: "p", text: "Nahi, T5 wale example me {Student, Subject} → Teacher lost." }
+        ]
+      },
+      {
+        id: "s2-t7",
+        section: 2,
+        badge: "T7",
+        question: "2 attributes wali relation BCNF me hoti hai?",
+        answerBlocks: [
+          { type: "p", text: "Haan, hamesha." }
+        ]
+      },
+      {
+        id: "s2-t8",
+        section: 2,
+        badge: "T8",
+        question: "Har superkey candidate key hai? Har candidate key superkey?",
+        answerBlocks: [
+          { type: "p", text: "Pehla nahi (extra attributes ho sakte hain), doosra haan." }
+        ]
+      },
+      {
+        id: "s2-t9",
+        section: 2,
+        badge: "T9",
+        question: "AB → C hai to A → C?",
+        answerBlocks: [
+          { type: "p", text: "Nahi hona zaruri. Par A → B aur C → B se AC → B milta hai." }
+        ]
+      },
+      {
+        id: "s2-t10",
+        section: 2,
+        badge: "T10",
+        question: "Normalization se performance hamesha badhti hai?",
+        answerBlocks: [
+          { type: "p", text: "Nahi. Writes/consistency better, par reads me joins badh jaate hain. Isliye kabhi denormalization." }
+        ]
+      },
+      {
+        id: "s2-t11",
+        section: 2,
+        badge: "T11",
+        question: "Precedence graph me cycle = inconsistent?",
+        answerBlocks: [
+          { type: "p", text: "Nahi. Sirf conflict serializable nahi. Blind writes wala schedule view serializable ho sakta hai." }
+        ]
+      },
+      {
+        id: "s2-t12",
+        section: 2,
+        badge: "T12",
+        question: "Conflict serializable par irrecoverable schedule?",
+        answerBlocks: [
+          { type: "p", text: "W1(A) R2(A) C2 C1: T1→T2 edge, graph acyclic, par T2 ne T1 se padha aur T1 se pehle commit kar diya." }
+        ]
+      },
+      {
+        id: "s2-t13",
+        section: 2,
+        badge: "T13",
+        question: "Serializable isolation = transactions ek-ek karke chalte hain?",
+        answerBlocks: [
+          { type: "p", text: "Nahi. Result kisi serial order jaisa hota hai, execution interleave ho sakta hai." }
+        ]
+      },
+      {
+        id: "s2-t14",
+        section: 2,
+        badge: "T14",
+        question: "2PL deadlock se bachata hai? Strict 2PL?",
+        answerBlocks: [
+          { type: "p", text: "Dono nahi. 2PL serializability deta hai, deadlock nahi. Strict 2PL cascading rollback rokta hai." }
+        ]
+      },
+      {
+        id: "s2-t15",
+        section: 2,
+        badge: "T15",
+        question: "R1(A) W2(A) W1(A) W3(A) lost update hai?",
+        answerBlocks: [
+          { type: "p", text: "Nahi, ye view serializable hai (T1→T2→T3 ke equivalent). Blind writes ka overwrite serial schedule me bhi hota, isliye anomaly nahi." }
+        ]
+      },
+      {
+        id: "s2-t16",
+        section: 2,
+        badge: "T16",
+        question: "Read Committed me same row ka do reads alag ho sakte hain?",
+        answerBlocks: [
+          { type: "p", text: "Haan (non-repeatable read)." }
+        ]
+      },
+      {
+        id: "s2-t17",
+        section: 2,
+        badge: "T17",
+        question: "Read Committed me lost update ho sakta hai?",
+        answerBlocks: [
+          { type: "p", text: "Haan, application-level read-modify-write (SELECT phir UPDATE) me. Fix: atomic UPDATE balance = balance + x ya SELECT ... FOR UPDATE." }
+        ]
+      },
+      {
+        id: "s2-t18",
+        section: 2,
+        badge: "T18",
+        question: "Commit hone ka matlab data disk par aa gaya?",
+        answerBlocks: [
+          { type: "p", text: "Nahi hona zaruri. Commit ke waqt log disk par flush hota hai (WAL), data pages baad me likhe jaate hain. Crash par log se REDO." }
+        ]
+      },
+      {
+        id: "s2-t19",
+        section: 2,
+        badge: "T19",
+        question: "Index hamesha use hota hai?",
+        answerBlocks: [
+          { type: "p", text: "Nahi. Table chhoti ho, selectivity kam ho, column par function lage (WHERE UPPER(name)='X'), LIKE '%x' (leading wildcard), type mismatch, ya composite index ka left prefix na ho." }
+        ]
+      },
+      {
+        id: "s2-t20",
+        section: 2,
+        badge: "T20",
+        question: "Compound index {dept:1, cgpa:1} par WHERE cgpa > 8?",
+        answerBlocks: [
+          { type: "p", text: "Left-prefix rule: dept ke bina efficient seek nahi hota, aksar full scan. Kuch DBs skip-scan kar lete hain." }
+        ]
+      },
+      {
+        id: "s2-t21",
+        section: 2,
+        badge: "T21",
+        question: "Har column par index kyun nahi?",
+        answerBlocks: [
+          { type: "p", text: "Writes slow (har insert/update/delete par har index update), extra storage, aur index pages RAM (buffer pool) ke liye data pages se compete karte hain." }
+        ]
+      },
+      {
+        id: "s2-t22",
+        section: 2,
+        badge: "T22",
+        question: "Sparse index kab nahi chalta?",
+        answerBlocks: [
+          { type: "p", text: "Jab data file sorted na ho. Isiliye secondary index dense hota hai." }
+        ]
+      },
+      {
+        id: "s2-t23",
+        section: 2,
+        badge: "T23",
+        question: "NoSQL ACID support nahi karta?",
+        answerBlocks: [
+          { type: "p", text: "Misconception. MongoDB 4.0+ multi-document ACID transactions deta hai. Par generally NoSQL BASE model follow karta hai." }
+        ]
+      },
+      {
+        id: "s2-t24",
+        section: 2,
+        badge: "T24",
+        question: "Relational algebra π aur SQL SELECT me duplicates?",
+        answerBlocks: [
+          { type: "p", text: "π set semantics me duplicates hata deta hai. SQL SELECT hatata nahi jab tak DISTINCT na likho." }
+        ]
+      },
+      {
+        id: "s2-t25",
+        section: 2,
+        badge: "T25",
+        question: "|R ⋈ S| kitna ho sakta hai?",
+        answerBlocks: [
+          { type: "p", text: "0 se |R|·|S| tak. Common attribute na ho to cross product. R ki FK, S ki key par join ho aur FK NOT NULL ho to exactly |R|." }
+        ]
+      },
+      {
+        id: "s2-t26",
+        section: 2,
+        badge: "T26",
+        question: "Mere paas \"sab courses\" wala query hai, kaunsa operator?",
+        answerBlocks: [
+          { type: "p", text: "Division (÷)." }
+        ]
+      },
+
+      // ==================== SECTION 3: PRACTICAL PROBLEMS ====================
+      {
+        id: "s3-p1",
+        section: 3,
+        badge: "P1",
+        question: "Candidate keys nikalo",
+        answerBlocks: [
+          { type: "p", text: "R(A,B,C,D,E), F = {A→B, BC→E, ED→A}." },
+          {
+            type: "ol",
+            items: [
+              "C, D kabhi RHS me nahi aate, to har key me hain. {C,D}⁺ = CD, superkey nahi.",
+              "ACD: A→B, BC→E ⇒ ABCDE ✅",
+              "BCD: BC→E, ED→A ⇒ ABCDE ✅",
+              "CDE: ED→A, A→B ⇒ ABCDE ✅"
+            ]
+          },
+          { type: "p", text: "Candidate keys: ACD, BCD, CDE. Prime = A, B, C, D, E (sab)." },
+          { type: "p", text: "R(A,B,C,D), F = {AB→C, C→D, D→A}. B kabhi RHS me nahi, to har key me. AB⁺ = ABCD ✅, BC⁺ = ABCD ✅, BD⁺ = ABCD ✅. Keys: AB, BC, BD. Sab attributes prime." }
+        ]
+      },
+      {
+        id: "s3-p2",
+        section: 3,
+        badge: "P2",
+        question: "Highest normal form",
+        answerBlocks: [
+          { type: "p", text: "(a) R(A,B,C,D,E), F = {A→B, BC→E, ED→A}: sab attributes prime to 3NF hota hai. BCNF check: A→B me A superkey nahi (A⁺ = AB) to BCNF fail. Highest: 3NF." },
+          { type: "p", text: "(b) R(A,B,C,D), F = {AB→C, C→D, D→A}: sab prime to 3NF. C→D: C⁺ = CDA, superkey nahi, BCNF fail. Highest: 3NF." },
+          { type: "p", text: "(c) R(A,B,C,D,E), F = {A→B, B→E, C→D}: A, C kabhi RHS me nahi. AC⁺ = ABCDE ✅, key = AC. Non-prime: B, D, E. A→B partial (A ⊂ AC) ⇒ 2NF fail. Highest: 1NF." },
+          { type: "p", text: "Decompose: R1(A,B,E), R2(C,D), R3(A,C), phir R1 me B→E transitive hai to (A,B), (B,E). Final: (A,B), (B,E), (C,D), (A,C)." }
+        ]
+      },
+      {
+        id: "s3-p3",
+        section: 3,
+        badge: "P3",
+        question: "(A,B,C), A→B, B→C, A→C",
+        answerBlocks: [
+          { type: "p", text: "Key = A (A⁺ = ABC). B→C: B superkey nahi, C non-prime ⇒ 3NF fail. 2NF me hai (key simple). A→C redundant (A→B→C se implied). Decompose: R1(A,B), R2(B,C), lossless (B, R2 ki key) aur dependency preserved." }
+        ]
+      },
+      {
+        id: "s3-p4",
+        section: 3,
+        badge: "P4",
+        question: "(CourseID, StudentID, Marks, TeacherID, TeacherName)",
+        answerBlocks: [
+          { type: "p", text: "FDs: {CourseID, StudentID}→Marks, CourseID→TeacherID, TeacherID→TeacherName. Key = {CourseID, StudentID}." },
+          {
+            type: "ol",
+            items: [
+              "CourseID → TeacherID partial (aur TeacherName bhi) ⇒ 2NF fail. Decompose: R1(CourseID, StudentID, Marks), R2(CourseID, TeacherID, TeacherName).",
+              "R2 me TeacherID → TeacherName transitive ⇒ 3NF fail. Decompose: (CourseID, TeacherID), (TeacherID, TeacherName)."
+            ]
+          },
+          { type: "p", text: "2 baar decompose, final 3 tables: Marks(CourseID, StudentID, Marks), Course(CourseID, TeacherID), Teacher(TeacherID, TeacherName). Teeno BCNF me hain." }
+        ]
+      },
+      {
+        id: "s3-p5",
+        section: 3,
+        badge: "P5",
+        question: "(EmpID, ProjectID, Hours, EmpName, ProjectName)",
+        answerBlocks: [
+          { type: "p", text: "EmpID→EmpName, ProjectID→ProjectName, PK = {EmpID, ProjectID}: 2NF violated (partial dependency)." },
+          { type: "p", text: "Anomalies: insertion (project ke bina employee, ya employee ke bina project add nahi hoga, PK ka part NULL nahi), update (EmpName har project row me repeat, ek miss to inconsistency), deletion (employee ka aakhri project hataya to EmpName gaya)." },
+          { type: "p", text: "Fix: Emp(EmpID, EmpName), Project(ProjectID, ProjectName), Works(EmpID, ProjectID, Hours)." }
+        ]
+      },
+      {
+        id: "s3-p6",
+        section: 3,
+        badge: "P6",
+        question: "3NF but not BCNF aur dependency loss",
+        answerBlocks: [
+          { type: "p", text: "R(Student, Subject, Teacher), {Student, Subject}→Teacher, Teacher→Subject. Keys: {Student, Subject}, {Student, Teacher} ⇒ sab prime ⇒ 3NF ✅. Teacher→Subject me Teacher superkey nahi ⇒ BCNF ❌." },
+          { type: "p", text: "BCNF decomposition: R1(Teacher, Subject), R2(Student, Teacher). Lossless (Teacher, R1 ki key). Par {Student, Subject}→Teacher ab kisi ek table me nahi, join karna padega ⇒ dependency preserved nahi. Ye 3NF ke liye problem nahi aati, isliye kabhi 3NF prefer hota hai." }
+        ]
+      },
+      {
+        id: "s3-p7",
+        section: 3,
+        badge: "P7",
+        question: "Canonical (minimal) cover",
+        questionDetails: "F = {A→BC, B→C, A→B, AB→C}.",
+        answerBlocks: [
+          {
+            type: "ol",
+            items: [
+              "RHS split: A→B, A→C, B→C, A→B, AB→C",
+              "Extraneous LHS: AB→C me A extraneous (B→C hai) ⇒ B→C",
+              "Redundant FDs: A→C hata do (A→B→C se milta hai)"
+            ]
+          },
+          { type: "p", text: "Canonical cover: {A→B, B→C}." }
+        ]
+      },
+      {
+        id: "s3-p8",
+        section: 3,
+        badge: "P8",
+        question: "Lossless join test",
+        answerBlocks: [
+          { type: "p", text: "R(A,B,C), A→B. R1(A,B), R2(A,C): R1∩R2 = A, A→B ⇒ A, R1 ki key ⇒ lossless ✅. R1(A,B), R2(B,C): B kisi ki key nahi ⇒ lossy ❌." },
+          { type: "p", text: "Dikha ke: R = {(1,x,p),(2,x,q)} ko (A,B) aur (B,C) me todo, join karo to (1,x,p),(1,x,q),(2,x,p),(2,x,q): 4 rows, 2 spurious." }
+        ]
+      },
+      {
+        id: "s3-p9",
+        section: 3,
+        badge: "P9",
+        question: "Precedence graph",
+        answerBlocks: [
+          { type: "p", text: "(a) S: R2(X) W2(X) R3(X) W3(Y) R1(Y) W1(Z). Edges: W2(X)→R3(X) ⇒ T2→T3; W3(Y)→R1(Y) ⇒ T3→T1. Acyclic. Indegree: T2 = 0 hata, phir T3, phir T1. Equivalent serial: T2 → T3 → T1." },
+          { type: "p", text: "(b) S: R1(A) R2(A) W1(A) W2(A). R2(A)→W1(A) ⇒ T2→T1; R1(A)→W2(A) aur W1(A)→W2(A) ⇒ T1→T2. Cycle ⇒ conflict serializable nahi. Dono ke write se pehle read hai (blind write nahi) ⇒ view serializable bhi nahi. Ye wahi lost update hai." }
+        ]
+      },
+      {
+        id: "s3-p10",
+        section: 3,
+        badge: "P10",
+        question: "View serializable (conflict nahi)",
+        answerBlocks: [
+          { type: "p", text: "S: R1(A) W2(A) W1(A) W3(A). Edges: T1→T2 (R1 before W2), T2→T1 (W2 before W1) ⇒ cycle ⇒ conflict serializable nahi. Par W2, W3 blind writes hain." },
+          { type: "p", text: "View check vs serial T1→T2→T3: initial read A: T1 ✅. Final write A: T3 ✅. Koi intermediate read nahi. View serializable ✅." }
+        ]
+      },
+      {
+        id: "s3-p11",
+        section: 3,
+        badge: "P11",
+        question: "Schedules count",
+        answerBlocks: [
+          { type: "p", text: "T1 me 3 ops, T2 me 2 ops: total = 5!/(3!·2!) = 10, serial = 2, non-serial = 8." },
+          { type: "p", text: "T1, T2, T3 me 4, 3, 2 ops: total = 9!/(4!·3!·2!) = 1260, non-serial = 1260 − 3! = 1254." }
+        ]
+      },
+      {
+        id: "s3-p12",
+        section: 3,
+        badge: "P12",
+        question: "Recoverability classify karo",
+        answerBlocks: [
+          {
+            type: "table",
+            headers: ["Schedule", "Class"],
+            rows: [
+              ["W1(A) R2(A) C2 C1", "Irrecoverable (T2 pehle commit)"],
+              ["W1(A) R2(A) C1 C2", "Recoverable, par cascadeless nahi (uncommitted read)"],
+              ["W1(A) W2(A) C1 C2", "Cascadeless, par strict nahi (uncommitted overwrite)"],
+              ["W1(A) C1 R2(A) C2", "Strict"]
+            ]
+          }
+        ]
+      },
+      {
+        id: "s3-p13",
+        section: 3,
+        badge: "P13",
+        question: "Lost update ko prevent karna (SQL)",
+        answerBlocks: [
+          {
+            type: "code",
+            lang: "sql",
+            code: "START TRANSACTION;\nSELECT balance FROM accounts WHERE id = 1 FOR UPDATE;\nUPDATE accounts SET balance = balance - 100 WHERE id = 1;\nUPDATE accounts SET balance = balance + 100 WHERE id = 2;\nCOMMIT;"
+          },
+          { type: "p", text: "FOR UPDATE row par X lock leta hai, to doosri transaction wait karegi. Debit aur credit ek transaction me hain to atomic." }
+        ]
+      },
+      {
+        id: "s3-p14",
+        section: 3,
+        badge: "P14",
+        question: "Index block accesses",
+        questionDetails: "r = 30,000 records, record size 100 B, block 1024 B, key 10 B, pointer 6 B.",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "bfr = ⌊1024/100⌋ = 10, data blocks = 3000",
+              "Bina index (sorted file, binary search): ⌈log₂ 3000⌉ = 12 accesses",
+              "Index entry = 16 B, entries/block = 64",
+              "Sparse primary index: 3000 entries ⇒ ⌈3000/64⌉ = 47 blocks ⇒ ⌈log₂ 47⌉ + 1 = 6 + 1 = 7 accesses",
+              "Dense index: 30,000 entries ⇒ 469 blocks ⇒ ⌈log₂ 469⌉ + 1 = 9 + 1 = 10 accesses",
+              "Multilevel sparse: L1 = 47 blocks, L2 = 47 entries = 1 block ⇒ 2 index levels + 1 data = 3 accesses"
+            ]
+          }
+        ]
+      },
+      {
+        id: "s3-p15",
+        section: 3,
+        badge: "P15",
+        question: "B+ tree order aur capacity",
+        questionDetails: "Block 1024 B, key 10 B, block pointer 6 B, record pointer 6 B.",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Internal node: 6p + 10(p−1) ≤ 1024 ⇒ 16p ≤ 1034 ⇒ p = 64 (max 64 children, 63 keys)",
+              "Leaf node: 16·p_leaf + 6 (next pointer) ≤ 1024 ⇒ 63 keys",
+              "Min fill: internal ≥ 32 children, leaf ≥ 32 keys",
+              "3 levels ki max capacity = 64 × 64 × 63 = 258,048 keys, 4 levels = 64³ × 63 = 16,515,072"
+            ]
+          },
+          { type: "p", text: "10 lakh keys ko 4 levels chahiye (full capacity), to search = 4 + 1 data block = 5 accesses." }
+        ]
+      },
+      {
+        id: "s3-p16",
+        section: 3,
+        badge: "P16",
+        question: "Banking ER (customer, account, branch, employee, loan, payment)",
+        answerBlocks: [
+          { type: "p", text: "Assumptions: ek account ke multiple owners (joint) ho sakte hain, ek customer ko ek employee handle karta hai." },
+          { type: "p", text: "Entities:" },
+          {
+            type: "ul",
+            items: [
+              "Customer(cust_id*, name, address{street, city}, phone [multivalued])",
+              "Employee(emp_id*, name)",
+              "Branch(branch_name*, city, assets, liabilities)",
+              "Account(acct_no*, balance), specialization disjoint, total: Savings(interest_rate), Current(overdraft_amt)",
+              "Transaction (weak, owner Account): partial key txn_no, attributes date, amount, type",
+              "Loan(loan_no*, amount), Payment (weak, owner Loan): partial key payment_no, attributes date, amount"
+            ]
+          },
+          { type: "p", text: "Relationships:" },
+          {
+            type: "ul",
+            items: [
+              "Customer owns Account: M:N, Account total",
+              "Customer handled by Employee: N:1",
+              "Account held in Branch: N:1, Account total",
+              "Employee works in Branch: N:1",
+              "Account has Transaction: 1:N, identifying",
+              "Customer borrows Loan: M:N",
+              "Loan has Payment: 1:N, identifying"
+            ]
+          },
+          { type: "p", text: "Relational model:" },
+          {
+            type: "ul",
+            items: [
+              "Branch(branch_name PK, city, assets, liabilities)",
+              "Employee(emp_id PK, name, branch_name FK→Branch)",
+              "Customer(cust_id PK, name, street, city, emp_id FK→Employee)",
+              "CustomerPhone(cust_id FK, phone, PK(cust_id, phone))",
+              "Account(acct_no PK, balance, branch_name FK→Branch NOT NULL)",
+              "Savings(acct_no PK/FK→Account, interest_rate), Current(acct_no PK/FK→Account, overdraft_amt)",
+              "Owns(cust_id FK, acct_no FK, PK(cust_id, acct_no))",
+              "Transaction(acct_no FK, txn_no, date, amount, type, PK(acct_no, txn_no))",
+              "Loan(loan_no PK, amount), Borrower(cust_id FK, loan_no FK, PK(cust_id, loan_no))",
+              "Payment(loan_no FK, payment_no, date, amount, PK(loan_no, payment_no))"
+            ]
+          },
+          {
+            type: "code",
+            lang: "sql",
+            code: "CREATE TABLE payment (\n    loan_no INT,\n    payment_no INT,\n    pay_date DATE NOT NULL,\n    amount DECIMAL(12,2) NOT NULL,\n    PRIMARY KEY (loan_no, payment_no),\n    FOREIGN KEY (loan_no) REFERENCES loan(loan_no) ON DELETE CASCADE\n);"
+          },
+          { type: "p", text: "Liabilities = jo bank ko dena hai (deposits), assets = jisse bank kamata hai (loans). Cardinality: ek customer ke multiple accounts, ek account par multiple transactions." }
+        ]
+      },
+      {
+        id: "s3-p17",
+        section: 3,
+        badge: "P17",
+        question: "Social network (Facebook) ER → relational",
+        answerBlocks: [
+          { type: "p", text: "Entities: User, Post, Comment. Relationships: User writes Post (1:N), Post has Comment (1:N), User writes Comment (1:N), User follows User (M:N, unary, directed), User friend User (M:N, unary, symmetric), User likes Post / Comment (M:N)." },
+          {
+            type: "ul",
+            items: [
+              "User(user_id PK, name, email UNIQUE, dob)",
+              "Post(post_id PK, user_id FK→User NOT NULL, content, created_at)",
+              "Comment(comment_id PK, post_id FK→Post, user_id FK→User, text, created_at)",
+              "Follow(follower_id FK→User, followee_id FK→User, followed_at, PK(follower_id, followee_id), CHECK(follower_id <> followee_id))",
+              "Friendship(user_id1 FK, user_id2 FK, status, since, PK(user_id1, user_id2), CHECK(user_id1 < user_id2))"
+            ]
+          },
+          { type: "p", text: "Follow vs Friend: Follow directed (ek taraf se, approval nahi). Friend symmetric (mutual, accept karna padta hai), isliye ek hi row store karte hain (id1 < id2)." },
+          { type: "p", text: "Like (post aur comment dono par): (a) PostLike(user_id, post_id) aur CommentLike(user_id, comment_id) alag tables, clean FKs (recommended), ya (b) generalization: supertype Likeable(item_id) jisme Post aur Comment sub-types, aur Like(user_id, item_id). Polymorphic (target_type, target_id) me FK enforce nahi hoti." }
+        ]
+      },
+      {
+        id: "s3-p18",
+        section: 3,
+        badge: "P18",
+        question: "Doosre domains ka quick ER cheat sheet",
+        answerBlocks: [
+          {
+            type: "table",
+            headers: ["Domain", "Entities", "Key modelling points"],
+            rows: [
+              ["E-commerce", "Customer, Product, Order, OrderItem, Cart, Payment, Review", "OrderItem weak entity of Order (order_id, line_no), M:N Order–Product resolve karta hai, price_at_purchase yahin store (price baad me badal sakti hai). Cart 1:1 Customer, CartItem(cart_id, product_id, qty). Payment: global payment_id to strong, per-order attempt number to weak. Review: UNIQUE(cust_id, product_id)."],
+              ["Uber", "Driver, Rider, Trip, Vehicle, Payment, Rating", "Trip(trip_id, rider_id, driver_id, vehicle_id, fare, status). Rating = weak entity of Trip (trip_id, rated_by), kyunki ek trip par rider→driver aur driver→rider dono rating hoti hain (ternary ki zarurat nahi). Status tracking: TripStatusHistory(trip_id, changed_at, status) + Trip.current_status."],
+              ["Netflix", "User, Video, Plan, Subscription, WatchHistory, Genre", "Subscription(user_id, plan_id, start_date, end_date): User–Plan M:N over time, key me start_date. VideoGenre M:N. WatchHistory: same video baar-baar dekha ja sakta hai, to key (user_id, video_id, watched_at) ya surrogate watch_id (strong); (user_id, seq) rakhoge to weak of User."],
+              ["Hospital", "Patient, Doctor, Department, Appointment, Prescription, PrescriptionItem, Medicine, Ward", "Appointment(appt_id, patient_id, doctor_id, datetime) entity kyunki same patient–doctor multiple baar milte hain. Doctor specialization (Surgeon, Physician). Prescription 1:1/1:N Appointment, PrescriptionItem(prescription_id, medicine_id, dosage, days) Medicine ka M:N resolve karta hai. Patient admitted in Ward N:1 (bed no. attribute)."]
+            ]
+          }
+        ]
+      },
+      {
+        id: "s3-p19",
+        section: 3,
+        badge: "P19",
+        question: "Relational algebra queries",
+        questionDetails: "Schema: Student(sid, name, dept, cgpa), Course(cid, cname, credits), Enroll(sid, cid, grade).",
+        answerBlocks: [
+          {
+            type: "ol",
+            items: [
+              "CSE ke cgpa > 8 wale students: π_name(σ_dept='CSE' ∧ cgpa>8(Student))",
+              "DBMS course me enrolled students: π_name(Student ⋈ Enroll ⋈ σ_cname='DBMS'(Course))",
+              "Jinhone koi course nahi liya: π_sid(Student) − π_sid(Enroll)",
+              "DBMS aur OS dono me: π_sid(Enroll ⋈ σ_cname='DBMS'(Course)) ∩ π_sid(Enroll ⋈ σ_cname='OS'(Course))",
+              "Saare courses liye: π_sid,cid(Enroll) ÷ π_cid(Course)",
+              "Dept-wise average cgpa: dept 𝒢 avg(cgpa)(Student)"
+            ]
+          },
+          { type: "p", text: "Division check: Enroll = {(1,C1),(1,C2),(2,C1),(3,C1),(3,C2)}, Course = {C1, C2} ⇒ result {1, 3}. Division ko π_A(R) − π_A((π_A(R) × S) − R) se express karte hain." }
+        ]
+      },
+      {
+        id: "s3-p20",
+        section: 3,
+        badge: "P20",
+        question: "Superkey counting",
+        answerBlocks: [
+          { type: "p", text: "R(A,B,C,D) me sirf A candidate key hai: A wale saare subsets superkey, 2³ = 8. Candidate keys {A} aur {B} hon to 8 + 8 − 4 = 12. n attributes me max candidate keys = C(n, ⌊n/2⌋), n = 4 ⇒ 6." }
+        ]
+      },
+
+      // ==================== SECTION 4: MORE ADVANCED QUESTIONS ====================
+      {
+        id: "s4-q1",
+        section: 4,
+        badge: "Q1",
+        question: "2PL aur uske variants?",
+        answerBlocks: [
+          { type: "p", text: "Two-Phase Locking: growing phase (locks lo, chhodo nahi) phir shrinking phase (chhodo, naye na lo). Lock point (growing ka end) ka order hi serial order hota hai. Conflict serializability guarantee karta hai." },
+          {
+            type: "ul",
+            items: [
+              "Basic 2PL: deadlock aur cascading rollback dono possible.",
+              "Strict 2PL: X locks commit/abort tak hold ⇒ cascadeless/strict schedules.",
+              "Rigorous 2PL: saare locks commit tak ⇒ serial order = commit order.",
+              "Conservative 2PL: saare locks shuru me ⇒ deadlock-free, par practical nahi (pehle se pata nahi hota)."
+            ]
+          },
+          { type: "p", text: "Har conflict serializable schedule 2PL se nahi bante." }
+        ]
+      },
+      {
+        id: "s4-q2",
+        section: 4,
+        badge: "Q2",
+        question: "DB me deadlock kaise handle karte hain?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Detection: wait-for graph me cycle ⇒ ek victim (kam kaam wala/youngest) rollback.",
+              "Prevention (timestamps, chhota TS = purana) — Wait-Die (non-preemptive): purana, naye ke lock ka wait karta hai; naya, purane ke lock ke liye die (rollback).",
+              "Prevention (timestamps, chhota TS = purana) — Wound-Wait (preemptive): purana, naye ko wound (rollback) kar deta hai; naya, purane ka wait karta hai.",
+              "Restart par original timestamp rakhte hain taaki starvation na ho.",
+              "Timeouts, consistent lock ordering, short transactions."
+            ]
+          }
+        ]
+      },
+      {
+        id: "s4-q3",
+        section: 4,
+        badge: "Q3",
+        question: "Timestamp ordering aur Thomas write rule?",
+        answerBlocks: [
+          { type: "p", text: "Har transaction ko TS milta hai, har item ke R-TS(Q), W-TS(Q) hote hain." },
+          {
+            type: "ul",
+            items: [
+              "Read(Q) by Ti: TS(Ti) < W-TS(Q) ⇒ rollback; warna execute, R-TS = max(R-TS, TS(Ti)).",
+              "Write(Q) by Ti: TS(Ti) < R-TS(Q) ⇒ rollback; TS(Ti) < W-TS(Q) ⇒ rollback; warna execute, W-TS = TS(Ti).",
+              "Thomas write rule: TS(Ti) < W-TS(Q) (obsolete write) par rollback ki jagah write ignore, view serializable allow hota hai."
+            ]
+          },
+          { type: "p", text: "No locks, to deadlock nahi, par starvation aur cascading rollback possible." }
+        ]
+      },
+      {
+        id: "s4-q4",
+        section: 4,
+        badge: "Q4",
+        question: "MVCC, Snapshot Isolation aur write skew?",
+        answerBlocks: [
+          { type: "p", text: "Har write ek naya version banata hai. Reader apne snapshot ka purana version padhta hai, to readers writers ko block nahi karte aur writers readers ko nahi (PostgreSQL, Oracle, InnoDB). Snapshot isolation me phantom aur non-repeatable read nahi hote, par write skew hota hai: do doctors on-call hain, constraint \"kam se kam ek on-call\". Dono check karte hain count = 2, dono alag rows se apne aap ko off karte hain, dono commit, constraint tut gaya. Same row conflict nahi hua to first-committer-wins pakad nahi paata. Fix: serializable (PostgreSQL ka SSI) ya explicit locking. DBs me levels ka implementation alag hai (PostgreSQL ka Repeatable Read = snapshot isolation)." }
+        ]
+      },
+      {
+        id: "s4-q5",
+        section: 4,
+        badge: "Q5",
+        question: "Multi-granularity locking aur intention locks?",
+        answerBlocks: [
+          { type: "p", text: "Row aur table dono par locks ho sakte hain to table lock lene se pehle batana padta hai ki neeche row locks hain. IS, IX (neeche S/X lock lenge), SIX (S on table + IX)." },
+          {
+            type: "table",
+            headers: ["Lock", "IS", "IX", "S", "SIX", "X"],
+            rows: [
+              ["IS", "✅", "✅", "✅", "✅", "❌"],
+              ["IX", "✅", "✅", "❌", "❌", "❌"],
+              ["S", "✅", "❌", "✅", "❌", "❌"],
+              ["SIX", "✅", "❌", "❌", "❌", "❌"],
+              ["X", "❌", "❌", "❌", "❌", "❌"]
+            ]
+          },
+          { type: "p", text: "Row lock se pehle root se table tak intention lock lete hain." }
+        ]
+      },
+      {
+        id: "s4-q6",
+        section: 4,
+        badge: "Q6",
+        question: "Phantom kaise rokte hain?",
+        answerBlocks: [
+          { type: "p", text: "Row locks naye rows ko nahi rokte. Solutions: range/predicate locks ya next-key locks (InnoDB), index range lock, ya serializable isolation." }
+        ]
+      },
+      {
+        id: "s4-q7",
+        section: 4,
+        badge: "Q7",
+        question: "Optimistic concurrency control?",
+        answerBlocks: [
+          { type: "p", text: "Locks ke bina chalo, commit par validate: read phase (local copy), validation (conflict check), write phase. Conflict ho to rollback. Kam conflicts wale workloads me achha, zyada conflicts me bekar." }
+        ]
+      },
+      {
+        id: "s4-q8",
+        section: 4,
+        badge: "Q8",
+        question: "WAL, Steal/Force aur ARIES?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Steal: uncommitted transaction ka dirty page disk par jaa sakta hai ⇒ UNDO chahiye.",
+              "No-force: commit par data pages disk par force nahi karte (sirf log) ⇒ REDO chahiye.",
+              "Real systems steal + no-force (fast) use karte hain, to undo aur redo dono.",
+              "Checkpoint recovery: checkpoint se aage scan: jo transaction commit hue wo redo list, jo commit nahi hue wo undo list. Pehle undo (peeche), phir redo (aage).",
+              "ARIES: 3 phases: Analysis (dirty pages, active transactions), Redo (history repeat), Undo (loser transactions, CLR compensation records ke saath). LSN se har record ordered."
+            ]
+          }
+        ]
+      },
+      {
+        id: "s4-q9",
+        section: 4,
+        badge: "Q9",
+        question: "4NF aur MVD? 5NF?",
+        answerBlocks: [
+          { type: "p", text: "Multivalued dependency X →→ Y: X ki ek value ke liye Y values ka set, doosre attributes se independent. Student(sid, hobby, language) me sid →→ hobby, sid →→ language ⇒ sab combinations store karni padti hain (redundancy), BCNF me hai (koi FD nahi) par 4NF fail. Fix: (sid, hobby), (sid, language). 4NF: BCNF + har non-trivial MVD me LHS superkey. 5NF: join dependency par based, theoretical." }
+        ]
+      },
+      {
+        id: "s4-q10",
+        section: 4,
+        badge: "Q10",
+        question: "3NF synthesis algorithm?",
+        answerBlocks: [
+          {
+            type: "ol",
+            items: [
+              "Canonical cover nikalo",
+              "Har FD X→Y ke liye relation (X ∪ Y)",
+              "Agar koi relation kisi candidate key ko contain na kare to ek key relation add karo",
+              "Redundant (subset) relations hata do"
+            ]
+          },
+          { type: "p", text: "Result hamesha lossless aur dependency preserving 3NF hota hai." }
+        ]
+      },
+      {
+        id: "s4-q11",
+        section: 4,
+        badge: "Q11",
+        question: "Denormalization kab?",
+        answerBlocks: [
+          { type: "p", text: "Jab read-heavy ho aur joins costly hon (analytics, dashboards, counters). Trade-off: reads fast, writes/updates me duplicate data sync karna padta hai. NoSQL me ye default hai." }
+        ]
+      },
+      {
+        id: "s4-q12",
+        section: 4,
+        badge: "Q12",
+        question: "B+ tree insertion trace (max 3 keys per node)?",
+        answerBlocks: [
+          { type: "p", text: "Insert 10, 20, 30 ⇒ leaf [10,20,30]. Insert 40 ⇒ overflow, split [10,20] | [30,40], 30 copy-up ⇒ root [30]. Insert 50 ⇒ [30,40,50]; insert 60 ⇒ overflow, split [30,40] | [50,60], 50 copy-up ⇒ root [30,50]." },
+          { type: "p", text: "Leaf split me key copy hoti hai, internal split me move hoti hai. Delete me underflow par borrow (sibling se) ya merge." }
+        ]
+      },
+      {
+        id: "s4-q13",
+        section: 4,
+        badge: "Q13",
+        question: "Hash index vs B+ tree?",
+        answerBlocks: [
+          { type: "p", text: "Hash sirf equality (=) fast, range/ORDER BY nahi. Extendible hashing: directory + global/local depth, bucket full hone par sirf wo bucket split hota hai. B+ tree range, sorting, prefix sab handle karta hai." }
+        ]
+      },
+      {
+        id: "s4-q14",
+        section: 4,
+        badge: "Q14",
+        question: "Clustered vs Non-clustered, covering aur composite index?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Clustered: table ka data hi index order me physically stored (InnoDB me PK), per table ek hi.",
+              "Non-clustered (secondary): alag structure, leaf me row pointer ya PK.",
+              "Covering index: query ke saare columns index me hi hain ⇒ table touch nahi karni.",
+              "Composite index: left-prefix rule, (a,b,c) par a, a,b, a,b,c queries index use karte hain; b ya c akele nahi. Equality columns pehle, range baad me. Column order selectivity ke hisaab se.",
+              "Selectivity kam ho (gender jaisa column) to index ka faida nahi."
+            ]
+          }
+        ]
+      },
+      {
+        id: "s4-q15",
+        section: 4,
+        badge: "Q15",
+        question: "Query optimization ke algebra rules (heuristics)?",
+        answerBlocks: [
+          { type: "p", text: "Selection ko jaldi (push down) lagao taaki intermediate result chhota ho. Projection jaldi. Cartesian product + selection ko join banao. Chhoti relations pehle join karo. σ_c1∧c2(R) = σ_c1(σ_c2(R)), joins commutative/associative hain. Actual cost-based optimizer SQL guide (12) me." }
+        ]
+      },
+      {
+        id: "s4-q16",
+        section: 4,
+        badge: "Q16",
+        question: "OLTP vs OLAP?",
+        answerBlocks: [
+          { type: "p", text: "OLTP: bahut saari chhoti transactions (orders, payments), normalized, row store, ACID, low latency. OLAP: bade analytical queries (reports), denormalized (star schema), column store, read-heavy." }
+        ]
+      },
+      {
+        id: "s4-q17",
+        section: 4,
+        badge: "Q17",
+        question: "SQL vs NoSQL?",
+        answerBlocks: [
+          {
+            type: "table",
+            headers: ["Feature", "SQL", "NoSQL"],
+            rows: [
+              ["Schema", "Fixed", "Flexible"],
+              ["Data", "Tables", "Document, key-value, graph, wide-column"],
+              ["Scaling", "Mostly vertical (sharding possible but complex)", "Horizontal built-in"],
+              ["Transactions", "Strong ACID", "Mostly BASE (kuch me ACID, e.g. MongoDB)"],
+              ["Joins", "Haan", "Generally nahi (data embed/denormalize)"],
+              ["Example", "MySQL, PostgreSQL", "MongoDB, Redis, Cassandra, Neo4j"]
+            ]
+          },
+          { type: "p", text: "NoSQL aaya kyunki unstructured data badha, schema change costly tha, aur cloud/distributed scale chahiye tha. Detail ki MongoDB side guide 13 me hai." }
+        ]
+      },
+      {
+        id: "s4-q18",
+        section: 4,
+        badge: "Q18",
+        question: "NoSQL ke 4 types?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Key-Value: Redis, DynamoDB. Sessions, cache, cart.",
+              "Document: MongoDB. JSON docs, e-commerce catalog, content.",
+              "Wide-column: Cassandra. Massive writes, time-series.",
+              "Graph: Neo4j. Relationships first-class (social, fraud detection)."
+            ]
+          },
+          { type: "p", text: "Redshift/Snowflake columnar data warehouses hain (SQL analytics), wide-column store (Cassandra) se alag hain." }
+        ]
+      },
+      {
+        id: "s4-q19",
+        section: 4,
+        badge: "Q19",
+        question: "BASE aur CAP theorem?",
+        answerBlocks: [
+          { type: "p", text: "BASE: Basically Available, Soft state, Eventually consistent. CAP: distributed system me Consistency, Availability, Partition tolerance mein se network partition ke dauran sirf C ya A mil sakta hai. Partition unavoidable hai, to CP (consistent, kuch requests reject) ya AP (available, stale data) choose karte hain." }
+        ]
+      },
+      {
+        id: "s4-q20",
+        section: 4,
+        badge: "Q20",
+        question: "Sharding vs Replication?",
+        answerBlocks: [
+          { type: "p", text: "Sharding: data ko chunks me todke alag servers par (shard key se, range ya hash), write/storage scale. Bad shard key se hot shard. Cross-shard joins/transactions costly. Replication: same data ki copies. Primary writes, replicas reads, failover. Async replication me replication lag ⇒ eventual consistency." }
+        ]
+      },
+      {
+        id: "s4-q21",
+        section: 4,
+        badge: "Q21",
+        question: "NoSQL ke disadvantages aur kab kya use karein?",
+        answerBlocks: [
+          { type: "p", text: "Disadvantages: redundancy (denormalized), update/delete costly (har jagah update), constraints/FK nahi hote, aksar weak transactions, aur ek model sab ke liye fit nahi. SQL: financial/strict ACID, complex joins, reporting. NoSQL: schema badalta ho, semi/unstructured data, scale-out, fast reads/writes. Real apps me polyglot persistence: posts MongoDB, relationships Neo4j, cache Redis, payments PostgreSQL." }
+        ]
+      },
+      {
+        id: "s4-q22",
+        section: 4,
+        badge: "Q22",
+        question: "NoSQL me ACID?",
+        answerBlocks: [
+          { type: "p", text: "MongoDB 4.0+ multi-document transactions (replica sets), 4.2+ sharded clusters. Single-document operation hamesha atomic. Redis, Cassandra me limited. NoSQL ko \"ACID nahi\" bolna galat generalization hai." }
+        ]
+      }
+    ];
+
+    (function initApp() {
+      const rootEl = document.getElementById("appRoot");
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const themeToggleBtn = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function createCodeElement(codeText, lang) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "code-wrapper";
+
+        const header = document.createElement("div");
+        header.className = "code-header";
+
+        const langSpan = document.createElement("span");
+        langSpan.textContent = lang || "sql";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "copy-code-btn";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(codeText).then(() => {
+              copyBtn.textContent = "Copied";
+              setTimeout(() => {
+                copyBtn.textContent = "Copy";
+              }, 1500);
+            });
+          }
+        });
+
+        header.appendChild(langSpan);
+        header.appendChild(copyBtn);
+
+        const pre = document.createElement("pre");
+        pre.className = "code-block";
+
+        const code = document.createElement("code");
+        code.textContent = codeText;
+
+        pre.appendChild(code);
+        wrapper.appendChild(header);
+        wrapper.appendChild(pre);
+        return wrapper;
+      }
+
+      function createTableElement(headers, rows) {
+        const wrap = document.createElement("div");
+        wrap.className = "table-wrap";
+
+        const table = document.createElement("table");
+        table.className = "data-table";
+
+        const thead = document.createElement("thead");
+        const headRow = document.createElement("tr");
+        headers.forEach((h) => {
+          const th = document.createElement("th");
+          th.textContent = h;
+          headRow.appendChild(th);
+        });
+        thead.appendChild(headRow);
+
+        const tbody = document.createElement("tbody");
+        rows.forEach((r) => {
+          const tr = document.createElement("tr");
+          r.forEach((cell) => {
+            const td = document.createElement("td");
+            td.textContent = cell;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+
+        table.appendChild(thead);
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        return wrap;
+      }
+
+      function renderBlock(block) {
+        if (block.type === "p") {
+          const p = document.createElement("p");
+          p.textContent = block.text;
+          return p;
+        }
+        if (block.type === "ul" || block.type === "ol") {
+          const list = document.createElement(block.type);
+          block.items.forEach((itemText) => {
+            const li = document.createElement("li");
+            li.textContent = itemText;
+            list.appendChild(li);
+          });
+          return list;
+        }
+        if (block.type === "table") {
+          return createTableElement(block.headers, block.rows);
+        }
+        if (block.type === "code") {
+          return createCodeElement(block.code, block.lang);
+        }
+        if (block.type === "hook") {
+          const hook = document.createElement("div");
+          hook.className = "memory-hook";
+          hook.textContent = block.text;
+          return hook;
+        }
+        return document.createTextNode("");
+      }
+
+      function syncSectionToggleState(sectionPanel) {
+        const sectionBtn = sectionPanel.querySelector(".section-toggle-btn");
+        const answerBoxes = sectionPanel.querySelectorAll(".answer-box");
+        const allOpen = Array.from(answerBoxes).every((box) => !box.hidden);
+        sectionBtn.dataset.allOpen = allOpen ? "true" : "false";
+        sectionBtn.textContent = allOpen
+          ? "Hide All Answers in this Section"
+          : "Show All Answers in this Section";
+      }
+
+      function renderSections() {
+        SECTIONS_META.forEach((sec, idx) => {
+          const items = GUIDE_DATA.filter((item) => item.section === sec.id);
+
+          const panel = document.createElement("section");
+          panel.className = idx === 0 ? "section-panel active" : "section-panel";
+          panel.id = `section-${sec.id}`;
+          panel.setAttribute("role", "tabpanel");
+
+          const toolbar = document.createElement("div");
+          toolbar.className = "section-toolbar";
+
+          const meta = document.createElement("div");
+          meta.className = "section-meta";
+
+          const heading = document.createElement("h2");
+          heading.className = "section-heading";
+          heading.textContent = sec.title;
+
+          const countPill = document.createElement("span");
+          countPill.className = "count-pill";
+          countPill.textContent = `${items.length} Questions`;
+
+          meta.appendChild(heading);
+          meta.appendChild(countPill);
+
+          const showAllBtn = document.createElement("button");
+          showAllBtn.type = "button";
+          showAllBtn.className = "section-toggle-btn";
+          showAllBtn.dataset.allOpen = "false";
+          showAllBtn.textContent = "Show All Answers in this Section";
+
+          showAllBtn.addEventListener("click", () => {
+            const shouldOpen = showAllBtn.dataset.allOpen !== "true";
+            const cards = panel.querySelectorAll(".q-card");
+            cards.forEach((card) => {
+              const ansBox = card.querySelector(".answer-box");
+              const toggleBtn = card.querySelector(".toggle-answer-btn");
+              ansBox.hidden = !shouldOpen;
+              toggleBtn.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+              toggleBtn.textContent = shouldOpen ? "Hide Answer" : "Show Answer";
+            });
+            syncSectionToggleState(panel);
+          });
+
+          toolbar.appendChild(meta);
+          toolbar.appendChild(showAllBtn);
+
+          const cardsList = document.createElement("div");
+          cardsList.className = "cards-list";
+
+          items.forEach((item) => {
+            const card = document.createElement("article");
+            card.className = "q-card";
+            card.id = item.id;
+
+            const qHeader = document.createElement("div");
+            qHeader.className = "q-header";
+
+            const qTitleWrap = document.createElement("div");
+            qTitleWrap.className = "q-title-wrap";
+
+            const badge = document.createElement("span");
+            badge.className = "q-badge";
+            badge.textContent = item.badge;
+
+            const qTitle = document.createElement("h3");
+            qTitle.className = "q-title";
+            qTitle.textContent = item.question;
+
+            qTitleWrap.appendChild(badge);
+            qTitleWrap.appendChild(qTitle);
+
+            const toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className = "toggle-answer-btn";
+            toggleBtn.setAttribute("aria-expanded", "false");
+            toggleBtn.textContent = "Show Answer";
+
+            qHeader.appendChild(qTitleWrap);
+            qHeader.appendChild(toggleBtn);
+            card.appendChild(qHeader);
+
+            if (item.questionDetails || item.questionCode || item.questionTable) {
+              const extra = document.createElement("div");
+              extra.className = "q-prompt-extra";
+              if (item.questionDetails) {
+                const p = document.createElement("p");
+                p.textContent = item.questionDetails;
+                extra.appendChild(p);
+              }
+              if (item.questionTable) {
+                extra.appendChild(
+                  createTableElement(item.questionTable.headers, item.questionTable.rows)
+                );
+              }
+              if (item.questionCode) {
+                extra.appendChild(createCodeElement(item.questionCode, "sql"));
+              }
+              card.appendChild(extra);
+            }
+
+            const answerBox = document.createElement("div");
+            answerBox.className = "answer-box";
+            answerBox.hidden = true;
+
+            item.answerBlocks.forEach((block) => {
+              answerBox.appendChild(renderBlock(block));
+            });
+
+            toggleBtn.addEventListener("click", () => {
+              const isHidden = answerBox.hidden;
+              answerBox.hidden = !isHidden;
+              toggleBtn.setAttribute("aria-expanded", isHidden ? "true" : "false");
+              toggleBtn.textContent = isHidden ? "Hide Answer" : "Show Answer";
+              syncSectionToggleState(panel);
+            });
+
+            card.appendChild(answerBox);
+            cardsList.appendChild(card);
+          });
+
+          panel.appendChild(toolbar);
+          panel.appendChild(cardsList);
+          rootEl.appendChild(panel);
+        });
+      }
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetSection = btn.dataset.section;
+
+          tabButtons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+
+          document.querySelectorAll(".section-panel").forEach((panel) => {
+            panel.classList.toggle("active", panel.id === `section-${targetSection}`);
+          });
+
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        if (theme === "dark") {
+          themeIcon.textContent = "☀️";
+          themeLabel.textContent = "Light";
+        } else {
+          themeIcon.textContent = "🌙";
+          themeLabel.textContent = "Dark";
+        }
+      }
+
+      let currentTheme = systemDarkQuery.matches ? "dark" : "light";
+      applyTheme(currentTheme);
+
+      systemDarkQuery.addEventListener("change", (e) => {
+        if (!document.documentElement.dataset.userOverridden) {
+          currentTheme = e.matches ? "dark" : "light";
+          applyTheme(currentTheme);
+        }
+      });
+
+      themeToggleBtn.addEventListener("click", () => {
+        document.documentElement.dataset.userOverridden = "true";
+        currentTheme = currentTheme === "dark" ? "light" : "dark";
+        applyTheme(currentTheme);
+      });
+
+      renderSections();
+    })();
+  </script>
+</body>
+</html>

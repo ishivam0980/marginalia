@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Next.js and Rendering Strategies</title>
+  <style>
+    :root {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f1f5f9;
+      --bg-header: rgba(255, 255, 255, 0.92);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --hook-bg: #fffbeb;
+      --hook-border: #f59e0b;
+      --hook-text: #78350f;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --code-border: #1e293b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #0b1120;
+      --bg-secondary: #111827;
+      --bg-tertiary: #1e293b;
+      --bg-header: rgba(17, 24, 39, 0.92);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #1f2937;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --hook-bg: rgba(245, 158, 11, 0.12);
+      --hook-border: #d97706;
+      --hook-text: #fde68a;
+      --code-bg: #060a14;
+      --code-text: #e2e8f0;
+      --code-border: #1e293b;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.65;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Sticky Top Header & Navigation */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-header);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 16px 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .guide-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .guide-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent);
+    }
+
+    /* Navigation Tabs */
+    .tabs-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 1px;
+    }
+
+    .tabs-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-tertiary);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .tab-count {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background-color: var(--bg-tertiary);
+      color: var(--text-secondary);
+    }
+
+    .tab-btn.active .tab-count {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-title-group h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .show-all-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .show-all-btn:hover {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Question Cards */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .question-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .question-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .question-heading {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 1.03rem;
+      font-weight: 650;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .question-heading code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background-color: var(--bg-tertiary);
+      color: var(--accent);
+    }
+
+    .q-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 7px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .toggle-answer-btn {
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-answer-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .toggle-answer-btn.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Answer Content */
+    .answer-panel {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-color);
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .answer-panel.open {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .answer-body {
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+      line-height: 1.7;
+    }
+
+    .answer-body p + p {
+      margin-top: 10px;
+    }
+
+    .answer-body ul,
+    .answer-body ol {
+      margin: 10px 0 10px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .answer-body strong {
+      color: var(--text-primary);
+      font-weight: 650;
+    }
+
+    .answer-body code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.86em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background-color: var(--bg-tertiary);
+      color: var(--accent);
+    }
+
+    .answer-after-code {
+      margin-top: 12px;
+    }
+
+    .code-block-wrapper {
+      margin-top: 14px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--code-border);
+      background-color: var(--code-bg);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background-color: rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid var(--code-border);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .copy-code-btn {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-code-btn:hover {
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--code-text);
+    }
+
+    .memory-hook {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-left: 4px solid var(--hook-border);
+      background-color: var(--hook-bg);
+      color: var(--hook-text);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .memory-hook strong {
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .guide-title {
+        font-size: 1rem;
+      }
+
+      .card-top {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toggle-answer-btn {
+        align-self: flex-start;
+      }
+
+      .question-card {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="title-row">
+        <div>
+          <h1 class="guide-title">Next.js and Rendering Strategies</h1>
+          <p class="guide-subtitle">16 App Router Architecture, Caching, &amp; Rendering Q&amp;As with Code &amp; Memory Hooks</p>
+        </div>
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle color theme">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+      <nav id="tabsNav" class="tabs-nav" role="tablist" aria-label="Study Guide Sections"></nav>
+    </div>
+  </header>
+
+  <main id="mainContent" class="main-container"></main>
+
+  <script>
+    const sections = [
+      { id: "core", title: "1. Core", description: "High-frequency App Router fundamentals, RSCs, rendering modes, and file-system routing." },
+      { id: "tricky", title: "2. Tricky Scenarios", description: "Output-based App Router gotchas, Client/Server boundaries, dynamic opt-ins, and navigation." },
+      { id: "practical", title: "3. Practical Implementation", description: "Parallel data fetching, Server Actions with revalidation, Suspense streaming, and SEO metadata." },
+      { id: "advanced", title: "4. Advanced", description: "The 4 caching layers, advanced routing patterns, Edge Middleware, asset optimization, and error boundaries." }
+    ];
+
+    const questionsData = [
+      // Section 1: 1. Core (1-3)
+      {
+        id: 1,
+        section: "core",
+        questionHtml: "What is the fundamental difference between React Server Components (RSC) and Client Components in Next.js App Router?",
+        answerHtml: `
+          <p>Think of Server Components as the restaurant kitchen and Client Components as the dining table. The kitchen (Server) prepares the meal (fetches data, accesses the database, keeps secrets safe) and sends it to the table. The table (Client) is where the user interacts with the food (clicks buttons, manages local state, uses browser APIs).</p>
+          <p>By default, all components in the App Router are Server Components. To make a component a Client Component, you must add the <code>"use client"</code> directive at the very top of the file.</p>
+        `,
+        hook: "Server = Backend logic & data. Client = Interactivity & browser APIs."
+      },
+      {
+        id: 2,
+        section: "core",
+        questionHtml: "Explain SSG, SSR, CSR, and ISR. How does Next.js App Router handle them compared to the old Pages Router?",
+        answerHtml: `
+          <ul>
+            <li><strong>CSR (Client-Side Rendering):</strong> The browser downloads an empty HTML shell and a massive JS bundle, then builds the UI.</li>
+            <li><strong>SSG (Static Site Generation):</strong> HTML is generated at build time.</li>
+            <li><strong>SSR (Server-Side Rendering):</strong> HTML is generated on the server for every single request.</li>
+            <li><strong>ISR (Incremental Static Regeneration):</strong> Like SSG, but pages are regenerated in the background after a set time.</li>
+          </ul>
+          <p><strong>App Router shift:</strong> In the old Pages router, you used <code>getStaticProps</code> or <code>getServerSideProps</code>. In the App Router, you don't use those anymore:</p>
+          <ul>
+            <li><strong>SSG</strong> is the default behavior of <code>fetch</code> in Server Components.</li>
+            <li><strong>SSR</strong> is done by adding <code>cache: 'no-store'</code> to your fetch request.</li>
+            <li><strong>ISR</strong> is done by adding <code>next: { revalidate: 60 }</code> to your fetch request.</li>
+          </ul>
+        `,
+        hook: "App Router uses the native fetch API with extra Next.js options instead of special lifecycle functions."
+      },
+      {
+        id: 3,
+        section: "core",
+        questionHtml: "How does file-system routing work in the Next.js App Router?",
+        answerHtml: `
+          <p>Folders define URL routes, and special files define the UI for those routes:</p>
+          <ul>
+            <li>A folder named <code>app/dashboard</code> creates the <code>/dashboard</code> URL.</li>
+            <li>Inside that folder, <code>page.js</code> makes the route publicly accessible.</li>
+            <li><code>layout.js</code> creates a UI that wraps the page and persists across navigations (like a sidebar).</li>
+            <li><code>loading.js</code> creates an instant loading state using React Suspense.</li>
+            <li><code>error.js</code> creates a React error boundary for that specific route segment.</li>
+            <li><code>not-found.js</code> is shown when the <code>notFound()</code> function is thrown.</li>
+          </ul>
+        `,
+        hook: "Folders = URL paths. Files = UI roles (page, layout, loading, error)."
+      },
+
+      // Section 2: 2. Tricky Scenarios (4-7)
+      {
+        id: 4,
+        section: "tricky",
+        questionHtml: "What happens if you try to use <code>useState</code> or <code>useEffect</code> inside a default Server Component?",
+        answerHtml: `
+          <p>Your build will crash with an error. Server Components run only on the server and are rendered into static HTML/JS payloads. They do not have access to the React state or lifecycle hooks because those require the browser environment.</p>
+          <p>To fix it, you either extract the interactive part into a separate Client Component (with <code>"use client"</code> at the top) or convert the whole file to a Client Component if it needs heavy interactivity.</p>
+        `,
+        hook: "No browser = No hooks. If it needs useState, it needs \"use client\"."
+      },
+      {
+        id: 5,
+        section: "tricky",
+        questionHtml: "Look at this code. What is the behavior, and what is the rule being tested here?",
+        questionCodeLang: "javascript",
+        questionCode: `// app/page.js
+import ClientWrapper from './ClientWrapper';
+import ServerData from './ServerData';
+
+export default function Page() {
+  return (
+    <ClientWrapper>
+      <ServerData />
+    </ClientWrapper>
+  );
+}`,
+        answerHtml: `
+          <p>This works perfectly, and <code>ServerData</code> will still render on the server.</p>
+          <p>The tricky rule here is the <code>"use client"</code> boundary. When you import a component into a <code>"use client"</code> file, it becomes a client component. However, if you pass a Server Component as a <code>children</code> prop into a Client Component, the Server Component is evaluated on the server first, and its rendered output is passed down.</p>
+          <p>You cannot import a Server Component directly inside the JSX of a Client Component, but you can pass it from a Server Component parent via props.</p>
+        `,
+        hook: "You can't import a server component inside a client component, but you can pass it as a children prop from the outside."
+      },
+      {
+        id: 6,
+        section: "tricky",
+        questionHtml: "If I use the <code>cookies()</code> or <code>headers()</code> function from <code>next/headers</code> in my page component, what happens to the rendering strategy?",
+        answerHtml: `
+          <p>The page automatically becomes dynamically rendered (SSR) at request time, even if you didn't explicitly set <code>cache: 'no-store'</code> on your fetch calls.</p>
+          <p>Because cookies and headers change per user/request, Next.js knows it cannot statically generate this page at build time. It forces the route to be dynamic. The same applies if you read <code>searchParams</code> in the page props.</p>
+        `,
+        hook: "Reading request-specific data (cookies, headers, searchParams) automatically forces SSR."
+      },
+      {
+        id: 7,
+        section: "tricky",
+        questionHtml: "What is the exact difference in browser behavior between using a standard <code>&lt;a href=\"/about\"&gt;</code> tag and the Next.js <code>&lt;Link href=\"/about\"&gt;</code> component?",
+        answerHtml: `
+          <p>A standard <code>&lt;a&gt;</code> tag triggers a full page reload. The browser requests a new HTML document from the server, downloads all CSS and JS again, and loses all React state.</p>
+          <p>The Next.js <code>&lt;Link&gt;</code> component triggers client-side navigation. It intercepts the click, fetches only the new route's data in the background, and swaps the UI without reloading the page. It also keeps your React state intact and can prefetch the route when it enters the viewport, making the next click instant.</p>
+        `,
+        hook: "<a> reloads the whole house. <Link> just swaps the furniture."
+      },
+
+      // Section 3: 3. Practical Implementation (8-11)
+      {
+        id: 8,
+        section: "practical",
+        questionHtml: "You need to fetch a user's profile and their recent posts. How do you optimize this in a Server Component to prevent slow load times?",
+        answerHtml: `
+          <p>If you await them one after the other, it's sequential and slow. You should fetch them in parallel using <code>Promise.all</code>.</p>
+        `,
+        codeLang: "javascript",
+        code: `async function getUserData(id) {
+  const profilePromise = fetch(\`https://api.example.com/users/\${id}\`);
+  const postsPromise = fetch(\`https://api.example.com/users/\${id}/posts\`);
+  
+  const [profileRes, postsRes] = await Promise.all([profilePromise, postsPromise]);
+  
+  const profile = await profileRes.json();
+  const posts = await postsRes.json();
+  
+  return { profile, posts };
+}`,
+        answerAfterCodeHtml: `
+          <p>By starting both fetch requests at the exact same time, the total wait time is only as long as the slowest request, rather than the sum of both.</p>
+        `,
+        hook: "Sequential = waiting in line. Parallel = Promise.all = multiple checkout counters."
+      },
+      {
+        id: 9,
+        section: "practical",
+        questionHtml: "How do you handle a form submission in the App Router, save to the database, and ensure the UI updates without a full page reload?",
+        answerHtml: `
+          <p>You use Server Actions combined with <code>revalidatePath</code>. You write an async function, add the <code>"use server"</code> directive, and pass it to the form's <code>action</code> prop. After saving the data, you call <code>revalidatePath</code> to clear the cache for that route, forcing Next.js to fetch the fresh data.</p>
+        `,
+        codeLang: "javascript",
+        code: `import { revalidatePath } from 'next/cache';
+
+async function createPost(formData) {
+  "use server";
+  
+  const title = formData.get("title");
+  await db.post.create({ data: { title } });
+  
+  revalidatePath('/posts');
+}
+
+export default function Page() {
+  return (
+    <form action={createPost}>
+      <input name="title" required />
+      <button type="submit">Publish</button>
+    </form>
+  );
+}`,
+        answerAfterCodeHtml: `
+          <p>Next.js handles the POST request securely. <code>revalidatePath</code> tells the Data Cache and Full Route Cache to discard the old <code>/posts</code> data, so the next time the page renders, it fetches the newly created post.</p>
+        `,
+        hook: "\"use server\" runs the backend logic. revalidatePath clears the cache so the UI shows the new data."
+      },
+      {
+        id: 10,
+        section: "practical",
+        questionHtml: "You have a page with a fast header and a very slow database query for a chart. How do you prevent the slow chart from blocking the header from showing up?",
+        answerHtml: `
+          <p>You use React Suspense to stream the page. You wrap the slow component in a <code>&lt;Suspense&gt;</code> boundary and provide a fallback UI (like a skeleton loader).</p>
+        `,
+        codeLang: "javascript",
+        code: `import { Suspense } from 'react';
+import SlowChart from './SlowChart';
+import ChartSkeleton from './ChartSkeleton';
+
+export default function Page() {
+  return (
+    <div>
+      <h1>Dashboard Header</h1>
+      <Suspense fallback={<ChartSkeleton />}>
+        <SlowChart />
+      </Suspense>
+    </div>
+  );
+}`,
+        answerAfterCodeHtml: `
+          <p>Next.js will immediately send the HTML for the header to the browser. The browser renders the header and the skeleton. When the slow database query finishes, Next.js streams the remaining HTML for the chart, and React seamlessly swaps the skeleton for the real chart.</p>
+        `,
+        hook: "Suspense lets the fast stuff load first, and streams the slow stuff later."
+      },
+      {
+        id: 11,
+        section: "practical",
+        questionHtml: "How do you handle SEO and dynamic meta tags (like Open Graph images and titles) in the App Router?",
+        answerHtml: `
+          <p>Instead of using the <code>&lt;Head&gt;</code> component from the Pages router, the App Router uses the Metadata API.</p>
+          <p>For static metadata, you export a <code>metadata</code> object. For dynamic metadata (like a blog post title based on the URL slug), you export a <code>generateMetadata</code> function.</p>
+        `,
+        codeLang: "javascript",
+        code: `export async function generateMetadata({ params }) {
+  const post = await getPost(params.slug);
+  
+  return {
+    title: post.title,
+    description: post.excerpt,
+    openGraph: {
+      images: [\`/og?title=\${post.title}\`],
+    },
+  };
+}`,
+        answerAfterCodeHtml: `
+          <p>Next.js automatically takes this object and injects the correct <code>&lt;meta&gt;</code> and <code>&lt;title&gt;</code> tags into the <code>&lt;head&gt;</code> of the HTML.</p>
+        `,
+        hook: "Static = export const metadata. Dynamic = export async function generateMetadata."
+      },
+
+      // Section 4: 4. Advanced (12-16)
+      {
+        id: 12,
+        section: "advanced",
+        questionHtml: "Explain the 4 distinct caches in the Next.js App Router. How do they differ?",
+        answerHtml: `
+          <p>This is the most common advanced topic. Next.js caches at multiple layers:</p>
+          <ol>
+            <li><strong>Request Memoization:</strong> Deduplicates identical <code>fetch</code> calls made during the same render pass on the server (prevents fetching the same user data twice in one page load).</li>
+            <li><strong>Data Cache:</strong> Persists the results of <code>fetch</code> calls across different requests on the server. This is what makes SSG/ISR possible.</li>
+            <li><strong>Full Route Cache:</strong> Caches the rendered HTML and the React Server Component payload for a route. If a route is static, it serves this cached HTML instantly.</li>
+            <li><strong>Router Cache:</strong> A client-side cache. When a user visits a route, the RSC payload is stored in the browser's memory. If they navigate back, it loads instantly from this cache without hitting the server.</li>
+          </ol>
+        `,
+        hook: "Memoization = same request. Data = same fetch across time. Route = same HTML. Router = browser memory."
+      },
+      {
+        id: 13,
+        section: "advanced",
+        questionHtml: "What are Route Groups, Parallel Routes, and Intercepting Routes? Give a practical use case for each.",
+        answerHtml: `
+          <p>These are advanced App Router folder structures:</p>
+          <ul>
+            <li><strong>Route Groups <code>(folder)</code>:</strong> A folder wrapped in parentheses. It lets you organize files without affecting the URL path. <em>Use case:</em> Having two different layouts (e.g., a marketing layout and a dashboard layout) without creating <code>/marketing</code> or <code>/dashboard</code> in the URL.</li>
+            <li><strong>Parallel Routes <code>@folder</code>:</strong> Allows you to render multiple pages in the same layout simultaneously. <em>Use case:</em> A dashboard that shows a "Team" tab and an "Analytics" tab side-by-side, where each tab has its own routing and loading states.</li>
+            <li><strong>Intercepting Routes <code>(.)folder</code>:</strong> Allows you to load a route inside the current layout while keeping the URL of the original page. <em>Use case:</em> Clicking a photo in a feed opens a modal (intercepted route), but if you refresh the page or share the URL, it opens the full standalone photo page.</li>
+          </ul>
+        `,
+        hook: "Groups = hide folder from URL. Parallel = render side-by-side. Intercepting = modal over current page."
+      },
+      {
+        id: 14,
+        section: "advanced",
+        questionHtml: "What is Next.js Middleware, where does it run, and give me a practical use case?",
+        answerHtml: `
+          <p>Middleware is code that runs before a request is completed on the server (specifically on the Edge runtime, which is lightweight and fast). It can modify the response, redirect, or rewrite the URL before it reaches your actual page component.</p>
+          <p>It lives in a <code>middleware.js</code> file at the root of your project.</p>
+          <p>A practical use case is <strong>Authentication routing</strong>. You can check if a user has a valid session cookie before they even hit the <code>/dashboard</code> page. If they don't, the middleware redirects them to <code>/login</code>. This prevents the dashboard from even trying to render, saving server resources and preventing UI flicker.</p>
+        `,
+        hook: "Middleware is the bouncer at the club door. It checks IDs (cookies) before letting anyone inside (to your pages)."
+      },
+      {
+        id: 15,
+        section: "advanced",
+        questionHtml: "Why should we use <code>next/font</code> and <code>next/script</code> instead of standard HTML tags?",
+        answerHtml: `
+          <ul>
+            <li><strong><code>next/font</code>:</strong> Standard web fonts cause layout shift (CLS) because the text renders in a fallback font, then jumps when the custom font loads. <code>next/font</code> automatically self-hosts fonts, removes external network requests, and uses CSS <code>size-adjust</code> to ensure the fallback font takes up the exact same space, eliminating layout shift.</li>
+            <li><strong><code>next/script</code>:</strong> Standard <code>&lt;script&gt;</code> tags block page rendering. <code>next/script</code> allows you to control loading priority using strategies. For example, <code>strategy="beforeInteractive"</code> loads critical scripts (like bot protection) before the page is interactive, while <code>strategy="lazyOnload"</code> loads heavy third-party scripts (like chat widgets) only after the page is fully hydrated and the user is idle.</li>
+          </ul>
+        `,
+        hook: "next/font stops text jumping. next/script stops heavy JS from blocking the page."
+      },
+      {
+        id: 16,
+        section: "advanced",
+        questionHtml: "Explain the difference between <code>error.tsx</code> and <code>global-error.tsx</code>. When would one catch an error that the other misses?",
+        answerHtml: `
+          <ul>
+            <li><strong><code>error.tsx</code></strong> acts as a React Error Boundary for a specific route segment. If a component inside <code>/dashboard</code> crashes, <code>error.tsx</code> catches it and shows a fallback UI, but the rest of the app (like the main layout and sidebar) keeps working.</li>
+            <li><strong><code>global-error.tsx</code></strong> replaces the entire root <code>layout.tsx</code> when an error occurs inside the root layout itself.</li>
+          </ul>
+          <p>If your database connection fails and crashes the main navigation bar (which is in the root layout), <code>error.tsx</code> won't catch it because the error happened above it. <code>global-error.tsx</code> is the last line of defense to prevent a complete white screen of death.</p>
+        `,
+        hook: "error.tsx saves the room. global-error.tsx saves the whole building."
+      }
+    ];
+
+    // State
+    let activeSectionId = sections[0].id;
+    const revealedAnswers = new Set();
+
+    // Theme Management (defaults to system preference)
+    const themeToggleBtn = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+    const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      if (theme === "dark") {
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = "Light";
+      } else {
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "Dark";
+      }
+    }
+
+    const savedTheme = localStorage.getItem("nextjs-guide-theme");
+    applyTheme(savedTheme || (systemDarkQuery.matches ? "dark" : "light"));
+
+    systemDarkQuery.addEventListener("change", (e) => {
+      if (!localStorage.getItem("nextjs-guide-theme")) {
+        applyTheme(e.matches ? "dark" : "light");
+      }
+    });
+
+    themeToggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      const next = current === "dark" ? "light" : "dark";
+      localStorage.setItem("nextjs-guide-theme", next);
+      applyTheme(next);
+    });
+
+    // Helper: Escape HTML for safe code block rendering
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Render Navigation Tabs
+    function renderTabs() {
+      const tabsNav = document.getElementById("tabsNav");
+      tabsNav.innerHTML = sections
+        .map((sec) => {
+          const count = questionsData.filter((q) => q.section === sec.id).length;
+          const isActive = sec.id === activeSectionId;
+          return `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${isActive}"
+              class="tab-btn ${isActive ? "active" : ""}"
+              data-section="${sec.id}"
+            >
+              <span>${sec.title}</span>
+              <span class="tab-count">${count}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      tabsNav.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeSectionId = btn.dataset.section;
+          renderTabs();
+          renderActiveSection();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    // Render Active Section & Question Cards
+    function renderActiveSection() {
+      const mainContent = document.getElementById("mainContent");
+      const section = sections.find((s) => s.id === activeSectionId);
+      const sectionQuestions = questionsData.filter((q) => q.section === activeSectionId);
+      const allShown = sectionQuestions.every((q) => revealedAnswers.has(q.id));
+
+      const cardsHtml = sectionQuestions
+        .map((item, idx) => {
+          const isOpen = revealedAnswers.has(item.id);
+          const questionCodeHtml = item.questionCode
+            ? `
+              <div class="code-block-wrapper">
+                <div class="code-header">
+                  <span>${item.questionCodeLang || "javascript"}</span>
+                  <button type="button" class="copy-code-btn" data-id="${item.id}" data-target="question">Copy</button>
+                </div>
+                <pre><code>${escapeHtml(item.questionCode)}</code></pre>
+              </div>
+            `
+            : "";
+
+          const answerCodeHtml = item.code
+            ? `
+              <div class="code-block-wrapper">
+                <div class="code-header">
+                  <span>${item.codeLang || "javascript"}</span>
+                  <button type="button" class="copy-code-btn" data-id="${item.id}" data-target="answer">Copy</button>
+                </div>
+                <pre><code>${escapeHtml(item.code)}</code></pre>
+              </div>
+            `
+            : "";
+
+          const afterCodeHtml = item.answerAfterCodeHtml
+            ? `<div class="answer-body answer-after-code">${item.answerAfterCodeHtml}</div>`
+            : "";
+
+          const hookHtml = item.hook
+            ? `
+              <div class="memory-hook">
+                💡 <strong>Memory hook:</strong> ${escapeHtml(item.hook)}
+              </div>
+            `
+            : "";
+
+          return `
+            <article class="question-card" id="question-${item.id}">
+              <div class="card-top">
+                <h3 class="question-heading">
+                  <span class="q-number">Q${idx + 1}</span>
+                  <span>${item.questionHtml}</span>
+                </h3>
+                <button
+                  type="button"
+                  class="toggle-answer-btn ${isOpen ? "active" : ""}"
+                  data-id="${item.id}"
+                  aria-expanded="${isOpen}"
+                >
+                  ${isOpen ? "Hide Answer" : "Show Answer"}
+                </button>
+              </div>
+              ${questionCodeHtml}
+              <div class="answer-panel ${isOpen ? "open" : ""}" id="answer-${item.id}">
+                <div class="answer-body">${item.answerHtml}</div>
+                ${answerCodeHtml}
+                ${afterCodeHtml}
+                ${hookHtml}
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      mainContent.innerHTML = `
+        <section aria-label="${section.title}">
+          <div class="section-header">
+            <div class="section-title-group">
+              <h2>${section.title}</h2>
+              <p class="section-meta">${section.description} (${sectionQuestions.length} questions)</p>
+            </div>
+            <button type="button" id="showAllBtn" class="show-all-btn">
+              ${allShown ? "Hide All Answers" : "Show All Answers"}
+            </button>
+          </div>
+          <div class="cards-list">
+            ${cardsHtml}
+          </div>
+        </section>
+      `;
+
+      // Bind Show/Hide All button
+      document.getElementById("showAllBtn").addEventListener("click", () => {
+        if (allShown) {
+          sectionQuestions.forEach((q) => revealedAnswers.delete(q.id));
+        } else {
+          sectionQuestions.forEach((q) => revealedAnswers.add(q.id));
+        }
+        renderActiveSection();
+      });
+
+      // Bind Individual Toggle Answer buttons
+      mainContent.querySelectorAll(".toggle-answer-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.id);
+          if (revealedAnswers.has(id)) {
+            revealedAnswers.delete(id);
+          } else {
+            revealedAnswers.add(id);
+          }
+          renderActiveSection();
+        });
+      });
+
+      // Bind Copy Code buttons
+      mainContent.querySelectorAll(".copy-code-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = Number(btn.dataset.id);
+          const target = btn.dataset.target;
+          const item = questionsData.find((q) => q.id === id);
+          if (!item) return;
+          const textToCopy = target === "question" ? item.questionCode : item.code;
+          if (!textToCopy) return;
+          try {
+            await navigator.clipboard.writeText(textToCopy);
+            btn.textContent = "Copied!";
+            setTimeout(() => {
+              btn.textContent = "Copy";
+            }, 1500);
+          } catch (_) {
+            btn.textContent = "Failed";
+          }
+        });
+      });
+    }
+
+    // Initialize
+    renderTabs();
+    renderActiveSection();
+  </script>
+</body>
+</html>

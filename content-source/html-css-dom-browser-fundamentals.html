@@ -1,0 +1,2641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML, CSS, DOM and Browser Fundamentals - Interview Guide</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#EEF2F7;--chrome:#D5DDE9;--surface:#FFFFFF;--ink:#172036;--muted:#5A667B;--line:#CCD5E2;
+  --accent:#2F5BEA;--accent-ink:#FFFFFF;--code:#F3F5FA;--codeink:#1B2A4A;
+  --hook:#FFF3C7;--hookline:#D9A400;--hookink:#4A3A00;
+  --out:#E3F4EC;--outline:#1E8E6E;--outink:#0F4636;
+  --serif:Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0F1522;--chrome:#090D16;--surface:#161F31;--ink:#E4EAF6;--muted:#9AA7BF;--line:#26324A;
+  --accent:#8EAAFF;--accent-ink:#0F1522;--code:#0B1120;--codeink:#CFE0FF;
+  --hook:#2B2612;--hookline:#E0B63A;--hookink:#F4E3A6;
+  --out:#11251E;--outline:#3CC49A;--outink:#BDEBDD;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.tabbar{position:sticky;top:0;z-index:20;background:var(--chrome);padding:8px 8px 0;display:flex;align-items:flex-end;gap:8px}
+.tabs{display:flex;gap:3px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--muted);
+  padding:10px 16px;border-radius:12px 12px 0 0;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.tab i{width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}
+.tab:hover{background:color-mix(in srgb,var(--surface) 45%,transparent)}
+.tab[aria-selected="true"]{background:var(--bg);color:var(--ink)}
+.tab[aria-selected="true"] i{background:var(--accent)}
+.theme{flex:none;margin-bottom:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+.hero{padding:36px 0 8px}
+.hero h1{font:700 clamp(28px,6vw,44px)/1.1 var(--serif);margin:0 0 10px;letter-spacing:-.01em}
+.hero p{margin:0;color:var(--muted);max-width:60ch}
+
+.sechead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 16px}
+.sechead h2{font:700 clamp(22px,4vw,28px)/1.2 var(--serif);margin:0}
+.sechead p{flex-basis:100%;margin:0;color:var(--muted);order:3;max-width:64ch}
+.showall{border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:8px;padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.showall:hover{background:var(--accent);color:var(--accent-ink)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:0 0 12px;overflow:hidden}
+.qrow{display:flex;gap:12px;padding:16px 16px 12px}
+.num{flex:none;min-width:2ch;color:var(--accent);font:700 15px/1.7 var(--mono)}
+.qrow h3{margin:0;font:600 18px/1.4 var(--serif);overflow-wrap:anywhere}
+.toggle{margin:0 16px 16px;border:0;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.toggle[aria-expanded="true"]{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.ans{border-top:1px solid var(--line);padding:6px 16px 16px;overflow-wrap:break-word}
+.ans[hidden]{display:none}
+.ans p{margin:12px 0}
+.ans ul{margin:12px 0;padding-left:22px}
+.ans li{margin:5px 0}
+.ans code{font:0.9em var(--mono);background:var(--code);color:var(--codeink);padding:1px 5px;border-radius:5px}
+.ans pre{margin:12px 0;background:var(--code);color:var(--codeink);border-radius:8px;padding:12px 14px;overflow-x:auto;font:13.5px/1.55 var(--mono);tab-size:2}
+.ans pre code{background:none;padding:0;font:inherit;color:inherit}
+.cap{display:block;margin:12px 0 -6px;font:600 12px var(--mono);color:var(--muted)}
+.hook{margin:14px 0 4px;padding:10px 14px;background:var(--hook);color:var(--hookink);border-left:4px solid var(--hookline);border-radius:6px}
+.out{margin:12px 0;background:var(--out);border-left:4px solid var(--outline);border-radius:6px;padding:8px 14px 2px;color:var(--outink)}
+.out span{font:700 13px var(--sans)}
+.out pre{background:transparent;color:inherit;padding:6px 0 8px;margin:0}
+.tw{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;min-width:420px;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--code)}
+
+footer{padding:28px 0 60px;color:var(--muted);font-size:14px}
+@media (max-width:520px){
+  .qrow h3{font-size:17px}
+  .tab{padding:10px 12px}
+  .theme{padding:6px 10px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .showall,.toggle,.tab{transition:background-color .15s,color .15s}
+}
+</style>
+</head>
+<body>
+<div class="tabbar">
+  <div class="tabs" role="tablist" aria-label="Guide sections" id="tabs"></div>
+  <button class="theme" id="theme" type="button" aria-label="Toggle dark or light theme">Theme</button>
+</div>
+<div class="wrap">
+  <header class="hero">
+    <h1>HTML, CSS, DOM and Browser Fundamentals</h1>
+    <p>Interview guide 3 of 29. For full-stack roles at product companies and startups, entry to mid level. Answers are short enough to say out loud.</p>
+  </header>
+  <main id="panel" role="tabpanel" tabindex="-1"></main>
+  <footer>Tip: say each answer out loud once. If you cannot explain it simply, you do not know it yet.</footer>
+</div>
+
+<script>
+const SECTIONS=[
+{id:"s1",title:"1. Must-Know Core",desc:"The questions almost every interviewer starts with. Know these cold."},
+{id:"s2",title:"2. Output-Based and Tricky",desc:"Predict what the browser will show or log. These test whether you really understand how things work."},
+{id:"s3",title:"3. Practical Problems",desc:"Small UI tasks you may be asked to build on a whiteboard, in a shared editor or in a take-home."},
+{id:"s4",title:"4. More Advanced Questions",desc:"Follow-ups that separate strong candidates from average ones. They test judgment, not memory."}
+];
+const Q=(q,...a)=>({q,a});
+const L=(...l)=>({l});
+const C=(c,lang)=>({c,lang});
+const H=h=>({h});
+const O=o=>({o});
+const T=(...rows)=>({t:rows});
+</script>
+<script>
+SECTIONS[0].items=[
+Q("What is semantic HTML and why does it matter?",
+`Semantic HTML means choosing tags that describe the **meaning** of the content, not just how it looks. Use «<header>», «<nav>», «<main>», «<article>», «<section>», «<aside>», «<footer>» and «<button>» instead of «<div>» for everything.`,
+L(
+`**Accessibility:** screen readers jump between landmarks like «<nav>» and «<main>».`,
+`**SEO:** search engines understand the page structure better.`,
+`**Free behaviour:** a «<button>» is focusable and works with Enter and Space. A «<div onclick>» does not.`,
+`**Maintainability:** the markup explains itself.`
+),
+C(`<header><nav>...</nav></header>
+<main>
+  <article>
+    <h1>Post title</h1>
+    <section><h2>Intro</h2><p>...</p></section>
+  </article>
+  <aside>Related links</aside>
+</main>
+<footer>...</footer>`,"html"),
+`«<article>» is content that makes sense on its own (a blog post, a comment). «<section>» groups related content under a heading. Use only one «<main>» per page.`,
+H(`A div says nothing. A nav says "I am the menu".`)),
+
+Q("What does <!DOCTYPE html> do?",
+`It tells the browser to render the page in **standards mode**. Without it, browsers fall back to **quirks mode**, which copies old browser bugs (for example, different box sizing and line-height behaviour) and makes layouts unpredictable.`,
+`It is not an HTML tag. It is an instruction to the browser. The HTML5 version is short and case-insensitive.`,
+H(`No doctype = the browser guesses, and guessing breaks layouts.`)),
+
+Q("Explain block, inline and inline-block elements.",
+T(
+["Type","Starts on new line","Width and height work","Vertical margin works","Examples"],
+["block","Yes, takes full width","Yes","Yes","div, p, h1, ul, section"],
+["inline","No, flows with text","No","No (does not push lines)","span, a, strong, em"],
+["inline-block","No, flows with text","Yes","Yes","button, input, img (by default)"]
+),
+`Use «display» to change the type. A common gotcha: an «<img>» is inline, so a small gap appears under it (the text baseline). Fix with «img{display:block}».`,
+H(`Block is a brick on its own row. Inline is a word in a sentence. Inline-block is a word that can be resized.`)),
+
+Q("What is the difference between a normal script, async and defer?",
+T(
+["Attribute","Download","Runs when","Order kept?"],
+["none","Pauses HTML parsing","Immediately after download, parsing stays paused","Yes"],
+["async","In parallel","As soon as downloaded (may interrupt parsing)","No"],
+["defer","In parallel","After HTML is fully parsed, before DOMContentLoaded","Yes"]
+),
+C(`<script src="analytics.js" async><\/script>
+<script src="app.js" defer><\/script>
+<script type="module" src="main.js"><\/script>`,"html"),
+`Use «async» for independent scripts such as analytics. Use «defer» for scripts that need the DOM or depend on each other. Scripts with «type="module"» are deferred by default.`,
+H(`Async = "run me whenever I am ready". Defer = "run me after the page is built, in line order".`)),
+
+Q("How do you make images responsive in HTML?",
+L(
+`Let the browser pick the right file with «srcset» and «sizes».`,
+`Use «<picture>» for art direction (different crops) or modern formats with a fallback.`,
+`Always write «alt» text. Use an empty «alt=""» for purely decorative images.`,
+`Set «width» and «height» attributes so the browser reserves space and the page does not jump.`,
+`Use «loading="lazy"» for images below the fold.`
+),
+C(`<img
+  src="photo-800.jpg"
+  srcset="photo-400.jpg 400w, photo-800.jpg 800w, photo-1600.jpg 1600w"
+  sizes="(max-width:600px) 100vw, 50vw"
+  width="800" height="600" alt="Team at work" loading="lazy">
+
+<picture>
+  <source srcset="hero.avif" type="image/avif">
+  <source srcset="hero.webp" type="image/webp">
+  <img src="hero.jpg" alt="Product screenshot">
+</picture>`,"html"),
+`In CSS, add «img{max-width:100%;height:auto}» so images never overflow their container.`,
+H(`srcset = "here are the sizes I have". sizes = "here is how big I will show it". The browser decides.`)),
+
+Q("How do HTML forms work? What are the key attributes?",
+L(
+`«action» is where data goes, «method» is GET or POST.`,
+`Only fields with a **name** are sent. An «id» alone is not enough.`,
+`Connect labels with «for» and «id». Clicking the label focuses the input and screen readers read it.`,
+`Built-in validation: «required», «min», «max», «minlength», «pattern», and types such as «email», «number», «date».`,
+`**GET** puts data in the URL (good for search, bookmarkable). **POST** puts data in the body (good for creating or changing things, and for passwords).`,
+`A «<button>» inside a form is «type="submit"» by default. Use «type="button"» if you do not want to submit.`
+),
+C(`<form action="/signup" method="post">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" required>
+  <label for="pw">Password</label>
+  <input id="pw" name="password" type="password" minlength="8" required>
+  <button type="submit">Sign up</button>
+</form>`,"html"),
+`Client-side validation is for user comfort only. The server must validate again because anyone can bypass the browser.`,
+H(`No name, no data. Browser validation is a courtesy, server validation is the law.`)),
+
+Q("Which <meta> tags and head elements matter most?",
+C(`<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Short page summary for search results">
+<title>Page title</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="/favicon.ico">`,"html"),
+`**charset** makes text display correctly (emoji, other languages). **viewport** is critical on mobile: without it, phones pretend the screen is about 980px wide and shrink the page, so your media queries never trigger. **title** and **description** are what users see in search results.`,
+H(`No viewport tag = your "mobile site" is a tiny desktop site.`)),
+
+Q("What are data-* attributes and when do you use them?",
+`Custom attributes that start with «data-». You can store small bits of information on an element and read it in JS through «dataset». The name converts from kebab-case to camelCase.`,
+C(`<button class="buy" data-product-id="42" data-state="idle">Buy</button>`,"html"),
+C(`const btn=document.querySelector(".buy");
+console.log(btn.dataset.productId);
+btn.dataset.state="loading";`,"js"),
+`Values are always strings. CSS can use them too: «button[data-state="loading"]{opacity:.5}». Never put secrets in them because anyone can see the DOM.`),
+
+Q("Quick-fire HTML basics interviewers like to ask",
+T(
+["Question","Answer"],
+["<b> vs <strong>","«<b>» is only bold style. «<strong>» means important and screen readers can stress it."],
+["<i> vs <em>","Same idea: «<i>» is style, «<em>» is emphasis."],
+["id vs class","«id» must be unique on the page. A «class» can be reused on many elements."],
+["Inline, internal, external CSS","Inline: «style» attribute. Internal: «<style>» tag. External: «<link>» file (best, cached and reusable)."],
+["<link> vs @import","«<link>» loads in parallel. «@import» inside CSS is discovered later and slower."],
+[`target="_blank"`,`Opens a new tab. Add «rel="noopener"» so the new page cannot control your page through «window.opener». Modern browsers apply this by default but write it anyway.`],
+["Void elements","Tags with no closing tag and no content: «br», «hr», «img», «input», «meta», «link»."],
+["HTML entities","Safe codes for special characters: «&lt;» for «<», «&amp;» for «&», «&nbsp;» for a non-breaking space."],
+["ul, ol, dl","Unordered list, ordered list, description list (term and definition pairs)."],
+["Attribute vs tag","A tag is the element name. An attribute gives extra info inside the tag: «href», «src», «alt»."]
+)),
+
+Q("Explain the CSS box model.",
+`Every element is a rectangular box made of four layers, from inside to outside: **content**, **padding**, **border**, **margin**.`,
+T(
+["Property","Meaning","Takes background?"],
+["padding","Space between content and border","Yes"],
+["border","The edge line","Border itself is drawn"],
+["margin","Space between this box and neighbours","No, always transparent"]
+),
+`By default «box-sizing» is «content-box», so «width» only sets the content. Padding and border get added on top. With «border-box», «width» includes padding and border, which is much easier to reason about.`,
+C(`.a{box-sizing:content-box;width:200px;padding:20px;border:5px solid}
+.b{box-sizing:border-box;width:200px;padding:20px;border:5px solid}`,"css"),
+`Total width: «.a» = 200 + 40 + 10 = **250px**. «.b» = **200px**. Most projects start with this reset:`,
+C(`*,*::before,*::after{box-sizing:border-box}`,"css"),
+H(`Padding is the cushion inside the box, margin is the personal space outside it.`)),
+
+Q("How does CSS specificity work? What decides which rule wins?",
+`When two rules target the same element and property, the browser decides in this order: **importance** (!important), then **specificity**, then **source order** (the later rule wins).`,
+T(
+["Selector type","Weight"],
+["Inline style","Highest (1,0,0,0)"],
+["ID «#nav»","(0,1,0,0)"],
+["Class, attribute, pseudo-class «.btn», «[type]», «:hover»","(0,0,1,0)"],
+["Element, pseudo-element «div», «::before»","(0,0,0,1)"],
+["Universal «*», combinators, «:where()»","0"]
+),
+C(`#nav .link{color:red}
+nav a.link:hover{color:blue}
+.link{color:green}`,"css"),
+`First rule: 1 id + 1 class = (0,1,1,0). Second rule: 1 class + 1 pseudo-class + 2 elements = (0,0,2,2). The first rule is stronger, so the link stays red even on hover.`,
+`Specificity is compared column by column, not added as a decimal number. Even 20 classes do not beat one id.`,
+H(`ID beats class beats tag. Tie? The last one written wins.`)),
+
+Q("What kinds of CSS selectors are there? Pseudo-class vs pseudo-element?",
+T(
+["Selector","Example","Matches"],
+["Descendant","«nav a»","Any a inside nav"],
+["Child","«ul > li»","Only direct children"],
+["Adjacent sibling","«h2 + p»","The p right after h2"],
+["General sibling","«h2 ~ p»","All p siblings after h2"],
+["Attribute",`«input[type="email"]»`,"By attribute value"],
+["Group","«h1, h2»","Both"]
+),
+L(
+`**Pseudo-class** (single colon) selects an element in a **state**: «:hover», «:focus», «:checked», «:first-child», «:nth-child(2n)», «:not(.x)».`,
+`**Pseudo-element** (double colon) selects a **part** of an element, or creates one: «::before», «::after», «::first-line», «::placeholder», «::selection».`
+),
+C(`.tag::before{content:"#";color:gray}
+li:nth-child(odd){background:#eee}`,"css"),
+`«::before» and «::after» only show up if «content» is set, even if it is an empty string.`),
+
+Q("px, em, rem, %, vw, vh: what is the difference?",
+T(
+["Unit","Relative to","Notes"],
+["px","Fixed pixel","Predictable, does not scale with user font settings"],
+["em","Parent font-size (for font-size) or own font-size (for other properties)","Compounds when nested"],
+["rem","Root («html») font-size","No compounding, great for spacing and text"],
+["%","Depends on the property: parent width for width, parent font-size for font-size","Needs a parent with a size"],
+["vw / vh","1% of viewport width / height","Full-screen sections"],
+["dvh / svh","Dynamic / small viewport height","Fixes the mobile address bar problem that breaks 100vh"],
+["ch","Width of the character 0","Good for text widths like 60ch"]
+),
+`Use **rem** for font sizes and spacing so the page respects the user's browser font setting (an accessibility win). Use **em** only when something should scale with its own text, like button padding.`,
+H(`rem = root, em = elder (parent). Em gets lost in nested families.`)),
+
+Q("display:none vs visibility:hidden vs opacity:0 vs the hidden attribute",
+T(
+["Method","Takes space?","Clickable?","Read by screen readers?"],
+["display:none","No","No","No"],
+["visibility:hidden","Yes","No","No"],
+["opacity:0","Yes","Yes","Yes"],
+["hidden attribute","No (same as display:none, but CSS can override it)","No","No"]
+),
+`Other notes: «visibility:hidden» on a parent can be undone by setting «visibility:visible» on a child. «opacity:0» can be animated, «display:none» cannot be transitioned. To hide something visually but keep it for screen readers, use a "visually hidden" class (clip and 1px size), not «display:none».`,
+H(`None = gone. Hidden = invisible ghost taking space. Opacity 0 = invisible but still touchable.`)),
+
+Q("Explain the CSS position values.",
+T(
+["Value","Behaviour"],
+["static","Default. Normal flow. top/left/z-index do nothing."],
+["relative","Stays in flow, can be nudged from its own spot. Becomes the anchor for absolute children."],
+["absolute","Removed from flow. Placed relative to the nearest ancestor that is not static (or the page)."],
+["fixed","Placed relative to the viewport. Stays while scrolling."],
+["sticky","Acts relative until you scroll to a threshold, then sticks inside its parent."]
+),
+C(`.card{position:relative}
+.badge{position:absolute;top:8px;right:8px}
+.header{position:sticky;top:0}`,"css"),
+`The card/badge pattern is the classic use: the relative parent gives the absolute child something to measure from.`,
+H(`Absolute looks up the family tree for a positioned parent. If none, it uses the page.`)),
+
+Q("How does Flexbox work? Explain the main concepts.",
+`Flexbox lays out items in **one direction** (a row or a column) and handles spacing, alignment and sizing for you.`,
+L(
+`«display:flex» on the **container** makes children **flex items**.`,
+`**Main axis** follows «flex-direction» (row by default). **Cross axis** is the other one.`,
+`«justify-content» aligns along the main axis. «align-items» aligns along the cross axis.`,
+`«flex-wrap:wrap» lets items go to the next line. «gap» adds space between items.`,
+`On items: «flex-grow» (take extra space), «flex-shrink» (give up space when tight), «flex-basis» (starting size). «flex:1» means grow 1, shrink 1, basis 0.`
+),
+C(`.nav{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.search{flex:1}`,"css"),
+`Here the logo and menu sit at the ends, everything is vertically centred and the search box eats all remaining space.`,
+H(`justify = along the road. align = across the road.`)),
+
+Q("Flexbox vs Grid: when do you use which?",
+`**Flexbox** is one-dimensional (a row or a column). Great for navbars, button groups, centring, card contents. **Grid** is two-dimensional (rows and columns together). Great for page layouts and galleries. They work well together: grid for the page, flex inside components.`,
+C(`.page{
+  display:grid;
+  grid-template-columns:240px 1fr;
+  grid-template-areas:"head head" "side main" "foot foot";
+  gap:16px;
+}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}`,"css"),
+`«fr» means a fraction of the free space. «grid-template-areas» gives readable names to the layout. A simple rule: if you think in content-first terms (items decide the size), pick flex. If you think in layout-first terms (container decides the size), pick grid.`),
+
+Q("How do you centre a div horizontally and vertically?",
+C(`.parent{display:flex;justify-content:center;align-items:center;min-height:100vh}`,"css"),
+C(`.parent{display:grid;place-items:center;min-height:100vh}`,"css"),
+C(`.parent{position:relative}
+.child{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}`,"css"),
+L(
+`Horizontal only, block element: give it a width and use «margin:0 auto».`,
+`Text and inline content: «text-align:center» on the parent.`,
+`The parent needs a height for vertical centring to be visible.`
+),
+`Grid with «place-items:center» is the shortest. Flex is the most common answer. Mention the absolute and transform method as the older approach that also works when the child is taken out of flow.`),
+
+Q("What is responsive design? How do media queries work?",
+`Responsive design means one page adapts to any screen size. The pieces: the viewport meta tag, fluid layouts (%, fr, max-width), flexible images (max-width:100%), and **media queries** that change CSS at breakpoints.`,
+C(`.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:768px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (min-width:1100px){
+  .grid{grid-template-columns:repeat(4,1fr)}
+}`,"css"),
+`**Mobile-first** means you write the small-screen styles as the default and add «min-width» queries as the screen grows. It is simpler, loads lighter CSS on phones and forces you to prioritise content. Choose breakpoints where your content breaks, not by device names.`,
+`Other useful queries: «prefers-color-scheme: dark», «prefers-reduced-motion», «orientation», «hover: hover».`),
+
+Q("What are CSS variables (custom properties)? How are they different from Sass variables?",
+C(`:root{--brand:#2F5BEA;--gap:16px}
+.btn{background:var(--brand);padding:var(--gap);border-radius:var(--radius,8px)}
+[data-theme="dark"]{--brand:#8EAAFF}`,"css"),
+C(`document.documentElement.style.setProperty("--brand","tomato");`,"js"),
+L(
+`They live in the browser at **runtime**, follow the cascade and inheritance, and can change by theme, media query or JavaScript.`,
+`Sass variables are replaced at **build time**, so the browser never sees them.`,
+`«var(--x, fallback)» gives a fallback value if the variable is missing.`
+),
+`The best use is theming, such as dark mode.`),
+
+Q("Transitions vs animations in CSS. Which properties should you animate?",
+L(
+`**Transition:** smooth change between two states when something triggers it (hover, class change).`,
+`**Animation:** defined with «@keyframes», can have many steps, can run automatically, loop and reverse.`
+),
+C(`.btn{transition:transform .2s ease,opacity .2s ease}
+.btn:hover{transform:translateY(-2px)}
+
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+.dot{animation:pulse 1.2s ease-in-out infinite}`,"css"),
+`Animate «transform» and «opacity». They are handled by the compositor and do not recalculate layout. Animating «width», «height», «top» or «left» forces layout every frame and can stutter. Respect «prefers-reduced-motion» for users who get motion sickness.`,
+H(`Move it with transform, fade it with opacity. Never push the layout around.`)),
+
+Q("What are floats? What is the clearfix?",
+`«float» was made to wrap text around an image. People used it for whole page layouts before flexbox. A floated element is taken out of normal flow, so its parent can collapse to zero height.`,
+C(`.clearfix::after{content:"";display:block;clear:both}
+.container{display:flow-root}`,"css"),
+`Both fix the collapsed parent. «display:flow-root» is the modern one-line fix. Today, use flex or grid for layout and keep float only for text wrapping around images.`),
+
+Q("What is inheritance in CSS? What do !important, reset and normalize mean?",
+L(
+`**Inherited by default:** «color», «font-family», «font-size», «line-height», «text-align», «visibility», «cursor».`,
+`**Not inherited:** «margin», «padding», «border», «background», «width», «display».`,
+`Keywords: «inherit» (take parent's value), «initial» (the spec default), «unset» (inherit if inheritable, else initial).`,
+`**!important** overrides normal specificity. Overusing it creates fights where the only fix is more !important. Better to fix selectors or use cascade layers.`,
+`**Reset** removes all default browser styles. **Normalize** keeps useful defaults and only fixes differences between browsers.`
+)),
+
+Q("What is the DOM?",
+`The **Document Object Model** is a tree of objects that the browser builds from your HTML. JavaScript uses it to read and change the page. Each tag becomes an **element node**, text becomes a **text node**, and the top is the **document** object.`,
+L(
+`The DOM is **not** the same as the HTML source. The browser fixes mistakes (for example, adds missing «<tbody>») and JavaScript can change it later. Open "View source" vs the Elements panel to see the difference.`,
+`The **BOM** (Browser Object Model) is everything outside the page: «window», «navigator», «location», «history», «screen».`
+),
+H(`HTML is the recipe. The DOM is the cooked dish that JavaScript can still season.`)),
+
+Q("How do you select elements? What is the difference between live and static collections?",
+T(
+["Method","Returns","Live?"],
+["getElementById","One element or null","n/a"],
+["getElementsByClassName / TagName","HTMLCollection","Live"],
+["querySelector","First match or null","n/a"],
+["querySelectorAll","NodeList","Static (snapshot)"]
+),
+`A **live** collection updates itself when the DOM changes. A **static** one does not.`,
+C(`const live=document.getElementsByClassName("item");
+const snap=document.querySelectorAll(".item");
+document.body.appendChild(Object.assign(document.createElement("div"),{className:"item"}));
+console.log(live.length,snap.length);`,"js"),
+`If there were 3 items, this prints «4 3». Also useful: «el.closest(".card")» walks up to find an ancestor, and «el.matches(".active")» checks if the element matches a selector. A NodeList has «forEach» but no «map». Use «Array.from(list)» first.`),
+
+Q("innerHTML vs textContent vs innerText",
+T(
+["","innerHTML","textContent","innerText"],
+["Reads","HTML string","All text, including hidden","Only visible text, follows CSS"],
+["Writes","Parses HTML","Plain text, safe","Plain text, safe"],
+["XSS risk","Yes","No","No"],
+["Speed","Slower, re-parses","Fastest","Slower, triggers layout"]
+),
+`Rule: anything that came from a user or an API goes through «textContent». Use «innerHTML» only for trusted, fixed markup. Also, setting «innerHTML» replaces all children, so event listeners attached to old children are lost.`,
+C(`el.textContent=userInput;`,"js"),
+H(`If it could be typed by a stranger, never let it near innerHTML.`)),
+
+Q("How do you create, insert and remove elements?",
+C(`const li=document.createElement("li");
+li.textContent="New item";
+li.classList.add("item");
+
+const list=document.querySelector("#list");
+list.append(li);
+list.prepend("text also works");
+list.firstElementChild.after(li.cloneNode(true));
+list.insertAdjacentHTML("beforeend","<li>Trusted markup</li>");
+li.remove();`,"js"),
+L(
+`«append» takes many nodes or strings. «appendChild» takes one node and returns it.`,
+`«insertAdjacentHTML» positions: «beforebegin», «afterbegin», «beforeend», «afterend».`,
+`«cloneNode(true)» copies with children, «cloneNode(false)» only the element.`,
+`To add many items, build them inside a **DocumentFragment** and append once. This causes one reflow instead of many.`
+),
+C(`const frag=document.createDocumentFragment();
+for(let i=0;i<100;i++){
+  const li=document.createElement("li");
+  li.textContent="Row "+i;
+  frag.append(li);
+}
+list.append(frag);`,"js")),
+
+Q("What is the difference between an attribute and a property?",
+`**Attributes** are what you write in the HTML. **Properties** are the live values on the DOM object. They often look the same but can drift apart.`,
+C(`<input id="name" value="Asha">`,"html"),
+C(`const input=document.getElementById("name");
+input.value="Ravi";
+console.log(input.getAttribute("value"));
+console.log(input.value);`,"js"),
+O(`Asha
+Ravi`),
+`The attribute holds the **initial** value, the property holds the **current** value. Same for «checked» (attribute is the default, property is the real state). Some names differ: attribute «class» is property «className», and «for» is «htmlFor». Boolean attributes like «disabled» exist or do not exist: use the property «el.disabled=true».`,
+H(`Attribute = what was printed on the label. Property = what is in the bottle now.`)),
+
+Q("Explain event bubbling and capturing.",
+`When you click an element, the event travels in three phases:`,
+L(
+`**Capturing:** from «window» down to the target.`,
+`**Target:** the element that was clicked.`,
+`**Bubbling:** from the target back up to «window».`
+),
+`By default listeners run in the **bubbling** phase. Pass «true» or «{capture:true}» to listen during capturing.`,
+C(`<div id="outer"><button id="inner">Click</button></div>`,"html"),
+C(`outer.addEventListener("click",()=>console.log("outer bubble"));
+outer.addEventListener("click",()=>console.log("outer capture"),true);
+inner.addEventListener("click",()=>console.log("inner"));`,"js"),
+O(`outer capture
+inner
+outer bubble`),
+`Not every event bubbles. «focus», «blur», «mouseenter», «mouseleave» and «load» do not. Use «focusin», «focusout», «mouseover» and «mouseout» if you need bubbling versions.`,
+H(`Capture: the drop falls down. Bubble: the bubble floats up.`)),
+
+Q("What is event delegation and why is it useful?",
+`Instead of adding a listener to every child, add **one** listener to a parent and figure out which child was clicked using «event.target». It works because of bubbling.`,
+C(`const list=document.querySelector("#todos");
+list.addEventListener("click",e=>{
+  const btn=e.target.closest("button.delete");
+  if(!btn||!list.contains(btn))return;
+  btn.closest("li").remove();
+});`,"js"),
+L(
+`Fewer listeners means less memory.`,
+`Works for elements added **later** (dynamic lists) with no extra code.`,
+`Use «closest()» so clicking an icon inside the button still works.`,
+`Watch out: it does not work for events that do not bubble, and a child that calls «stopPropagation()» breaks it.`
+),
+H(`One receptionist at the door instead of a guard at every room.`)),
+
+Q("target vs currentTarget. What do stopPropagation, stopImmediatePropagation and preventDefault do?",
+L(
+`**event.target:** the element that actually triggered the event (the deepest one clicked).`,
+`**event.currentTarget:** the element the running listener is attached to. It is the same as «this» in a normal function.`,
+`**preventDefault():** cancels the browser's default action (link navigation, form submit, checkbox toggle). The event still bubbles.`,
+`**stopPropagation():** stops the event from moving to other elements. Default action still happens.`,
+`**stopImmediatePropagation():** also stops other listeners on the **same** element.`
+),
+C(`form.addEventListener("submit",e=>{
+  e.preventDefault();
+  sendWithFetch(new FormData(form));
+});`,"js"),
+`Avoid overusing «stopPropagation». It breaks analytics, delegated listeners and menus that close on outside clicks.`),
+
+Q("How does addEventListener work? How do you remove listeners?",
+C(`el.addEventListener(type,handler,{once:true,passive:true,capture:false,signal});`,"js"),
+L(
+`**once:** runs one time then removes itself.`,
+`**passive:** promises you will not call «preventDefault()», so the browser can scroll smoothly without waiting.`,
+`**capture:** listen in the capturing phase.`,
+`**signal:** an AbortSignal. Aborting it removes the listener.`
+),
+`To remove with «removeEventListener», pass the **same function reference**. An inline anonymous function can never be removed.`,
+C(`const onResize=()=>console.log(innerWidth);
+window.addEventListener("resize",onResize);
+window.removeEventListener("resize",onResize);
+
+const ac=new AbortController();
+window.addEventListener("scroll",onScroll,{signal:ac.signal});
+window.addEventListener("keydown",onKey,{signal:ac.signal});
+ac.abort();`,"js"),
+`«el.onclick=fn» allows only one handler and the next assignment replaces it. «addEventListener» allows many. Remove listeners on long-lived targets like «window» when a component goes away, otherwise they leak.`),
+
+Q("DOMContentLoaded vs load. What is document.readyState?",
+L(
+`**DOMContentLoaded:** HTML is parsed and deferred scripts have run. It does **not** wait for images or iframes.`,
+`**load:** the entire page and all resources (images, stylesheets, iframes) are finished.`
+),
+C(`document.addEventListener("DOMContentLoaded",()=>console.log("DOM ready"));
+window.addEventListener("load",()=>console.log("everything loaded"));`,"js"),
+`«document.readyState» goes «loading», then «interactive» (DOM ready), then «complete» (load). With «defer» or scripts at the end of the body, you usually do not need «DOMContentLoaded» at all.`,
+H(`DOMContentLoaded = skeleton built. load = furniture delivered too.`)),
+
+Q("localStorage vs sessionStorage vs cookies",
+T(
+["","Cookie","localStorage","sessionStorage"],
+["Size","About 4 KB","About 5 MB","About 5 MB"],
+["Sent to server automatically","Yes, on every request","No","No"],
+["Lifetime","Set by Expires/Max-Age, else until browser closes","Until cleared","Until the tab closes"],
+["Scope","Domain and path","Origin, shared by all tabs","Origin, one tab only"],
+["JS access","Yes, unless HttpOnly","Yes","Yes"],
+["Data type","String","String","String"]
+),
+L(
+`Storage APIs are **synchronous**, so do not store huge data there.`,
+`Only strings: use «JSON.stringify» and «JSON.parse» for objects.`,
+`Use cookies for things the server must see (sessions). Use localStorage for preferences like theme. Use sessionStorage for temporary per-tab state like a multi-step form.`,
+`Any JavaScript on the page can read localStorage, so a single XSS bug exposes it. Do not keep sensitive tokens there if you can avoid it (more in the security guides).`
+),
+C(`localStorage.setItem("prefs",JSON.stringify({theme:"dark"}));
+const prefs=JSON.parse(localStorage.getItem("prefs")||"{}");`,"js")),
+
+Q("What are the important cookie attributes?",
+T(
+["Attribute","What it does"],
+["Expires / Max-Age","When the cookie dies. Without it, it is a session cookie."],
+["Domain / Path","Which hosts and URL paths receive it."],
+["Secure","Sent only over HTTPS."],
+["HttpOnly","Hidden from «document.cookie», so XSS cannot steal it."],
+["SameSite","Strict: never sent on cross-site requests. Lax: sent on top-level navigation like clicking a link. None: always sent (needs Secure)."]
+),
+C(`Set-Cookie: sid=abc123; Max-Age=3600; Path=/; Secure; HttpOnly; SameSite=Lax`,"http"),
+C(`document.cookie="theme=dark; max-age=31536000; path=/; samesite=lax";`,"js"),
+`A session cookie should be «HttpOnly», «Secure» and «SameSite=Lax» or «Strict». Setting «document.cookie» adds or updates only that one cookie, it does not replace all of them.`),
+
+Q("How does fetch work? Does it reject on a 404?",
+`«fetch» returns a promise. It resolves as soon as headers arrive, then you read the body with another promise («json()», «text()», «blob()»). It **rejects only on network failures**. A 404 or 500 still resolves, so you must check «response.ok».`,
+C(`async function getUser(id){
+  const res=await fetch("/api/users/"+id);
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  return res.json();
+}
+
+async function createUser(data){
+  const res=await fetch("/api/users",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(data)
+  });
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  return res.json();
+}`,"js"),
+L(
+`A body can be read only **once**. Use «res.clone()» if you need it twice.`,
+`Cookies are not sent to other origins unless you set «credentials:"include"».`,
+`Compared with XHR: fetch is promise-based and cleaner. XHR supports upload progress events and is older. Libraries like Axios add auto-JSON and rejection on bad status codes.`
+),
+H(`fetch only fails if the phone line is cut. A "404" is still a phone call that connected.`)),
+
+Q("What is the same-origin policy? What is CORS?",
+`An **origin** is scheme + host + port. «https://shop.com» and «https://api.shop.com» are different origins. «http» vs «https» is different too.`,
+`The **same-origin policy** is a browser rule: JavaScript on one origin cannot **read** responses from another origin. This protects you from a malicious site reading your bank page.`,
+`**CORS** is how a server says "I allow this other origin" using headers like «Access-Control-Allow-Origin».`,
+L(
+`CORS is enforced by the **browser**. Postman and curl ignore it.`,
+`The request often reaches the server anyway. The browser just blocks your JavaScript from seeing the response.`,
+`For "non-simple" requests (JSON POST, custom headers, PUT, DELETE) the browser first sends an **OPTIONS preflight** to ask permission.`,
+`To send cookies cross-origin you need «credentials:"include"» on the client and a specific origin (not «*») plus «Access-Control-Allow-Credentials: true» on the server.`
+),
+`Fixing a CORS error always happens on the server (or with a dev proxy). Setting it up in Express is covered in the Node.js guide.`,
+H(`CORS is the club's guest list. The server writes it, the browser bouncer checks it.`)),
+
+Q("What happens inside the browser to turn HTML into pixels? (Critical rendering path)",
+L(
+`**Parse HTML** into the **DOM** tree.`,
+`**Parse CSS** into the **CSSOM** tree.`,
+`Combine DOM and CSSOM into the **render tree** (only visible nodes: «display:none» is left out).`,
+`**Layout (reflow):** compute the size and position of every box.`,
+`**Paint:** fill in pixels (colours, text, borders, shadows).`,
+`**Composite:** combine painted layers in the right order on the GPU.`
+),
+L(
+`**CSS blocks rendering.** The browser will not paint until it knows the styles.`,
+`**Plain JS blocks parsing.** The parser stops while a script downloads and runs, because the script might change the DOM. «async» and «defer» avoid that.`
+),
+`The full journey from typing a URL (DNS, TCP, TLS) is in the Computer Networks guide. This question is about what the browser does once HTML starts arriving.`,
+H(`DOM + CSSOM = render tree, then layout, paint, composite.`)),
+
+Q("What are reflow and repaint? What triggers each?",
+T(
+["Step","What happens","Triggered by"],
+["Reflow (layout)","Recalculate sizes and positions","Changing width, height, margin, font-size, adding or removing elements, resizing the window"],
+["Repaint","Redraw pixels, geometry unchanged","Changing color, background, box-shadow, visibility"],
+["Composite only","Just move or fade existing layers","transform, opacity"]
+),
+L(
+`A reflow always causes a repaint, but not the other way around. Reflow is the expensive one.`,
+`Reading layout values like «offsetHeight», «clientWidth» or «getBoundingClientRect()» right after writing styles forces the browser to reflow immediately.`,
+`Reduce cost: change CSS classes instead of many inline styles, batch DOM changes with a fragment, animate with transform and opacity.`
+),
+H(`Reflow = rearranging the furniture. Repaint = repainting the walls. Composite = sliding a picture frame.`)),
+
+Q("Which browser APIs should a developer know about?",
+T(
+["API","What it is for"],
+["IntersectionObserver","Know when an element enters the viewport (lazy loading, infinite scroll)"],
+["MutationObserver","React when the DOM changes"],
+["ResizeObserver","React when an element's size changes"],
+["Web Worker","Run heavy JS on another thread, no DOM access"],
+["Service Worker","Network proxy for offline support, caching, push notifications"],
+["History API","Change the URL without reloading (SPA routing)"],
+["URL / URLSearchParams","Parse and build URLs and query strings safely"],
+["FormData, File, Blob, FileReader","Handle forms and file uploads"],
+["Clipboard, Geolocation, Notifications","Permission-based device features"],
+["requestAnimationFrame","Run code right before the next paint"],
+["BroadcastChannel / postMessage","Talk between tabs, iframes and windows"],
+["Intl","Format dates, numbers and currency by locale"]
+),
+`Details on the harder ones are in Section 4.`)
+];
+</script>
+<script>
+SECTIONS[1].items=[
+Q("Which colour does the text have?",
+C(`<p id="msg" class="note">Hello</p>`,"html"),
+C(`p{color:blue}
+.note{color:green}
+p.note{color:orange}
+#msg{color:purple}
+p{color:red}`,"css"),
+O(`purple`),
+`The id selector has the highest specificity, so the later «p{color:red}» cannot beat it. If «#msg» were removed, «p.note» (0,0,1,1) would win over «.note» and the plain «p» rules. Order only matters when specificity is equal.`,
+H(`Order is the tie-breaker, not the judge.`)),
+
+Q("How far apart are the two boxes?",
+C(`<div class="a">A</div>
+<div class="b">B</div>`,"html"),
+C(`.a{margin-bottom:20px}
+.b{margin-top:30px}`,"css"),
+O(`30px (not 50px)`),
+`Vertical margins of adjacent block siblings **collapse**: the larger one wins. Margins do **not** collapse between flex or grid items, or when padding or a border separates them. Horizontal margins never collapse.`,
+H(`Two neighbours share the gap, they do not each build their own fence.`)),
+
+Q("Where does the grey box start?",
+C(`<div class="parent"><div class="child">Hi</div></div>`,"html"),
+C(`.parent{background:lightgray}
+.child{margin-top:40px}`,"css"),
+O(`The whole grey box moves 40px down. There is no 40px gap inside the grey box.`),
+`A first child's top margin collapses with its parent's top margin, so the margin "escapes" the parent. Ways to stop it: give the parent padding or a border, set «overflow:auto» or «display:flow-root» on the parent, or make the parent a flex or grid container.`),
+
+Q("What is the height of the parent?",
+C(`<div class="box"><div class="f"></div><div class="f"></div></div>`,"html"),
+C(`.box{border:2px solid black}
+.f{float:left;width:100px;height:100px;background:tomato}`,"css"),
+O(`The box is about 4px tall (just its borders). The red squares hang outside.`),
+`Floated children are out of normal flow, so the parent does not count them. Fix with «display:flow-root» on the parent, or the clearfix.`),
+
+Q("Which box is on top? Why does z-index:9999 not help?",
+C(`<div class="p1"><div class="c1">C1</div></div>
+<div class="p2">P2</div>`,"html"),
+C(`.p1{position:relative;z-index:1}
+.c1{position:relative;z-index:9999}
+.p2{position:relative;z-index:2;margin-top:-30px}`,"css"),
+O(`P2 covers C1`),
+`«.p1» creates a **stacking context** (positioned with a z-index). Everything inside it, even z-index 9999, is ranked only **inside** that context. As a whole, «.p1» sits at level 1, below «.p2» at level 2.`,
+`Also remember: «z-index» does nothing on a «position:static» element (except flex and grid items). Opacity below 1, «transform», «filter» and others also create stacking contexts.`,
+H(`z-index is a rank inside your own room. You cannot outrank people in a higher room.`)),
+
+Q("How wide is each item?",
+C(`.row{display:flex;width:600px}
+.item{width:300px}`,"css"),
+C(`<div class="row"><div class="item"></div><div class="item"></div><div class="item"></div></div>`,"html"),
+O(`200px each`),
+`Total wanted = 900px, available = 600px. Default «flex-shrink:1» shrinks each item equally by 100px. If one item has «flex-shrink:0», it stays 300px, and the other two share the remaining space and become **150px** each.`),
+
+Q("How tall is the top padding?",
+C(`.parent{width:400px;height:200px}
+.child{padding-top:10%}`,"css"),
+O(`40px`),
+`Percentage padding and margin are based on the **width** of the containing block, never the height. This is the trick behind old "aspect ratio" boxes (padding-top:56.25% for 16:9). Today, use «aspect-ratio: 16/9».`),
+
+Q("What are the font sizes of A, B and C? The root font size is 16px.",
+C(`<div class="a">A<div class="b">B<div class="c">C</div></div></div>`,"html"),
+C(`.a,.b,.c{font-size:1.5em}`,"css"),
+O(`A: 24px
+B: 36px
+C: 54px`),
+`«em» for font-size is relative to the **parent's** font size, so it compounds: 16 x 1.5 = 24, 24 x 1.5 = 36, 36 x 1.5 = 54. With «rem» all three would be 24px.`),
+
+Q("What does this print when you click the inner box?",
+C(`<div id="a"><div id="b"><div id="c">Click</div></div></div>`,"html"),
+C(`a.addEventListener("click",()=>console.log("A capture"),true);
+a.addEventListener("click",()=>console.log("A"));
+b.addEventListener("click",e=>{console.log("B");e.stopPropagation()});
+c.addEventListener("click",()=>console.log("C"));`,"js"),
+O(`A capture
+C
+B`),
+`Capturing goes down first, so «A capture» runs. Then the target «C». Bubbling goes up to «B», which stops it, so «A» never runs. Notice that «stopPropagation» in the bubbling phase cannot cancel a capture listener that already ran.`),
+
+Q("What is logged when the new button is clicked?",
+C(`document.querySelectorAll(".btn").forEach(b=>{
+  b.addEventListener("click",()=>console.log("clicked"));
+});
+const nb=document.createElement("button");
+nb.className="btn";
+document.body.append(nb);
+nb.click();`,"js"),
+O(`(nothing)`),
+`The listeners were attached only to buttons that existed at that moment. The new button has none. Fix: use **event delegation** on a parent, or attach a listener when you create the button.`),
+
+Q("How many elements still have the class after the loop?",
+C(`<p class="item">1</p><p class="item">2</p><p class="item">3</p><p class="item">4</p>`,"html"),
+C(`const items=document.getElementsByClassName("item");
+for(let i=0;i<items.length;i++){
+  items[i].classList.remove("item");
+}
+console.log(items.length);`,"js"),
+O(`2`),
+`«getElementsByClassName» is **live**. Every time you remove the class, the element leaves the collection and the others shift down, so the loop skips every second one. Fix: loop backwards, or use «querySelectorAll» (a static snapshot), or copy with «Array.from» first.`),
+
+Q("What is the order of the logs?",
+C(`console.log("script");
+document.addEventListener("DOMContentLoaded",()=>console.log("DOM"));
+window.addEventListener("load",()=>console.log("load"));
+Promise.resolve().then(()=>console.log("micro"));`,"js"),
+O(`script
+micro
+DOM
+load`),
+`The synchronous code runs first. The microtask runs right after the script finishes. «DOMContentLoaded» fires when the HTML is parsed. «load» fires last, after images and styles.`),
+
+Q("What does each line print?",
+C(`localStorage.setItem("count",5);
+localStorage.setItem("user",{name:"Asha"});
+localStorage.setItem("on",false);
+console.log(typeof localStorage.getItem("count"));
+console.log(localStorage.getItem("user"));
+console.log(localStorage.getItem("on")?"yes":"no");
+console.log(localStorage.getItem("missing"));`,"js"),
+O(`string
+[object Object]
+yes
+null`),
+`Web Storage converts everything to a **string**. An object becomes «"[object Object]"», and the boolean «false» becomes the string «"false"», which is truthy. Always use «JSON.stringify» and «JSON.parse». A missing key returns «null».`),
+
+Q("Does this print the catch message when the server returns 404?",
+C(`fetch("/missing")
+  .then(res=>console.log("then",res.status))
+  .catch(()=>console.log("catch"));`,"js"),
+O(`then 404`),
+`«fetch» rejects only when the request itself fails (no network, DNS error, CORS block). An HTTP error status still resolves. Check «res.ok» and throw yourself.`),
+
+Q("What does the click print?",
+C(`btn.addEventListener("click",()=>console.log("hi"));
+btn.removeEventListener("click",()=>console.log("hi"));
+btn.click();`,"js"),
+O(`hi`),
+`The two arrow functions look the same but are **different objects**. «removeEventListener» needs the same reference. Store the handler in a variable and reuse it.`),
+
+Q("What does each handler print on click?",
+C(`<button id="b">Save</button>`,"html"),
+C(`const btn=document.getElementById("b");
+btn.addEventListener("click",function(){console.log(this.id)});
+btn.addEventListener("click",()=>console.log(this===window));`,"js"),
+O(`b
+true`),
+`In a normal function handler, «this» is the element (same as «e.currentTarget»). An arrow function has no own «this», so it uses the outer one, which is «window» in a classic script. In an ES module the outer «this» is «undefined». Use «e.currentTarget» when you want clarity.`),
+
+Q("Which paragraph is red and which is blue?",
+C(`<div><p>1</p><span>2</span><p>3</p><p>4</p></div>`,"html"),
+C(`p:nth-child(2){color:red}
+p:nth-of-type(2){color:blue}`,"css"),
+O(`Red: nothing
+Blue: paragraph 3`),
+`«:nth-child(2)» counts all siblings, and the second child is the span, which is not a «p», so nothing matches. «:nth-of-type(2)» counts only «p» elements, so it picks the second «p», which is "3".`),
+
+Q("What do you see?",
+C(`<p>Before <span>span</span> after</p>`,"html"),
+C(`span{width:200px;height:50px;margin:40px 0;padding:10px;background:yellow}`,"css"),
+O(`A normal yellow strip around the word, not a 200x50 box. No 40px gap above or below.`),
+`Width, height and vertical margin do not apply to **inline** elements. Padding is drawn but does not push neighbouring lines away. Use «display:inline-block» to make them work.`),
+
+Q("What does document.cookie print?",
+C(`Set-Cookie: sid=abc; HttpOnly; Secure
+Set-Cookie: theme=dark; Path=/`,"http"),
+C(`console.log(document.cookie);`,"js"),
+O(`theme=dark`),
+`«HttpOnly» cookies are invisible to JavaScript. That is exactly why they protect session ids from XSS. The browser still sends them with requests.`),
+
+Q("Is the click handler still working after the update?",
+C(`<ul id="list"><li id="first">One</li></ul>`,"html"),
+C(`first.addEventListener("click",()=>console.log("hit"));
+list.innerHTML+="<li>Two</li>";
+document.querySelector("#list li").click();`,"js"),
+O(`(nothing)`),
+`«innerHTML +=» reads the whole HTML as a string, adds to it and **rebuilds every child**. The old «li» with the listener is replaced by a new one without it. Use «insertAdjacentHTML» or «append» to keep existing nodes.`),
+
+Q("What happens here?",
+C(`const ps=document.querySelectorAll("p");
+const texts=ps.map(p=>p.textContent);`,"js"),
+O(`TypeError: ps.map is not a function`),
+`A NodeList has «forEach» but not «map». An HTMLCollection (from «getElementsByTagName») has neither. Convert first: «Array.from(ps).map(...)» or «[...ps].map(...)».`),
+
+Q("Which words are visible?",
+C(`<div style="visibility:hidden">
+  <span style="visibility:visible">Hi</span>
+  <span>Bye</span>
+</div>`,"html"),
+O(`Hi`),
+`«visibility» is inherited, but a child can override it. «display:none» on a parent cannot be undone by a child.`),
+
+Q("How tall is the child?",
+C(`<div class="parent"><div class="child">Text</div></div>`,"html"),
+C(`.parent{}
+.child{height:50%;background:pink}`,"css"),
+O(`Just as tall as its text (height:50% is ignored)`),
+`A percentage height works only if the parent has a **definite** height. The parent here is «auto», which depends on its children, so the browser cannot calculate 50%. Give the parent a height, or use flex or grid, or «min-height».`),
+
+Q("What does the click on the icon print?",
+C(`<ul id="list"><li><button class="del"><i>x</i></button></li></ul>`,"html"),
+C(`list.addEventListener("click",e=>{
+  console.log(e.target.tagName,e.currentTarget.tagName);
+});`,"js"),
+O(`I UL (when you click the x)`),
+`«target» is the deepest element you actually clicked (the «i»), not the button. That is why delegated handlers should use «e.target.closest("button.del")».`),
+
+Q("How many times does it print on one click?",
+C(`function hi(){console.log("hi")}
+b.addEventListener("click",hi);
+b.addEventListener("click",hi);
+b.addEventListener("click",()=>console.log("hi"));
+b.click();`,"js"),
+O(`hi
+hi`),
+`Adding the **same function reference** with the same options twice is ignored, so «hi» runs once. The inline arrow is a new function, so it runs too. Total: two.`)
+];
+</script>
+<script>
+SECTIONS[2].items=[
+Q("Build a page layout where the footer always stays at the bottom, even when the content is short.",
+`Make the body a grid with three rows: header and footer take their own height, the middle row takes the rest.`,
+C(`<body>
+  <header>Header</header>
+  <main>Content</main>
+  <footer>Footer</footer>
+</body>`,"html"),
+C(`body{margin:0;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto}`,"css"),
+`«1fr» gives all leftover height to «main». «100dvh» avoids the mobile address bar problem that «100vh» has. The flexbox version is «body{display:flex;flex-direction:column;min-height:100dvh}» with «main{flex:1}».`),
+
+Q("Build a responsive card grid that changes the number of columns by itself, without media queries.",
+C(`.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));
+  gap:16px;
+}`,"css"),
+`Each column is at least 240px wide and shares extra space equally. The browser fits as many columns as it can. «min(240px,100%)» stops overflow on screens narrower than 240px.`,
+`**auto-fit vs auto-fill:** with few items, «auto-fit» stretches the items to fill the row, «auto-fill» keeps empty column tracks so items stay small.`,
+H(`The grid asks "how many 240px cards fit?" and the answer changes with the screen.`)),
+
+Q("Build a mobile hamburger menu that is accessible.",
+C(`<button id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+<nav id="menu" hidden>
+  <a href="/">Home</a>
+  <a href="/about">About</a>
+</nav>`,"html"),
+C(`#menu:not([hidden]){display:flex;flex-direction:column;gap:8px}
+@media (min-width:768px){
+  #menuBtn{display:none}
+  #menu{display:flex;flex-direction:row;gap:16px}
+}`,"css"),
+C(`const menuBtn=document.getElementById("menuBtn");
+const menu=document.getElementById("menu");
+menuBtn.addEventListener("click",()=>{
+  const willOpen=menu.hidden;
+  menu.hidden=!willOpen;
+  menuBtn.setAttribute("aria-expanded",String(willOpen));
+});`,"js"),
+`Use a real «<button>». Keep «aria-expanded» in sync so screen readers announce open or closed. The «hidden» attribute hides the menu on phones, and on wide screens the CSS rule overrides it so the menu is always shown.`),
+
+Q("Build an accordion (FAQ) using event delegation.",
+C(`<div id="faq">
+  <button class="q" aria-expanded="false">What is delegation?</button>
+  <div class="a" hidden>One listener on the parent.</div>
+  <button class="q" aria-expanded="false">Why use it?</button>
+  <div class="a" hidden>Fewer listeners, works for new items.</div>
+</div>`,"html"),
+C(`document.getElementById("faq").addEventListener("click",e=>{
+  const btn=e.target.closest(".q");
+  if(!btn)return;
+  const panel=btn.nextElementSibling;
+  const isOpen=btn.getAttribute("aria-expanded")==="true";
+  btn.setAttribute("aria-expanded",String(!isOpen));
+  panel.hidden=isOpen;
+});`,"js"),
+`One listener handles every question. To close the others when one opens, loop over the other buttons in the same handler. Mention that the native «<details><summary>» does this with no JavaScript, and that is the best answer when you do not need custom behaviour.`),
+
+Q("Build a modal dialog.",
+`Use the native «<dialog>» element. «showModal()» gives you focus trapping, Escape to close, a backdrop and an inert page behind it for free.`,
+C(`<button id="openBtn">Delete item</button>
+<dialog id="dlg">
+  <form method="dialog">
+    <p>Delete this item?</p>
+    <button value="cancel">Cancel</button>
+    <button value="ok">Delete</button>
+  </form>
+</dialog>`,"html"),
+C(`const dlg=document.getElementById("dlg");
+document.getElementById("openBtn").addEventListener("click",()=>dlg.showModal());
+dlg.addEventListener("close",()=>{
+  if(dlg.returnValue==="ok")console.log("deleted");
+});
+dlg.addEventListener("click",e=>{
+  if(e.target===dlg)dlg.close("cancel");
+});`,"js"),
+C(`dialog::backdrop{background:rgb(0 0 0 / .5)}`,"css"),
+`A button inside «form method="dialog"» closes the dialog and sets «returnValue» to its value. The last listener closes on a click on the backdrop, because a click outside the box has the dialog itself as the target. If you build a modal from a «div», you must handle focus trap, Escape, «aria-modal», and returning focus yourself.`),
+
+Q("Build a tabs component.",
+C(`<div role="tablist" id="tabs">
+  <button role="tab" aria-selected="true" data-target="p1">Profile</button>
+  <button role="tab" aria-selected="false" data-target="p2">Billing</button>
+</div>
+<div id="p1" role="tabpanel">Profile content</div>
+<div id="p2" role="tabpanel" hidden>Billing content</div>`,"html"),
+C(`const tabs=document.getElementById("tabs");
+tabs.addEventListener("click",e=>{
+  const clicked=e.target.closest("[role=tab]");
+  if(!clicked)return;
+  tabs.querySelectorAll("[role=tab]").forEach(tab=>{
+    const on=tab===clicked;
+    tab.setAttribute("aria-selected",String(on));
+    document.getElementById(tab.dataset.target).hidden=!on;
+  });
+});`,"js"),
+`Delegation on the tab list, state in ARIA attributes, and the CSS can style «[aria-selected="true"]». For a stronger answer, add arrow-key navigation and mention that real tab sets use «tabindex="-1"» on inactive tabs.`),
+
+Q("Build a search box that calls an API while typing, without spamming the server or showing old results.",
+`Two ideas: **debounce** (wait until typing pauses) and **cancel** the previous request with «AbortController» so a slow old response can never overwrite a newer one.`,
+C(`const input=document.getElementById("q");
+const out=document.getElementById("results");
+let timer;
+let ctrl;
+
+input.addEventListener("input",()=>{
+  clearTimeout(timer);
+  timer=setTimeout(()=>search(input.value.trim()),300);
+});
+
+async function search(term){
+  if(ctrl)ctrl.abort();
+  if(!term){out.replaceChildren();return;}
+  ctrl=new AbortController();
+  try{
+    const res=await fetch("/api/search?q="+encodeURIComponent(term),{signal:ctrl.signal});
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    const items=await res.json();
+    out.replaceChildren(...items.map(item=>{
+      const li=document.createElement("li");
+      li.textContent=item.name;
+      return li;
+    }));
+  }catch(err){
+    if(err.name!=="AbortError")out.textContent="Search failed. Try again.";
+  }
+}`,"js"),
+`«encodeURIComponent» keeps special characters from breaking the URL. «textContent» keeps results safe from XSS. An aborted fetch throws «AbortError», which is normal, so we ignore it. Extra points: show a loading state and handle the empty result.`),
+
+Q("Build infinite scroll (load more when the user reaches the bottom).",
+`Put an empty "sentinel" element after the list and watch it with an «IntersectionObserver». It is cheaper and cleaner than a scroll listener.`,
+C(`<ul id="feed"></ul>
+<div id="sentinel"></div>`,"html"),
+C(`const feed=document.getElementById("feed");
+const sentinel=document.getElementById("sentinel");
+let page=1;
+let loading=false;
+
+async function loadMore(){
+  if(loading)return;
+  loading=true;
+  try{
+    const res=await fetch("/api/posts?page="+page);
+    const posts=await res.json();
+    feed.append(...posts.map(p=>{
+      const li=document.createElement("li");
+      li.textContent=p.title;
+      return li;
+    }));
+    page++;
+    if(posts.length===0)io.disconnect();
+  }finally{
+    loading=false;
+  }
+}
+
+const io=new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting)loadMore();
+},{rootMargin:"200px"});
+io.observe(sentinel);`,"js"),
+`The «loading» flag stops duplicate requests. «rootMargin» starts loading 200px before the user reaches the end. When the server returns nothing, stop observing. The same observer idea lazy-loads images: put the real URL in «data-src» and copy it to «src» when the image becomes visible (or just use «loading="lazy"»).`),
+
+Q("Build a to-do list that survives a page refresh.",
+C(`<form id="f"><input id="t" required><button>Add</button></form>
+<ul id="list"></ul>`,"html"),
+C(`const f=document.getElementById("f");
+const t=document.getElementById("t");
+const list=document.getElementById("list");
+let todos=[];
+try{todos=JSON.parse(localStorage.getItem("todos")||"[]")}catch{todos=[]}
+
+function save(){localStorage.setItem("todos",JSON.stringify(todos))}
+
+function render(){
+  list.replaceChildren(...todos.map(td=>{
+    const li=document.createElement("li");
+    li.dataset.id=td.id;
+    li.style.textDecoration=td.done?"line-through":"none";
+    const span=document.createElement("span");
+    span.textContent=td.text;
+    const del=document.createElement("button");
+    del.textContent="Delete";
+    del.className="del";
+    li.append(span,del);
+    return li;
+  }));
+}
+
+f.addEventListener("submit",e=>{
+  e.preventDefault();
+  todos.push({id:Date.now(),text:t.value.trim(),done:false});
+  t.value="";
+  save();
+  render();
+});
+
+list.addEventListener("click",e=>{
+  const li=e.target.closest("li");
+  if(!li)return;
+  const id=Number(li.dataset.id);
+  if(e.target.closest(".del")){
+    todos=todos.filter(x=>x.id!==id);
+  }else{
+    const td=todos.find(x=>x.id===id);
+    td.done=!td.done;
+  }
+  save();
+  render();
+});
+
+render();`,"js"),
+`Keep the data in one array (single source of truth), save it as JSON, and redraw from the data. Delegation handles both delete and toggle. The «try/catch» protects against broken stored JSON.`),
+
+Q("Validate a form with the browser's Constraint Validation API and custom messages.",
+C(`<form id="f" novalidate>
+  <label for="email">Email</label>
+  <input id="email" type="email" required>
+  <p id="err" role="alert"></p>
+  <button>Send</button>
+</form>`,"html"),
+C(`const f=document.getElementById("f");
+const email=document.getElementById("email");
+const err=document.getElementById("err");
+
+function check(){
+  if(email.validity.valueMissing)email.setCustomValidity("Enter your email");
+  else if(email.validity.typeMismatch)email.setCustomValidity("Use a format like name@site.com");
+  else email.setCustomValidity("");
+  err.textContent=email.validationMessage;
+  return email.checkValidity();
+}
+
+email.addEventListener("input",check);
+f.addEventListener("submit",e=>{
+  if(!check()){
+    e.preventDefault();
+    email.focus();
+  }
+});`,"js"),
+`«novalidate» turns off the default bubbles so we show our own message. «validity» tells you why a field fails, «setCustomValidity» sets the message and «checkValidity()» returns true or false. The «role="alert"» makes screen readers speak the error. The server still has to validate again.`),
+
+Q("Add a dark mode toggle that respects the system setting and remembers the choice.",
+C(`:root{--bg:#ffffff;--text:#111111}
+:root[data-theme="dark"]{--bg:#111111;--text:#eeeeee}
+body{background:var(--bg);color:var(--text)}`,"css"),
+C(`const root=document.documentElement;
+const system=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+root.dataset.theme=localStorage.getItem("theme")||system;
+
+document.getElementById("toggle").addEventListener("click",()=>{
+  const next=root.dataset.theme==="dark"?"light":"dark";
+  root.dataset.theme=next;
+  localStorage.setItem("theme",next);
+});`,"js"),
+`Colours live in CSS variables, so changing one attribute re-themes the whole page. Put the first part of the script inline in the «<head>» so the right theme is set before the first paint. Otherwise users see a white flash.`),
+
+Q("Truncate text with an ellipsis on one line and on three lines.",
+C(`.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.three{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  line-clamp:3;
+  overflow:hidden;
+}`,"css"),
+`Single-line truncation needs all three properties and a defined width. If the text is inside a flex child, add «min-width:0» to that child, because flex items refuse to shrink below their content size by default.`),
+
+Q("Show a back-to-top button after scrolling down, without hurting scroll performance.",
+C(`const btn=document.getElementById("top");
+let ticking=false;
+
+window.addEventListener("scroll",()=>{
+  if(ticking)return;
+  ticking=true;
+  requestAnimationFrame(()=>{
+    btn.hidden=window.scrollY<400;
+    ticking=false;
+  });
+},{passive:true});
+
+btn.addEventListener("click",()=>{
+  window.scrollTo({top:0,behavior:"smooth"});
+});`,"js"),
+`Scroll fires many times per frame. «requestAnimationFrame» limits the work to once per frame. «passive:true» tells the browser you will not block scrolling. Another option is an «IntersectionObserver» on an element near the top, which avoids a scroll listener altogether.`),
+
+Q("Build a copy-to-clipboard button with feedback.",
+C(`const btn=document.getElementById("copy");
+const code=document.getElementById("snippet");
+
+btn.addEventListener("click",async()=>{
+  try{
+    await navigator.clipboard.writeText(code.textContent);
+    btn.textContent="Copied";
+  }catch{
+    btn.textContent="Press Ctrl+C";
+  }
+  setTimeout(()=>{btn.textContent="Copy"},1500);
+});`,"js"),
+`The Clipboard API is async, needs a **secure context** (HTTPS or localhost) and usually a user gesture such as a click. Always handle the failure case because permission can be denied.`),
+
+Q("Create a CSS-only tooltip using a data attribute.",
+C(`<button data-tip="Saves your work">Save</button>`,"html"),
+C(`[data-tip]{position:relative}
+[data-tip]:hover::after,
+[data-tip]:focus-visible::after{
+  content:attr(data-tip);
+  position:absolute;
+  bottom:100%;
+  left:50%;
+  transform:translateX(-50%);
+  padding:4px 8px;
+  border-radius:4px;
+  background:#222;
+  color:#fff;
+  white-space:nowrap;
+}`,"css"),
+`«attr(data-tip)» pulls text from the HTML into the generated content. Using «:focus-visible» too makes it work for keyboard users. For critical information, do not use a tooltip alone because touch screens have no hover.`),
+
+Q("Build a dropdown that closes on an outside click and on Escape.",
+C(`<div id="dd">
+  <button aria-expanded="false" aria-controls="items">Options</button>
+  <ul id="items" hidden><li>Edit</li><li>Share</li></ul>
+</div>`,"html"),
+C(`const dd=document.getElementById("dd");
+const btn=dd.querySelector("button");
+const menu=dd.querySelector("ul");
+
+function setOpen(open){
+  menu.hidden=!open;
+  btn.setAttribute("aria-expanded",String(open));
+}
+
+btn.addEventListener("click",()=>setOpen(menu.hidden));
+
+document.addEventListener("click",e=>{
+  if(!dd.contains(e.target))setOpen(false);
+});
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    setOpen(false);
+    btn.focus();
+  }
+});`,"js"),
+`A document-level listener is the standard "click outside" pattern. «contains» checks whether the click happened inside the component. On Escape, return focus to the button so keyboard users do not get lost. Remember to remove the document listeners if the component can be destroyed.`)
+];
+</script>
+<script>
+SECTIONS[3].items=[
+Q("What is a stacking context? What creates one?",
+`A stacking context is a self-contained layer group. Elements inside are ordered only against each other, and the whole group is then ordered against its siblings in the parent context. That is why a huge «z-index» inside a low-ranked context cannot escape.`,
+L(
+`The root «<html>» element.`,
+`A positioned element (relative, absolute, fixed, sticky) with a «z-index» other than «auto».`,
+`A flex or grid item with a «z-index» other than «auto».`,
+`«opacity» below 1, «transform», «filter», «perspective», «clip-path», «mix-blend-mode», «isolation:isolate», «will-change» on those properties, «position:fixed» or «sticky».`
+),
+`Paint order inside one context, from back to front: background and borders, negative z-index children, normal-flow blocks, floats, inline content, z-index 0 or auto positioned items, positive z-index children.`,
+`**Debug tip:** a dropdown hidden behind another element usually means an ancestor created a new stacking context (a stray «transform» or «opacity»). Fix by moving the dropdown to a higher level (a portal), or by removing the property that created the context. Use «isolation:isolate» on purpose to keep a component's z-indexes contained.`),
+
+Q("What is a Block Formatting Context (BFC)? Why does it matter?",
+`A BFC is an isolated layout region. Blocks inside it do not interact with the outside for margin collapsing and floats.`,
+L(
+`Created by: the root element, «float», «position:absolute or fixed», «overflow» other than «visible», «display:flow-root», «inline-block», table cells, flex and grid items.`,
+`It makes the box **contain its floats** (fixes collapsed parent).`,
+`It **stops parent-child margin collapse**.`,
+`It prevents text from wrapping around a float next to it (the box stays beside the float).`
+),
+`«display:flow-root» is the clean way to create a BFC with no side effects, unlike «overflow:hidden» which can clip content.`),
+
+Q("What is layout thrashing and how do you avoid it?",
+`Layout thrashing is when you mix DOM **writes** and layout **reads** in a loop. Each read forces the browser to recalculate layout immediately, so it happens many times instead of once.`,
+C(`for(const el of items){
+  el.style.width=box.offsetWidth/2+"px";
+}`,"js"),
+`Here every «offsetWidth» read follows a write from the previous round, so layout runs again each time. Read first, write after:`,
+C(`const w=box.offsetWidth/2+"px";
+for(const el of items){
+  el.style.width=w;
+}`,"js"),
+L(
+`Group all reads, then all writes.`,
+`Schedule writes inside «requestAnimationFrame».`,
+`Properties that force layout when read: «offsetWidth/Height/Top/Left», «clientWidth/Height», «scrollTop/Height», «getBoundingClientRect()», «getComputedStyle()» for geometry values.`,
+`Prefer classes over many inline style changes. Use «ResizeObserver» instead of polling sizes.`
+),
+H(`Do not ask "how big is it?" between every move. Measure once, then move everything.`)),
+
+Q("Why are transform and opacity animations smooth? What does will-change do?",
+`Browsers can promote an element to its own **compositor layer** (on the GPU). Changing «transform» or «opacity» then only needs the compositor to move or blend the existing texture. No layout and no repaint on the main thread, so it stays smooth even when JavaScript is busy.`,
+L(
+`Animating «left», «top», «width» or «height» triggers layout every frame.`,
+`Animating «background-color» or «box-shadow» triggers paint, which is cheaper than layout but costlier than composite.`,
+`«will-change: transform» hints that the element will change soon so the browser can prepare a layer. Layers cost memory, so use it sparingly and only on elements that really animate. Do not put it on everything.`
+),
+`Use DevTools Performance and the Layers or Rendering panel (paint flashing) to confirm what actually repaints.`),
+
+Q("Walk through what blocks rendering and parsing. How can you help the browser?",
+L(
+`**CSS is render-blocking.** The browser will not paint until stylesheets in the head are loaded and parsed.`,
+`**Synchronous JS is parser-blocking.** It also waits for any CSS above it, because scripts can ask for styles.`,
+`A **preload scanner** reads ahead in the HTML to start downloading images, scripts and CSS early, even while the parser is blocked.`
+),
+`What helps:`,
+L(
+`Use «defer» or «async» for scripts.`,
+`Keep critical CSS small. Load non-critical CSS in a way that does not block (for example with «media» attributes).`,
+`«<link rel="preload">» for key fonts and hero resources, «preconnect» for third-party origins.`,
+`Do not hide important images behind CSS background or late JavaScript, because the preload scanner cannot see them.`
+),
+`Measuring and tuning with Core Web Vitals is covered in the Web Performance guide.`),
+
+Q("How do rendering and the JavaScript event loop work together? When does requestAnimationFrame run?",
+`The browser's main thread runs JavaScript tasks, microtasks, style and layout and painting. After a task and its microtasks finish, the browser may do a "rendering opportunity" (usually about every 16ms at 60Hz). In that step it runs «requestAnimationFrame» callbacks, then style, layout and paint.`,
+C(`button.addEventListener("click",()=>{
+  box.style.transform="translateX(0)";
+  box.style.transition="none";
+  box.style.transform="translateX(200px)";
+  void box.offsetWidth;
+  box.style.transition="transform .5s";
+  box.style.transform="translateX(0)";
+});`,"js"),
+L(
+`A long JavaScript task blocks rendering and input, so the page freezes. Break up work with «setTimeout», idle callbacks or a Web Worker.`,
+`Microtasks (Promises) run before the browser can paint, so an endless promise chain can block rendering.`,
+`«setTimeout(fn,0)» is not tied to frames. Use «requestAnimationFrame» for visual updates.`
+),
+`The example uses a forced reflow (reading «offsetWidth») on purpose to restart a transition. It shows that reading layout flushes pending style changes.`),
+
+Q("What are passive event listeners and why do they matter?",
+`Touch and wheel listeners can call «preventDefault()» to stop scrolling. So the browser has to **wait** for your handler to finish before it can scroll, and that causes jank. If you set «{passive:true}», you promise not to call «preventDefault()», so the browser scrolls immediately on a separate thread.`,
+C(`document.addEventListener("touchstart",onTouch,{passive:true});
+document.addEventListener("wheel",onWheel,{passive:true});`,"js"),
+`Modern browsers treat «touchstart», «touchmove» and «wheel» listeners on window, document and body as passive by default. If you do call «preventDefault()» inside a passive listener, it is ignored and the console shows a warning.`),
+
+Q("What are Web Components, Custom Elements and Shadow DOM?",
+L(
+`**Custom Elements:** define your own tag such as «<user-card>» with a class and «customElements.define».`,
+`**Shadow DOM:** a hidden, encapsulated DOM tree. Its CSS does not leak out and outside CSS does not leak in (CSS variables and inherited properties do pass through).`,
+`**Template and slot:** reusable markup and places where outside content is inserted.`
+),
+C(`class UserCard extends HTMLElement{
+  connectedCallback(){
+    const root=this.attachShadow({mode:"open"});
+    root.innerHTML="<style>p{color:teal}</style><p><slot></slot></p>";
+  }
+}
+customElements.define("user-card",UserCard);`,"js"),
+`Usage: «<user-card>Asha</user-card>». Custom element names must contain a hyphen. Lifecycle hooks: «connectedCallback», «disconnectedCallback», «attributeChangedCallback». Events that cross the shadow boundary need «composed:true». Web Components work in any framework, but React and others add their own component models, so in interviews they come up as "do you know what the platform offers".`),
+
+Q("Explain Service Workers: lifecycle, caching strategies and what they can and cannot do.",
+`A Service Worker is a script that runs in the background, separate from the page. It sits between your page and the network and can answer requests from a cache. This enables offline support, faster repeat loads, background sync and push notifications.`,
+L(
+`Needs **HTTPS** (localhost is allowed) and has no DOM access.`,
+`Scoped to a path, and works through events and promises.`,
+`**Lifecycle:** register, install (pre-cache files), waiting, activate (clean old caches), then control pages and handle «fetch».`,
+`A new version waits until old tabs close, unless you call «skipWaiting()» and «clients.claim()». Careful: this can swap code under an open page.`
+),
+C(`navigator.serviceWorker.register("/sw.js");`,"js"),
+C(`self.addEventListener("install",e=>{
+  e.waitUntil(caches.open("v1").then(c=>c.addAll(["/","/app.css","/app.js"])));
+});
+
+self.addEventListener("fetch",e=>{
+  e.respondWith(
+    caches.match(e.request).then(hit=>hit||fetch(e.request))
+  );
+});`,"js"),
+T(
+["Strategy","How","Good for"],
+["Cache first","Cache, else network","Static assets, fonts"],
+["Network first","Network, else cache","Pages and API data that must be fresh"],
+["Stale while revalidate","Serve cache now, update in the background","News feeds, avatars"]
+),
+`Common pitfall: caching old JavaScript forever so users never get updates. Always version your caches and delete old ones on «activate».`),
+
+Q("Web Worker vs Service Worker vs main thread. How do they communicate?",
+T(
+["","Web Worker","Service Worker"],
+["Purpose","Heavy computation off the main thread","Network proxy, offline, push"],
+["Lifetime","While the page uses it","Event driven, started and stopped by the browser"],
+["Shared by","One page that created it","All pages in scope"],
+["DOM access","No","No"]
+),
+C(`const worker=new Worker("sort-worker.js");
+worker.postMessage(bigArray);
+worker.onmessage=e=>console.log(e.data);`,"js"),
+C(`self.onmessage=e=>{
+  const sorted=[...e.data].sort((a,b)=>a-b);
+  self.postMessage(sorted);
+};`,"js"),
+`Messages are **copied** with the structured clone algorithm (functions and DOM nodes cannot be sent). Large binary buffers can be **transferred** without copying. Workers cannot touch the DOM, so send the result back and let the main thread update the page. Use them for image processing, big parsing, or heavy calculations.`),
+
+Q("IndexedDB vs localStorage vs Cache API. When do you pick each? What about storage limits?",
+T(
+["","localStorage","IndexedDB","Cache API"],
+["API","Sync, string key-value","Async, object store with indexes and transactions","Async, stores Request and Response pairs"],
+["Size","About 5 MB","Large (a share of free disk, often hundreds of MB or more)","Large, same quota"],
+["Works in workers","No","Yes","Yes"],
+["Best for","Small settings","Offline app data, big structured data, files","Offline assets, service worker caching"]
+),
+L(
+`localStorage blocks the main thread because it is synchronous, so keep it small.`,
+`IndexedDB is powerful but verbose. Most teams use a small wrapper library.`,
+`All storage is per **origin**, and the browser may delete it under storage pressure unless you request persistence with «navigator.storage.persist()».`,
+`Use «navigator.storage.estimate()» to check usage and quota.`
+),
+`**Cross-tab communication:** the «storage» event fires in **other** tabs when localStorage changes, and «BroadcastChannel» is the cleaner option for real messaging.`,
+C(`window.addEventListener("storage",e=>{
+  if(e.key==="theme")applyTheme(e.newValue);
+});
+
+const bc=new BroadcastChannel("auth");
+bc.postMessage({type:"logout"});
+bc.onmessage=e=>{if(e.data.type==="logout")location.href="/login"};`,"js")),
+
+Q("Explain IntersectionObserver, MutationObserver and ResizeObserver. Why are they better than events or polling?",
+T(
+["Observer","Tells you when","Typical use"],
+["IntersectionObserver","An element enters or leaves a viewport or container","Lazy load, infinite scroll, scroll animations, view tracking"],
+["MutationObserver","Nodes, attributes or text change in the DOM","React to third-party widgets, detect injected nodes"],
+["ResizeObserver","An element's size changes","Responsive components, charts, text fitting"]
+),
+C(`const io=new IntersectionObserver((entries,obs)=>{
+  entries.forEach(entry=>{
+    if(!entry.isIntersecting)return;
+    entry.target.classList.add("visible");
+    obs.unobserve(entry.target);
+  });
+},{threshold:0.2,rootMargin:"0px 0px -50px 0px"});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));`,"js"),
+L(
+`They are **asynchronous and batched**, so they do not run on every pixel of scroll or on every layout change.`,
+`The browser does the measuring and does not force extra layout.`,
+`Disconnect or unobserve when finished to avoid leaks.`
+),
+`A scroll listener that calls «getBoundingClientRect()» on every event is the classic slow approach they replace.`),
+
+Q("How does the History API enable single-page app routing? Hash mode vs history mode?",
+`The History API lets JavaScript change the URL **without reloading** the page, and respond to back and forward.`,
+C(`function go(path){
+  history.pushState({},"",path);
+  render(path);
+}
+window.addEventListener("popstate",()=>render(location.pathname));
+document.addEventListener("click",e=>{
+  const a=e.target.closest("a[data-link]");
+  if(!a)return;
+  e.preventDefault();
+  go(a.getAttribute("href"));
+});`,"js"),
+L(
+`«pushState» adds an entry. «replaceState» changes the current one. «popstate» fires on back and forward, **not** on «pushState».`,
+`**Hash mode** («/#/about») needs no server support because the server never sees the part after «#».`,
+`**History mode** («/about») looks clean but a refresh sends «/about» to the server. The server must return «index.html» for unknown paths (a fallback), or you get a 404.`
+),
+`Using real «<a href>» links and intercepting clicks keeps middle-click, open in new tab and SEO behaviour working.`),
+
+Q("Explain CORS preflight in detail. Which requests trigger it?",
+`A **simple request** (GET, HEAD or POST with a basic content type like form data or text/plain and no custom headers) is sent directly, and the browser checks the response headers afterwards.`,
+`Anything else is **non-simple**: methods like PUT, PATCH, DELETE; «Content-Type: application/json»; custom headers such as «Authorization». For those the browser first sends an **OPTIONS preflight**:`,
+C(`OPTIONS /api/orders
+Origin: https://app.com
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: content-type,authorization`,"http"),
+C(`Access-Control-Allow-Origin: https://app.com
+Access-Control-Allow-Methods: GET,POST
+Access-Control-Allow-Headers: content-type,authorization
+Access-Control-Max-Age: 600`,"http"),
+L(
+`If the preflight fails, the real request is **never sent**.`,
+`«Access-Control-Max-Age» lets the browser cache the preflight result so it does not repeat on every call.`,
+`With credentials, «Access-Control-Allow-Origin» cannot be «*» and must name the origin.`,
+`Cross-origin JavaScript can read only a small set of response headers unless the server lists others in «Access-Control-Expose-Headers».`,
+`Preflights add a round trip. Reduce them by using same-origin APIs (a reverse proxy), or by caching with Max-Age.`
+),
+`Server code for these headers is in the Node.js guide.`),
+
+Q("What is SameSite and what is happening with third-party cookies?",
+`A **first-party** cookie belongs to the site in the address bar. A **third-party** cookie belongs to another site embedded in the page (ads, widgets, embedded login).`,
+L(
+`**SameSite=Strict:** the cookie is sent only for requests that start on the same site. Safest, but a user who clicks a link to your site from an email appears logged out on the first load.`,
+`**SameSite=Lax:** also sent on top-level GET navigations. Browsers default to Lax when the attribute is missing. A good default for sessions.`,
+`**SameSite=None; Secure:** sent in all contexts. Needed for embeds and cross-site APIs.`
+),
+`SameSite blocks most CSRF attacks that rely on sending a logged-in user's cookie from another site. Browsers are also restricting or blocking third-party cookies for privacy, so cross-site embeds, SSO iframes and analytics need other approaches (first-party setups, redirects, storage access APIs, or token-based flows). For the details of CSRF defenses see the security guides.`),
+
+Q("What more can you do with fetch? Streaming, cache control, timeouts and retries.",
+L(
+`**Timeout:** «AbortSignal.timeout(5000)».`,
+`**Cancel:** pass «signal» from an «AbortController».`,
+`**Cache mode:** «cache:"no-store"», «"reload"», «"force-cache"» control how the HTTP cache is used.`,
+`**Streaming:** «res.body.getReader()» lets you read the body in chunks (progress bars, streamed AI responses).`,
+`**Credentials:** «"same-origin"» (default), «"include"», «"omit"».`,
+`**Upload progress:** fetch has no upload progress event. Use XHR for that.`
+),
+C(`async function getJson(url,retries=2){
+  for(let i=0;i<=retries;i++){
+    try{
+      const res=await fetch(url,{signal:AbortSignal.timeout(5000)});
+      if(res.status>=500)throw new Error("server "+res.status);
+      if(!res.ok)return Promise.reject(new Error("HTTP "+res.status));
+      return await res.json();
+    }catch(err){
+      if(i===retries)throw err;
+      await new Promise(r=>setTimeout(r,500*2**i));
+    }
+  }
+}`,"js"),
+`Retry only **safe** requests (GET) or idempotent ones, only for network or 5xx errors, with growing delays (backoff). Never blindly retry a payment POST.`),
+
+Q("Which modern CSS features should a developer know? (container queries, :has, layers, logical properties, clamp)",
+T(
+["Feature","What it solves"],
+["Container queries","Style a component by the size of its container, not the screen"],
+["«:has()»","A parent selector: «.card:has(img)», «form:has(:invalid)»"],
+["«@layer»","Control the order of CSS groups so specificity wars end"],
+["Logical properties","«margin-inline», «padding-block» work for right-to-left languages"],
+["«clamp(min, ideal, max)»","Fluid sizes without media queries"],
+["«aspect-ratio»","Keep a box shape without padding hacks"],
+["«dvh / svh / lvh»","Correct mobile viewport heights"],
+["CSS nesting","Nest rules like in Sass, natively"],
+["«gap» in flex and grid","Spacing without margin hacks"]
+),
+C(`.card-wrap{container-type:inline-size}
+@container (min-width:400px){
+  .card{display:grid;grid-template-columns:120px 1fr}
+}
+h1{font-size:clamp(1.5rem,4vw+1rem,3rem)}
+.thumb{aspect-ratio:16/9;object-fit:cover;width:100%}`,"css"),
+`Check browser support before relying on a new feature, and use «@supports» for a fallback.`),
+
+Q("How do you organise CSS in a large project? (BEM, utility classes, CSS Modules)",
+T(
+["Approach","Idea","Trade-off"],
+["BEM","Naming: «block__element--modifier», for example «card__title--large»","Clear and flat, but names get long"],
+["Utility-first (Tailwind style)","Many small single-purpose classes in the HTML","Fast and consistent, markup gets busy"],
+["CSS Modules","Class names are scoped per file at build time","No collisions, needs a bundler"],
+["CSS-in-JS","Styles written in JS and tied to components","Runtime cost for some libraries"],
+["Cascade layers and custom properties","Organise order and design tokens natively","Newer, needs team agreement"]
+),
+L(
+`Keep specificity **low and flat**: mostly single class selectors.`,
+`Avoid styling by tag or id deep in the tree, and avoid «!important».`,
+`Use variables for colours, spacing and font sizes (design tokens).`,
+`Whatever you pick, apply it consistently across the team.`
+)),
+
+Q("Explain CSS Grid in more depth: fr, minmax, auto-fit vs auto-fill, named areas, subgrid, alignment.",
+L(
+`«fr» shares **free** space after fixed sizes. «1fr 2fr» gives the second column twice as much.`,
+`«minmax(200px,1fr)»: at least 200px, at most one share. «1fr» alone can overflow with long content, because its minimum is «auto». «minmax(0,1fr)» allows it to shrink.`,
+`«auto-fit» collapses empty tracks, «auto-fill» keeps them.`,
+`**Explicit grid** is what you define. **Implicit grid** is created when items overflow, controlled by «grid-auto-rows» and «grid-auto-flow».`,
+`Placement: «grid-column: 1 / 3», «grid-column: span 2», named lines and «grid-area».`,
+`Alignment: «justify-items» and «align-items» (inside cells), «justify-content» and «align-content» (the whole grid in the container).`,
+`**Subgrid** lets a nested grid reuse its parent's tracks so card contents line up across cards.`
+),
+C(`.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}
+.wide{grid-column:1 / -1}`,"css"),
+`«1 / -1» means from the first line to the last line, a common way to make an item span all columns.`),
+
+Q("What are the classic Flexbox pitfalls?",
+L(
+`**Text or images overflow a flex child:** flex items have «min-width:auto», so they will not shrink below their content. Fix with «min-width:0» (or «overflow:hidden») on the item.`,
+`**«width» vs «flex-basis»:** «flex-basis» wins over «width» for the main size. «flex:1» sets basis to 0, so items share space equally regardless of content. «flex:auto» uses content size as the basis.`,
+`**Items stretch to the same height** because «align-items» defaults to «stretch». Use «align-items:flex-start» to stop that.`,
+`**«margin:auto» in a flex container** soaks up free space, useful for pushing one item to the end («margin-left:auto»).`,
+`**Different directions:** after «flex-direction:column», justify and align swap their axes.`,
+`**«gap»** is cleaner than margins, and has no space at the ends.`
+)),
+
+Q("Why does position: sticky not work?",
+L(
+`**An ancestor has «overflow» other than visible** («hidden», «auto», «scroll»). The sticky element then sticks to that ancestor's scrolling box, not the page.`,
+`**No threshold:** you must set «top», «bottom», «left» or «right».`,
+`**The parent is too short.** Sticky stays only inside its parent, so when the parent ends the element leaves.`,
+`**Flex or grid parent with «align-items:stretch»:** the sticky item is as tall as the parent, so it has nowhere to move. Add «align-self:flex-start».`,
+`**A transform or other property** on an ancestor can change the sticking container.`
+),
+C(`.sidebar{position:sticky;top:16px;align-self:start}`,"css")),
+
+Q("Explain the browser's multi-process architecture and what runs on the main thread.",
+L(
+`A modern browser is split into processes: a **browser process** (UI, address bar, network, storage), **renderer processes** (one per site or tab, runs your page), a **GPU process**, and others for plugins and utilities.`,
+`Separate renderers give **security** (sites are isolated, so a malicious page cannot read another site's memory) and **stability** (a crashed tab does not kill the browser).`,
+`In a renderer, the **main thread** runs JavaScript, parses HTML and CSS, computes styles, does layout and creates paint records. A **compositor thread** and **raster threads** turn layers into pixels and handle scrolling and transform animations, even when the main thread is busy.`
+),
+`This is why a long JavaScript task freezes clicks and animations that need the main thread, but a CSS transform animation or native scrolling can keep running.`,
+H(`The main thread is one busy chef. Keep his tasks short or the whole restaurant waits.`)),
+
+Q("How do iframes and postMessage work? How do you stay safe?",
+`An «<iframe>» embeds another page. Pages on different origins cannot touch each other's DOM, but they can talk through «postMessage».`,
+C(`parent.postMessage({type:"ready"},"https://app.example.com");`,"js"),
+C(`window.addEventListener("message",e=>{
+  if(e.origin!=="https://widget.example.com")return;
+  console.log(e.data);
+});`,"js"),
+L(
+`**Always check «e.origin»** when receiving, and use a **specific target origin** (never «"*"» with sensitive data) when sending.`,
+`The «sandbox» attribute restricts what the iframe can do: «sandbox="allow-scripts"» blocks forms, popups and same-origin access unless you allow them.`,
+`The «allow» attribute grants features like camera.`,
+`Servers can stop being embedded using «X-Frame-Options» or the «frame-ancestors» CSP directive (protects against clickjacking).`,
+`«loading="lazy"» also works on iframes.`
+)),
+
+Q("Where should you store an auth token in the browser? What are the trade-offs?",
+T(
+["Place","Risk","Benefit"],
+["localStorage / sessionStorage","Any XSS can read and steal it","Simple, not sent automatically, so no CSRF"],
+["In-memory variable","Lost on refresh, still reachable by XSS while running","Smaller window of exposure"],
+["HttpOnly + Secure + SameSite cookie","JavaScript cannot read it. CSRF risk is managed with SameSite and CSRF tokens","Usually the safest default for browser sessions"]
+),
+`A common practical answer: keep the session or refresh token in an **HttpOnly, Secure, SameSite cookie**, and keep any short-lived access token in memory. Whatever you choose, prevent XSS first because if an attacker runs script on your page they can act as the user anyway.`,
+`The deeper discussion (JWT, OAuth, CSRF defenses) belongs to the API and Web Security guides.`),
+
+Q("How do you handle very large lists or heavy DOMs?",
+L(
+`**Virtualisation (windowing):** render only the rows visible in the viewport plus a small buffer, and fake the scrollbar with spacing. Libraries do this for you, but know the idea.`,
+`**Pagination or infinite scroll** to limit what is loaded.`,
+`**DocumentFragment** or building the HTML once to avoid repeated reflows.`,
+`**Event delegation** instead of thousands of listeners.`,
+`**«content-visibility:auto»** lets the browser skip rendering off-screen sections.`,
+`Keep the DOM shallow. Deep trees and huge node counts slow down style, layout and memory.`,
+`Chunk heavy work with «requestIdleCallback» or a worker so the page stays responsive.`
+),
+C(`.section{content-visibility:auto;contain-intrinsic-size:auto 600px}`,"css")),
+
+Q("mouseover vs mouseenter. focus vs focusin. click vs pointer events.",
+L(
+`«mouseenter» and «mouseleave» do **not bubble** and fire once when the pointer enters or leaves that element. «mouseover» and «mouseout» **bubble** and fire again when moving between child elements, which makes hover menus flicker unless you check «relatedTarget».`,
+`«focus» and «blur» do not bubble. «focusin» and «focusout» do, so use them for delegation.`,
+`**Pointer events** («pointerdown», «pointermove», «pointerup») unify mouse, touch and pen with one API. Use «pointerType» to tell them apart and «setPointerCapture» for drags.`,
+`«keydown» repeats while a key is held. «keypress» is deprecated. Use «e.key» (such as «"Enter"») instead of numeric key codes.`,
+`«input» fires on every change as you type. «change» fires when the value is committed (on blur for text inputs).`
+)),
+
+Q("Which page lifecycle events matter? What is the back-forward cache?",
+L(
+`«visibilitychange»: the tab was hidden or shown. The best place to pause videos, stop polling and send final analytics.`,
+`«pagehide»: the page is being left. More reliable than «unload» and works with the back-forward cache.`,
+`«beforeunload»: lets you warn about unsaved changes. Use sparingly because it blocks fast navigation.`,
+`Avoid «unload», which is unreliable (especially on mobile) and can make a page ineligible for the cache.`
+),
+`The **back-forward cache (bfcache)** keeps a frozen snapshot of the whole page in memory so back and forward feel instant. The «pageshow» event with «e.persisted===true» tells you the page was restored. Things that often block bfcache: «unload» listeners, open connections, some «Cache-Control: no-store» responses.`,
+C(`document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"){
+    navigator.sendBeacon("/analytics",JSON.stringify({t:Date.now()}));
+  }
+});`,"js"),
+`«sendBeacon» queues a small request that survives the page closing.`),
+
+Q("How do you work with files in the browser? What are Blob URLs and why revoke them?",
+C(`<input type="file" id="pick" accept="image/*">
+<img id="preview" alt="">`,"html"),
+C(`const pick=document.getElementById("pick");
+const preview=document.getElementById("preview");
+let current;
+
+pick.addEventListener("change",()=>{
+  const file=pick.files[0];
+  if(!file)return;
+  if(file.size>5*1024*1024){alert("Max 5 MB");return;}
+  if(current)URL.revokeObjectURL(current);
+  current=URL.createObjectURL(file);
+  preview.src=current;
+});
+
+async function upload(file){
+  const fd=new FormData();
+  fd.append("avatar",file);
+  const res=await fetch("/api/avatar",{method:"POST",body:fd});
+  if(!res.ok)throw new Error("Upload failed");
+}`,"js"),
+L(
+`A **File** is a **Blob** with a name. «URL.createObjectURL» makes a temporary in-memory link, which is faster than «FileReader» with data URLs for previews.`,
+`That URL keeps the file in memory until you call «revokeObjectURL» or the page closes, so revoke it when done.`,
+`With «FormData», **do not set the Content-Type header yourself**. The browser adds the multipart boundary.`,
+`Check type and size on the client for comfort, and again on the server for safety, since «accept» is only a hint.`
+)),
+
+Q("The browser parses HTML in an error-tolerant way. What does that mean in practice? What is the template element?",
+L(
+`HTML parsing never "fails". The parser applies fixed recovery rules: unclosed tags are closed, a «<tr>» outside a table gets a «<tbody>» and a stray «<div>» inside «<p>» closes the paragraph. That is why the DOM and your source can differ.`,
+`Parsing is incremental: the browser starts building the page while HTML is still arriving, which is why streaming HTML and putting key content early helps.`,
+`Setting «innerHTML» runs the same parser in the context of that element, but «<script>» tags added this way do **not** run, while attributes like «onerror» on an «<img>» do, which is why unsafe innerHTML is an XSS risk.`
+),
+`The «<template>» element holds inert markup that is parsed but not rendered, and its scripts and images do not load until you clone it. It is the right tool for repeating UI.`,
+C(`<template id="row"><li><span class="name"></span></li></template>`,"html"),
+C(`const tpl=document.getElementById("row");
+const node=tpl.content.cloneNode(true);
+node.querySelector(".name").textContent="Asha";
+document.querySelector("ul").append(node);`,"js"))
+];
+</script>
+<script>
+function ins(s,after,items){
+  const a=SECTIONS[s].items;
+  const i=a.findIndex(x=>x.q.startsWith(after));
+  if(i<0)throw new Error("anchor missing: "+after);
+  a.splice(i+1,0,...items);
+}
+
+ins(0,"Quick-fire HTML basics",[
+Q("What is new in HTML5? (video, audio, canvas, SVG and more)",
+L(
+`**Semantic tags:** «header», «nav», «main», «article», «section», «aside», «footer».`,
+`**Forms:** new input types («email», «url», «number», «range», «date», «color», «tel», «search») and attributes («required», «placeholder», «pattern», «autofocus», «list» with «datalist»).`,
+`**Media:** «<video>» and «<audio>» without plugins like Flash.`,
+`**Graphics:** «<canvas>» and inline «<svg>».`,
+`**APIs:** Web Storage, Geolocation, Web Workers, Drag and Drop, History API, WebSocket, and later Service Workers.`,
+`**Elements:** «<dialog>», «<details>», «<template>», «<picture>».`,
+`**Cleanup:** a short doctype and charset, and old presentational tags like «<font>» and «<center>» were removed.`
+),
+C(`<video controls preload="metadata" poster="cover.jpg" width="640">
+  <source src="clip.webm" type="video/webm">
+  <source src="clip.mp4" type="video/mp4">
+  <track kind="captions" src="en.vtt" srclang="en" label="English">
+  Your browser cannot play this video.
+</video>`,"html"),
+`The browser picks the first format it can play. Add captions with «<track>». Autoplay is usually allowed only when the video is «muted».`,
+T(
+["","Canvas","SVG"],
+["Type","Pixels (raster), drawn with JS","Shapes (vector), described in markup"],
+["Scaling","Gets blurry unless you handle pixel ratio","Sharp at any size"],
+["Each shape is a DOM node?","No, one bitmap","Yes, so CSS, events and accessibility work"],
+["Best for","Games, image editing, thousands of moving objects","Icons, logos, diagrams, small charts"],
+["Slows down when","You need to redraw a lot","You have thousands of nodes"]
+)),
+
+Q("What is progressive enhancement? How do you handle cross-browser differences?",
+`**Progressive enhancement** means building a working core with plain HTML first, then adding CSS for looks, then JavaScript for extras. If something is not supported, the user still gets the main feature. **Graceful degradation** is the opposite order: build the full experience and make sure it does not completely break on older browsers.`,
+L(
+`**Feature detection, not browser sniffing.** Check whether a feature exists. Do not parse «navigator.userAgent», which is easy to get wrong and breaks with new browsers.`,
+`«@supports» for CSS and simple checks like «"IntersectionObserver" in window» for JS.`,
+`**Vendor prefixes** like «-webkit-» are added automatically by tools such as Autoprefixer, based on a «browserslist» setting.`,
+`**Polyfills** add missing JS APIs. **Transpilers** (Babel) rewrite new syntax for old browsers.`,
+`Check support on MDN compatibility tables or caniuse, and test in real browsers, not just one.`
+),
+C(`.layout{display:flex;flex-wrap:wrap}
+@supports (display:grid){
+  .layout{display:grid;grid-template-columns:repeat(3,1fr)}
+}`,"css"),
+C(`if("IntersectionObserver" in window){
+  startLazyLoading();
+}else{
+  loadAllImagesNow();
+}`,"js")),
+]);
+
+ins(0,"What is inheritance in CSS?",[
+Q("Quick-fire CSS basics interviewers like to ask",
+T(
+["Question","Answer"],
+["border vs outline","«outline» takes no space and does not affect layout. It is used for focus rings. Never remove it without a replacement."],
+["width:auto vs width:100%","«auto» fills the space and keeps padding inside. «100%» plus padding can overflow with «content-box»."],
+["object-fit","How an image fits its box: «cover» fills and crops, «contain» fits entirely, «fill» stretches (default)."],
+["background-size","«cover» fills the area and may crop. «contain» shows everything and may leave gaps."],
+[":focus vs :focus-visible vs :focus-within","«:focus» on any focus. «:focus-visible» only when the browser thinks a ring is needed (keyboard). «:focus-within» on a parent when a child has focus."],
+["rgba vs opacity","«rgba» changes only that colour. «opacity» fades the element and everything inside it."],
+["currentColor","A keyword that means \"the element's current text colour\". Handy for borders and icons."],
+["pointer-events:none","The element ignores mouse and touch, so clicks pass through to what is behind."],
+["Unitless line-height","«line-height:1.5» is a multiplier that children recalculate. «24px» is fixed and inherited as is."],
+["height vs min-height","«min-height» lets the box grow with content. A fixed «height» can overflow."],
+["vertical-align","Works on inline, inline-block and table cells. It does not centre a block inside a parent."],
+["inline-block gap","Whitespace between inline-block elements is a real space character. Use flex, or remove the space."],
+[":root vs html","Same element, but «:root» is a pseudo-class so it has slightly higher specificity. Used for variables."],
+["calc()","Mix units: «width:calc(100% - 240px)». Spaces around «+» and «-» are required."]
+)),
+
+Q("What are CSS preprocessors like Sass? Do you still need them?",
+`A preprocessor adds extra features to CSS and **compiles** into normal CSS before the browser sees it. Sass (SCSS syntax) is the most common.`,
+C(`$brand:#2F5BEA;
+@mixin md{@media (min-width:768px){@content}}
+
+.card{
+  border:1px solid $brand;
+  padding:8px;
+  &:hover{box-shadow:0 2px 8px rgb(0 0 0 / .2)}
+  .title{font-weight:700}
+  @include md{padding:16px}
+}`,"scss"),
+L(
+`Features: variables, nesting, mixins, functions, loops, partial files and imports.`,
+`Native CSS now has variables, nesting, «calc()», «:is()», «color-mix()» and layers, so for many projects you do not need Sass.`,
+`Sass is still useful for mixins and functions, loops that generate utility classes, and in existing codebases.`,
+`**PostCSS** is a different tool. It transforms CSS with plugins (Autoprefixer, minifiers).`
+)),
+]);
+
+ins(0,"What is the DOM?",[
+Q("What can you do with window, location, navigator and history (the BOM)?",
+T(
+["Object","Useful things"],
+["window","«innerWidth/innerHeight», «scrollY», «open()», «setTimeout», «alert/confirm» (blocking, avoid)"],
+["location","Current URL parts: «href», «pathname», «search», «hash»; navigation: «assign()», «replace()», «reload()»"],
+["navigator","«language», «onLine», «clipboard», «geolocation», «userAgent» (do not rely on it)"],
+["history","«back()», «forward()», «pushState()», «replaceState()»"],
+["screen","Device screen size and orientation"]
+),
+C(`location.assign("/login");
+location.replace("/home");
+console.log(location.pathname,location.search,location.hash);`,"js"),
+L(
+`«assign» adds a history entry, so Back returns to the previous page. «replace» does not, which is right after a login redirect.`,
+`«navigator.onLine» being true only means "connected to a network", not "the internet works". Listen to the «online» and «offline» events but still handle failed requests.`,
+`«window.innerWidth» includes the scrollbar, «document.documentElement.clientWidth» does not.`
+)),
+]);
+
+ins(0,"What is the difference between an attribute and a property?",[
+Q("Node vs Element. How do you move around the DOM tree?",
+`A **Node** is anything in the tree: elements, text, comments, the document. An **Element** is a node made from a tag. Whitespace between tags creates **text nodes**, which surprises many people.`,
+C(`<ul id="u">
+  <li>A</li>
+  <li>B</li>
+</ul>`,"html"),
+C(`const u=document.getElementById("u");
+console.log(u.childNodes.length,u.children.length);`,"js"),
+O(`5 2`),
+`«childNodes» counts the text nodes between tags (text, li, text, li, text). «children» counts only elements.`,
+T(
+["Includes all nodes","Elements only"],
+["childNodes","children"],
+["firstChild, lastChild","firstElementChild, lastElementChild"],
+["nextSibling, previousSibling","nextElementSibling, previousElementSibling"],
+["parentNode","parentElement"]
+),
+`Also useful: «el.closest(selector)» goes up the tree, «parent.contains(el)» checks if one is inside another, and «nodeType» is 1 for elements, 3 for text and 8 for comments.`),
+
+Q("How do you change classes and styles from JavaScript?",
+C(`const el=document.querySelector(".card");
+el.classList.add("active","shadow");
+el.classList.remove("shadow");
+el.classList.toggle("open");
+el.classList.toggle("open",isOpen);
+el.classList.contains("active");
+el.classList.replace("active","done");
+
+el.style.backgroundColor="tomato";
+el.style.setProperty("--gap","12px");
+const w=getComputedStyle(el).width;`,"js"),
+L(
+`**Prefer classes.** Keep styling in CSS and let JS only switch classes. It is cleaner and easier to override.`,
+`«el.className=...» replaces **all** classes. «classList» changes one at a time.`,
+`«el.style» reads and writes only **inline** styles. It does not show values from stylesheets.`,
+`«getComputedStyle(el)» returns the final, resolved values (for example «"200px"» even if you wrote «50%»). It is read-only, and reading it can trigger layout.`,
+`Properties use camelCase in JS («backgroundColor»). CSS variables use «setProperty».`
+)),
+]);
+
+ins(0,"How does addEventListener work?",[
+Q("Which events should you know? What is the difference between e.key and e.code?",
+T(
+["Group","Events"],
+["Mouse","click, dblclick, contextmenu, mousedown, mouseup, mousemove, mouseenter, mouseleave"],
+["Pointer and touch","pointerdown, pointermove, pointerup, touchstart, touchend"],
+["Keyboard","keydown, keyup"],
+["Forms","input, change, submit, reset, invalid, focus, blur"],
+["Window","DOMContentLoaded, load, resize, scroll, online, offline, hashchange, popstate, pagehide"],
+["Resources","load and error on images and scripts"],
+["Clipboard","copy, cut, paste"],
+["Drag and drop","dragstart, dragover, drop, dragend"]
+),
+L(
+`«e.key» is the **character or meaning**: «"a"», «"A"», «"Enter"», «"Escape"». It follows the keyboard layout and Shift.`,
+`«e.code» is the **physical key**: «"KeyA"», «"Enter"», «"Space"». Use it for games and shortcuts that should not depend on language.`,
+`Do not use «keyCode» or «which». They are deprecated.`,
+`During IME typing (Chinese, Japanese), check «e.isComposing» before treating Enter as submit.`
+),
+C(`input.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.isComposing)send();
+  if(e.key==="Escape")input.blur();
+});`,"js")),
+
+Q("How do you create and dispatch custom events?",
+`Custom events let parts of your code talk without knowing about each other. Create a «CustomEvent», put data in «detail», and dispatch it.`,
+C(`const card=document.querySelector(".card");
+
+document.addEventListener("cart:add",e=>{
+  console.log(e.detail.id,e.detail.qty);
+});
+
+card.dispatchEvent(new CustomEvent("cart:add",{
+  detail:{id:7,qty:2},
+  bubbles:true,
+  cancelable:true
+}));`,"js"),
+L(
+`«bubbles:true» is needed if parents should hear it. Default is false.`,
+`«cancelable:true» lets listeners call «preventDefault()». «dispatchEvent» then returns «false».`,
+`«composed:true» lets it cross a Shadow DOM boundary.`,
+`You can also use «new EventTarget()» as a tiny event bus that does not need a DOM element.`,
+`Unlike a function call, dispatch is **synchronous**. All listeners run before «dispatchEvent» returns.`
+)),
+
+Q("Debounce vs throttle. When do you use each for DOM events?",
+L(
+`**Debounce:** wait until the events **stop** for N ms, then run once. Good for search input, window resize end, auto-save.`,
+`**Throttle:** run at most **once every N ms** while events keep coming. Good for scroll, mousemove, drag.`
+),
+C(`function debounce(fn,ms){
+  let t;
+  return (...args)=>{
+    clearTimeout(t);
+    t=setTimeout(()=>fn(...args),ms);
+  };
+}
+
+function throttle(fn,ms){
+  let last=0;
+  return (...args)=>{
+    const now=Date.now();
+    if(now-last>=ms){
+      last=now;
+      fn(...args);
+    }
+  };
+}
+
+input.addEventListener("input",debounce(search,300));
+window.addEventListener("scroll",throttle(onScroll,100),{passive:true});`,"js"),
+`For visual updates, «requestAnimationFrame» is often better than a fixed-time throttle. For scroll position checks, an «IntersectionObserver» can remove the need for either.`,
+H(`Debounce = wait for the lift door to stop being pushed. Throttle = a bus that leaves every 10 minutes no matter how many people arrive.`)),
+]);
+
+ins(0,"What are the important cookie attributes?",[
+Q("What is AJAX? How does XMLHttpRequest work?",
+`**AJAX** means loading data in the background with JavaScript and updating part of the page, without a full reload. The name stands for "Asynchronous JavaScript and XML", but today the data is almost always **JSON**.`,
+C(`const xhr=new XMLHttpRequest();
+xhr.open("GET","/api/items");
+xhr.responseType="json";
+xhr.timeout=8000;
+xhr.onload=()=>{
+  if(xhr.status>=200&&xhr.status<300)render(xhr.response);
+  else showError(xhr.status);
+};
+xhr.onerror=()=>showError("network");
+xhr.ontimeout=()=>showError("timeout");
+xhr.send();`,"js"),
+C(`xhr.upload.onprogress=e=>{
+  if(e.lengthComputable)bar.value=e.loaded/e.total;
+};`,"js"),
+L(
+`«readyState» goes 0 (unsent), 1 (opened), 2 (headers received), 3 (loading), 4 (done). Most code just uses «onload».`,
+`XHR is **event-based**. Fetch is **promise-based** and cleaner.`,
+`XHR still has easy **upload progress** and «abort()». Fetch can cancel with «AbortController».`,
+`Both obey the same-origin policy and CORS.`
+)),
+]);
+
+ins(0,"How does fetch work?",[
+Q("How do you read and build URLs and query strings safely?",
+C(`const url=new URL("https://shop.com/search?q=red+shoes&page=2#top");
+console.log(url.hostname,url.pathname);
+console.log(url.searchParams.get("q"));
+url.searchParams.set("page","3");
+url.searchParams.append("tag","sale");
+console.log(url.toString());
+
+const p=new URLSearchParams({q:"a&b",tag:"x y"});
+console.log(p.toString());`,"js"),
+O(`shop.com /search
+red shoes
+https://shop.com/search?q=red+shoes&page=3&tag=sale#top
+q=a%26b&tag=x+y`),
+L(
+`Do not join strings by hand. Special characters like «&», «=», spaces and non-English letters break the URL. «URLSearchParams» encodes them correctly.`,
+`«encodeURIComponent» encodes **one value**. «encodeURI» encodes a **whole URL** and leaves «/ ? & =» alone.`,
+`«getAll("tag")» for repeated keys, «Object.fromEntries(params)» to get a plain object (repeated keys lose values).`,
+`Update the address bar without reloading with «history.replaceState» (see the History API question).`
+)),
+]);
+
+ins(0,"What is the same-origin policy?",[
+Q("How does the browser's HTTP cache work? What are Cache-Control and ETag?",
+`Before downloading a file, the browser checks its cache. The server controls this with response headers.`,
+T(
+["Header","Meaning"],
+["Cache-Control: max-age=31536000, immutable","Use the cached copy for a year without asking the server"],
+["Cache-Control: no-cache","You **may store** it, but you must **check with the server** before using it"],
+["Cache-Control: no-store","Never store it (sensitive data)"],
+["Cache-Control: private / public","Only the browser may cache it / shared caches like a CDN may too"],
+["ETag and If-None-Match","The browser sends the stored tag. If the file is unchanged, the server answers **304 Not Modified** with no body"],
+["Last-Modified and If-Modified-Since","Same idea, based on time"]
+),
+L(
+`**Hashed file names** («app.3f9a1c.js») with a long «max-age» is the standard for JS, CSS and images. A new build means a new name, so there is no stale file.`,
+`**HTML** is usually «no-cache» so the browser always finds the newest file names.`,
+`A normal reload revalidates. A hard reload (Ctrl+Shift+R) skips the cache. DevTools has "Disable cache" while open.`,
+`Setting headers in Express is covered in the Node.js guide. CDN caching is in the system design guide.`
+),
+H(`no-cache does not mean "do not cache". It means "ask before you use it". no-store means "do not keep it".`)),
+]);
+
+SECTIONS[1].items.push(
+Q("Does the box fade in when .open is added?",
+C(`.box{display:none;opacity:0;transition:opacity .3s}
+.box.open{display:block;opacity:1}`,"css"),
+O(`No. It appears instantly.`),
+`A transition needs a "before" style, but the element was not rendered with «display:none». Fix: keep it rendered and animate «opacity» (with «visibility»), or in modern browsers use «@starting-style» with «transition-behavior:allow-discrete».`,
+`Another classic: you cannot transition to «height:auto». Use a «max-height» trick, or animate «grid-template-rows» from «0fr» to «1fr».`),
+
+Q("Is there a gap between the two boxes?",
+C(`<div class="row"><span class="b">A</span>
+<span class="b">B</span></div>`,"html"),
+C(`.b{display:inline-block;width:100px;background:tomato}`,"css"),
+O(`Yes, a small gap of about 4px (the width of a space character).`),
+`The line break in the HTML becomes a space, and inline-block elements sit on the text line. Fixes: make the parent «display:flex», set «font-size:0» on the parent, or remove the whitespace.`),
+
+Q("What does this log when you click the text, and when you click the box?",
+C(`<div id="p"><label><input type="checkbox"> Agree</label></div>`,"html"),
+C(`document.getElementById("p").addEventListener("click",e=>{
+  console.log(e.target.tagName);
+});`,"js"),
+O(`Click on "Agree" text: LABEL, then INPUT
+Click on the checkbox: INPUT`),
+`Clicking a label makes the browser fire a second, synthetic click on the linked input. Two clicks bubble to the parent. Delegated click handlers should ignore this, for example by listening to «change» instead, or by checking the target.`),
+
+Q("What do these classList.toggle calls print?",
+C(`el.className="a b";
+console.log(el.classList.toggle("a"));
+console.log(el.className);
+console.log(el.classList.toggle("c",true));
+console.log(el.classList.toggle("c",true));
+console.log(el.className);`,"js"),
+O(`false
+b
+true
+true
+b c`),
+`«toggle» returns «true» if the class is present afterwards. The second argument forces the result: «true» means add (or keep), «false» means remove.`),
+
+Q("What do these three lines print?",
+C(`<div id="outer" style="width:400px"><div id="box" style="width:50%"></div></div>`,"html"),
+C(`console.log(box.style.width);
+console.log(getComputedStyle(box).width);
+console.log(box.style.height);`,"js"),
+O(`50%
+200px
+
+(the last line is an empty string)`),
+`«el.style» returns only what was set inline, exactly as written. «getComputedStyle» returns the final **resolved** value in pixels. «style.height» is empty because no inline height exists, even though the element has a computed height.`),
+
+Q("What does this log?",
+C(`<input type="checkbox" id="cb">`,"html"),
+C(`cb.addEventListener("click",e=>{
+  console.log(cb.checked);
+  e.preventDefault();
+});
+setTimeout(()=>console.log(cb.checked),0);
+cb.click();`,"js"),
+O(`true
+false`),
+`Inside the click handler the checkbox is already toggled. Because of «preventDefault()», the browser reverts it afterwards, so the box ends up unchecked. This is a known quirk, so do not rely on «checked» being final inside a click handler when you cancel it.`),
+
+Q("The header has position:fixed, but it scrolls away. Why?",
+C(`<div class="wrap"><header class="top">Menu</header>...long content...</div>`,"html"),
+C(`.wrap{transform:translateZ(0)}
+.top{position:fixed;top:0}`,"css"),
+O(`The header scrolls with the content, like position:absolute inside .wrap.`),
+`A fixed element is positioned against the **viewport**, unless an ancestor has «transform», «filter», «perspective», «will-change» on those, or «contain: paint». That ancestor becomes the containing block. Remove the property from the ancestor, or move the fixed element out of it.`),
+
+Q("Which colour wins: red or blue? What if :is is changed to :where?",
+C(`<div id="box" class="card"><p>Text</p></div>`,"html"),
+C(`:is(#box,.item) p{color:red}
+.card p{color:blue}`,"css"),
+O(`red. With :where instead of :is, it becomes blue.`),
+`«:is()» takes the specificity of its **most specific** argument, here «#box», so the rule is (1,0,1) and beats «.card p» (0,1,1). «:where()» always counts as **zero**, so the rule becomes (0,0,1) and loses. That is why «:where» is great for low-priority default styles.`),
+
+Q("What happens on the last line?",
+C(`const res=await fetch("/api/user");
+const data=await res.json();
+const text=await res.text();`,"js"),
+O(`TypeError: body stream already read`),
+`A response body can be consumed only once. If you need it twice, call «res.clone()» **before** reading, and read the clone.`),
+
+Q("What do textContent and innerText return?",
+C(`<div id="d">Hi <span style="display:none">secret</span></div>`,"html"),
+C(`console.log(d.textContent);
+console.log(d.innerText);`,"js"),
+O(`Hi secret
+Hi`),
+`«textContent» returns all text in the DOM, including hidden text. «innerText» returns what a user would see, so it skips hidden elements and trims whitespace. That is also why «innerText» forces a layout calculation.`),
+
+Q("What does document.cookie print at each step? (assume no other cookies)",
+C(`document.cookie="a=1";
+document.cookie="b=2";
+document.cookie="a=3";
+console.log(document.cookie);
+document.cookie="b=; max-age=0";
+console.log(document.cookie);`,"js"),
+O(`a=3; b=2
+a=3`),
+`Each assignment to «document.cookie» sets or updates **one** cookie, it does not replace the whole string. Reading returns all visible cookies as one string of «name=value» pairs. Setting «max-age=0» deletes a cookie.`),
+
+Q("Which elements does each selector match?",
+C(`<div class="a">
+  <p class="b">1</p>
+  <div><p class="b">2</p></div>
+</div>
+<p class="a b">3</p>`,"html"),
+C(`.a.b
+.a .b
+.a > .b
+p.b`,"css"),
+O(`.a.b    -> 3
+.a .b   -> 1 and 2
+.a > .b -> 1
+p.b     -> 1, 2 and 3`),
+`No space means **both classes on the same element**. A space means a **descendant**. «>» means a **direct child**.`)
+);
+</script>
+<script>
+SECTIONS[2].items.push(
+Q("Build an accessible toggle switch with only HTML and CSS.",
+C(`<label class="switch">
+  <input type="checkbox" role="switch">
+  <span class="track"></span>
+  <span>Notifications</span>
+</label>`,"html"),
+C(`.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;position:relative}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.track{width:44px;height:24px;border-radius:12px;background:#9aa4b2;position:relative;transition:background .2s}
+.track::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch input:checked + .track{background:#2F5BEA}
+.switch input:checked + .track::after{transform:translateX(20px)}
+.switch input:focus-visible + .track{outline:3px solid #2F5BEA;outline-offset:2px}`,"css"),
+`Keep a real checkbox so keyboard, screen readers and form submit work. Hide it visually with opacity and size, **not** «display:none», which would remove it from the keyboard order. The «:checked» state plus the sibling selector «+» drives the look, and the knob moves with «transform».`),
+
+Q("Build toast notifications that stack and disappear.",
+C(`<div id="toasts" role="status" aria-live="polite"></div>`,"html"),
+C(`#toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;z-index:1000}
+.toast{background:#222;color:#fff;padding:10px 14px;border-radius:8px}`,"css"),
+C(`const box=document.getElementById("toasts");
+
+function toast(message,ms=3000){
+  const t=document.createElement("div");
+  t.className="toast";
+  t.textContent=message;
+  box.append(t);
+  setTimeout(()=>t.remove(),ms);
+}
+
+toast("Saved");`,"js"),
+`The container exists from page load with «aria-live="polite"», so screen readers announce new messages when they are added. Use «textContent» so messages cannot inject HTML. For errors that need action, do not auto-dismiss, or give a close button.`),
+
+Q("Build a drag-and-drop reorderable list.",
+C(`<ul id="list">
+  <li draggable="true">One</li>
+  <li draggable="true">Two</li>
+  <li draggable="true">Three</li>
+</ul>`,"html"),
+C(`const list=document.getElementById("list");
+let dragged=null;
+
+list.addEventListener("dragstart",e=>{
+  dragged=e.target.closest("li");
+  e.dataTransfer.effectAllowed="move";
+  e.dataTransfer.setData("text/plain","");
+});
+
+list.addEventListener("dragover",e=>{
+  e.preventDefault();
+  const over=e.target.closest("li");
+  if(!over||over===dragged)return;
+  const rect=over.getBoundingClientRect();
+  const after=e.clientY>rect.top+rect.height/2;
+  list.insertBefore(dragged,after?over.nextSibling:over);
+});
+
+list.addEventListener("dragend",()=>{dragged=null});`,"js"),
+`«draggable="true"» enables the native drag. Calling «preventDefault()» in «dragover» is what allows a drop. Comparing the pointer to the middle of the target decides if the item goes before or after it. Firefox needs «setData» to start the drag.`,
+`Limits: the HTML drag API does not work well with touch screens and is not keyboard friendly. For production, add buttons ("Move up", "Move down") and consider pointer events.`),
+
+Q("Highlight the current section in a table of contents while scrolling (scroll spy).",
+C(`<nav id="toc">
+  <a href="#intro">Intro</a>
+  <a href="#usage">Usage</a>
+</nav>
+<section id="intro">...</section>
+<section id="usage">...</section>`,"html"),
+C(`const links=document.querySelectorAll("#toc a");
+
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(!entry.isIntersecting)return;
+    links.forEach(a=>{
+      a.classList.toggle("active",a.getAttribute("href")==="#"+entry.target.id);
+    });
+  });
+},{rootMargin:"-40% 0px -55% 0px"});
+
+document.querySelectorAll("section[id]").forEach(s=>io.observe(s));`,"js"),
+`The negative «rootMargin» shrinks the observed area to a thin band near the middle of the screen. A section is "current" when it crosses that band. This avoids scroll listeners and layout reads.`),
+
+Q("Keep a filter dropdown in sync with the URL, so links can be shared and Back works.",
+C(`const select=document.getElementById("category");
+
+function readUrl(){
+  const params=new URLSearchParams(location.search);
+  select.value=params.get("category")||"all";
+  loadProducts(select.value);
+}
+
+select.addEventListener("change",()=>{
+  const params=new URLSearchParams(location.search);
+  if(select.value==="all")params.delete("category");
+  else params.set("category",select.value);
+  const qs=params.toString();
+  history.pushState(null,"",qs?"?"+qs:location.pathname);
+  loadProducts(select.value);
+});
+
+window.addEventListener("popstate",readUrl);
+readUrl();`,"js"),
+`The URL is the single source of truth for the filter. On load and on «popstate», read the URL and update the UI. «pushState» creates a Back entry for each change. For something noisy like typing in a search box, use «replaceState» so Back does not step through every letter.`),
+
+Q("Stop users from submitting a form twice and show progress.",
+C(`form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(form.dataset.busy)return;
+  form.dataset.busy="1";
+  const btn=form.querySelector("button[type=submit]");
+  btn.disabled=true;
+  btn.textContent="Saving...";
+  try{
+    const res=await fetch("/api/save",{method:"POST",body:new FormData(form)});
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    btn.textContent="Saved";
+  }catch{
+    btn.textContent="Try again";
+    btn.disabled=false;
+  }finally{
+    delete form.dataset.busy;
+  }
+});`,"js"),
+`A busy flag blocks a second submit even if the user presses Enter, because disabling the button alone does not stop Enter-key submits in every case. Always re-enable on failure. Mention that the **server** should also be safe against duplicates (for example with an idempotency key), since the client can never fully guarantee it.`),
+
+Q("Build a swipeable carousel without a library.",
+C(`<div class="carousel" id="car">
+  <img src="1.jpg" alt="Slide 1">
+  <img src="2.jpg" alt="Slide 2">
+  <img src="3.jpg" alt="Slide 3">
+</div>
+<button id="prev">Previous</button>
+<button id="next">Next</button>`,"html"),
+C(`.carousel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.carousel>img{flex:0 0 85%;width:85%;scroll-snap-align:center;object-fit:cover;border-radius:12px}`,"css"),
+C(`const car=document.getElementById("car");
+document.getElementById("next").addEventListener("click",()=>{
+  car.scrollBy({left:car.clientWidth*0.85,behavior:"smooth"});
+});
+document.getElementById("prev").addEventListener("click",()=>{
+  car.scrollBy({left:-car.clientWidth*0.85,behavior:"smooth"});
+});`,"js"),
+`CSS scroll snap gives native touch swiping and snapping, so JavaScript is only needed for the buttons. Keep real buttons for keyboard users and give every image an «alt».`),
+
+Q("Build a countdown timer that does not drift.",
+C(`function countdown(endTime,el){
+  let id;
+  function tick(){
+    const left=Math.max(0,endTime-Date.now());
+    const s=Math.floor(left/1000);
+    el.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+    if(left===0)clearInterval(id);
+  }
+  tick();
+  id=setInterval(tick,250);
+  return ()=>clearInterval(id);
+}
+
+const stop=countdown(Date.now()+90000,document.getElementById("t"));`,"js"),
+`Do not subtract one every second. Timers can be late and browsers slow them in background tabs, so the count would be wrong. Store the **end time** and calculate what is left from the clock every tick. Return a stop function so the caller can clean up and avoid leaks.`),
+
+Q("Build a small event bus so independent components can talk to each other.",
+C(`const bus=new EventTarget();
+
+function emit(name,detail){
+  bus.dispatchEvent(new CustomEvent(name,{detail}));
+}
+
+function on(name,handler){
+  const fn=e=>handler(e.detail);
+  bus.addEventListener(name,fn);
+  return ()=>bus.removeEventListener(name,fn);
+}
+
+const off=on("cart:add",item=>console.log("added",item.id));
+emit("cart:add",{id:7});
+off();`,"js"),
+`«EventTarget» is a built-in tiny pub/sub. «on» returns an unsubscribe function so listeners can be removed on cleanup. Compare with a DOM custom event: DOM events can bubble through the tree, while this bus is global and not tied to an element.`),
+
+Q("Make a table header stay visible while the table body scrolls.",
+C(`<div class="table-wrap">
+  <table>
+    <thead><tr><th>Name</th><th>Role</th></tr></thead>
+    <tbody>...many rows...</tbody>
+  </table>
+</div>`,"html"),
+C(`.table-wrap{max-height:320px;overflow:auto}
+table{border-collapse:collapse;width:100%}
+thead th{position:sticky;top:0;background:#fff}
+tbody tr:nth-child(even){background:#f4f6fa}`,"css"),
+`Put «position:sticky» on the «th» cells, not on «thead» or «tr», because that is what browsers support reliably. Give the cells a background so rows do not show through. The scroll container must be the nearest ancestor with overflow, which here is «.table-wrap».`)
+);
+
+SECTIONS[3].items.push(
+Q("How do web fonts affect rendering? Explain FOIT, FOUT and font-display.",
+C(`@font-face{
+  font-family:"Inter";
+  src:url("/fonts/inter-400.woff2") format("woff2");
+  font-weight:400;
+  font-display:swap;
+}
+body{font-family:"Inter",system-ui,sans-serif}`,"css"),
+C(`<link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>`,"html"),
+L(
+`**FOIT** (flash of invisible text): text is hidden until the font loads.`,
+`**FOUT** (flash of unstyled text): a fallback font shows first, then swaps.`,
+`«font-display:swap» shows fallback right away (FOUT). «block» hides text briefly. «fallback» and «optional» are less aggressive. «optional» may skip the web font on slow networks, which avoids layout jumps.`,
+`Swapping fonts can shift the layout because letter widths differ. Reduce it with a similar fallback font, «size-adjust» on the fallback, or «optional».`,
+`Use **WOFF2**, **subset** the characters you need, load only the weights you use, and consider self-hosting.`,
+`Preloading fonts needs «crossorigin» even for the same origin, because fonts are fetched in CORS mode.`
+)),
+
+Q("What causes memory leaks in the browser? How do you find them?",
+L(
+`**Detached DOM nodes:** elements removed from the page but still referenced by a variable, array or closure.`,
+`**Listeners never removed** on long-lived targets like «window» or «document».`,
+`**Timers** («setInterval») that keep running and keep their closures alive.`,
+`**Observers** or subscriptions that are never disconnected.`,
+`**Growing caches or global arrays** with no limit.`
+),
+C(`const cache=[];
+function openPanel(){
+  const el=document.createElement("div");
+  cache.push(el);
+  document.body.append(el);
+  el.remove();
+}`,"js"),
+`Each call removes the node from the page, but «cache» still holds it, so it can never be freed. Fixes: do not store DOM nodes long term, remove the reference, or use a «WeakMap» or «WeakRef» when you need a cache that does not keep objects alive.`,
+L(
+`**Find them:** DevTools Memory tab, take a heap snapshot, repeat the action several times, take another and compare. Search for "Detached".`,
+`The Performance Monitor panel shows JS heap size, DOM nodes and event listeners live. A line that only goes up is a leak.`
+),
+`Clean up in one place: remove listeners with an «AbortController» signal, clear timers, disconnect observers.`),
+
+Q("What is the difference between same-origin and same-site?",
+T(
+["Term","Compares","Example"],
+["Same-origin","Scheme + host + **port** must all match","«https://shop.com» and «https://shop.com:8443» are different origins"],
+["Same-site","Scheme + **registrable domain** (domain plus public suffix)","«app.shop.com» and «api.shop.com» are same-site but cross-origin"]
+),
+L(
+`«github.io» is on the **public suffix list**, so «a.github.io» and «b.github.io» are **different sites**.`,
+`**CORS and the same-origin policy** use the origin.`,
+`**SameSite cookies** use the site.`,
+`A cookie with «Domain=shop.com» is shared with all subdomains.`
+),
+`Interview answer: a request from «app.shop.com» to «api.shop.com» is same-site (cookies with SameSite=Lax are sent) but cross-origin (the browser still needs CORS headers).`,
+H(`Origin is your exact front door. Site is the whole building.`)),
+
+Q("How do permission-based APIs (geolocation, notifications, clipboard) work? What are good practices?",
+C(`navigator.geolocation.getCurrentPosition(
+  pos=>console.log(pos.coords.latitude,pos.coords.longitude),
+  err=>console.log(err.code,err.message),
+  {timeout:8000,maximumAge:60000}
+);
+
+const status=await navigator.permissions.query({name:"geolocation"});
+console.log(status.state);`,"js"),
+L(
+`They need a **secure context** (HTTPS or localhost) and the user must allow them.`,
+`Permission states: «granted», «denied», «prompt». The Permissions API lets you check without asking.`,
+`Geolocation error codes: 1 permission denied, 2 position unavailable, 3 timeout.`,
+`**Ask in context, after a user action** ("Find stores near me"), and explain why. Prompting on page load makes users click Block, and once blocked, you cannot ask again in code.`,
+`Always handle denial with a fallback, such as typing a city or zip code.`,
+`Notifications use «Notification.requestPermission()». Push notifications need a service worker.`
+)),
+
+Q("How do you react to media queries from JavaScript? matchMedia vs resize event.",
+C(`const mq=matchMedia("(max-width:600px)");
+console.log(mq.matches);
+mq.addEventListener("change",e=>{
+  document.body.classList.toggle("compact",e.matches);
+});
+
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;`,"js"),
+L(
+`«matchMedia» gives you the same conditions as CSS and fires **only when the result changes**. The «resize» event fires continuously, so you would need debouncing.`,
+`Use it for «prefers-color-scheme», «prefers-reduced-motion», «hover: hover», «orientation».`,
+`For a **component's own size** use «ResizeObserver», because the screen size is not the same as the container size.`,
+`Prefer CSS for styling changes. Use JS only for logic, such as loading a different component.`
+)),
+
+Q("Canvas vs SVG vs plain DOM for graphics. How do you make canvas sharp on high-DPI screens?",
+`Pick by the number of objects and the need for interaction. Few shapes with hover and click and accessibility needs: **SVG or DOM**. Thousands of moving objects, pixel effects, games, big scatter plots: **Canvas**.`,
+C(`const canvas=document.getElementById("c");
+const ctx=canvas.getContext("2d");
+const dpr=window.devicePixelRatio||1;
+canvas.width=300*dpr;
+canvas.height=150*dpr;
+canvas.style.width="300px";
+canvas.style.height="150px";
+ctx.scale(dpr,dpr);
+ctx.fillStyle="tomato";
+ctx.fillRect(10,10,100,50);`,"js"),
+L(
+`Canvas is **immediate mode**: once drawn, the browser forgets the shape. To animate, clear and redraw each frame inside «requestAnimationFrame».`,
+`The canvas **bitmap size** («width», «height» attributes) is separate from its **display size** (CSS). On a screen with pixel ratio 2, a 300px canvas needs 600 real pixels to look sharp.`,
+`Canvas content is not in the DOM, so add text alternatives and keyboard support yourself.`
+)),
+
+Q("What do you need to know about FormData and form details beyond the basics?",
+C(`form.addEventListener("submit",e=>{
+  e.preventDefault();
+  const fd=new FormData(form);
+  const data=Object.fromEntries(fd);
+  const tags=fd.getAll("tag");
+  const body=new URLSearchParams(fd);
+});`,"js"),
+L(
+`«Object.fromEntries» keeps only the **last** value for repeated names (checkbox groups). Use «getAll».`,
+`**Unchecked** checkboxes and radios are not sent. **Disabled** fields are not sent. **readonly** fields are sent.`,
+`A file input needs «method="post"» and «enctype="multipart/form-data"» for classic submits. With «fetch» and «FormData», do not set Content-Type yourself.`,
+`«form.reportValidity()» runs validation and shows messages. «form.elements» gives access to fields by name.`,
+`Mobile-friendly inputs: «type="email"», «type="tel"», «inputmode="numeric"», «autocomplete="email"», «autocomplete="one-time-code"», «autocomplete="new-password"», «enterkeyhint="send"».`,
+`Group related fields with «<fieldset>» and «<legend>», for example radio groups.`
+)),
+
+Q("Explain the full cascade order. What do @layer and unlayered styles do?",
+`When rules conflict, the browser checks in this order, and the first difference decides:`,
+L(
+`**1. Origin and importance:** browser defaults, then user styles, then your author styles. For «!important», the order is reversed.`,
+`**2. Cascade layers** («@layer»): for normal rules, later layers beat earlier layers, and **unlayered styles beat all layers**. For «!important» it flips.`,
+`**3. Specificity:** inline style, then ids, classes, elements.`,
+`**4. Order of appearance:** the later rule wins.`
+),
+C(`@layer reset,base,components,utilities;
+@layer base{a{color:blue}}
+@layer utilities{.text-red{color:red}}
+a{color:green}`,"css"),
+`A link with «class="text-red"» is **green** here, because the unlayered «a» rule beats every layer, even a utility layer with higher specificity. Practical use: put third-party or framework CSS in layers so your own unlayered CSS always wins without «!important» fights.`),
+
+Q("How do you debug a layout, network or performance issue with browser DevTools?",
+L(
+`**Elements:** inspect the box model and the Computed tab to see which rule won (crossed-out rules lost). Toggle classes and states like «:hover». Right-click a node and choose "Break on" subtree or attribute changes.`,
+`**Console:** «$0» is the selected element, «getEventListeners($0)» lists its listeners (Chrome), «console.table» prints arrays nicely.`,
+`**Network:** waterfall to see what blocks, filter by Fetch/XHR, check status, headers, size, and cache. Throttle to Slow 4G. Tick "Disable cache" while testing.`,
+`**Performance:** record, find long tasks (red corners), layout and paint costs. Rendering panel has paint flashing and layout shift regions.`,
+`**Application:** inspect cookies, localStorage, IndexedDB, service workers and cache storage. Clear site data.`,
+`**Sources:** breakpoints, "pause on exceptions", and logpoints.`,
+`**Device toolbar:** test viewport sizes and touch. Lighthouse gives a quick audit.`
+),
+`A good answer shows a method: reproduce it, narrow down with the right panel, change one thing at a time, and confirm the fix.`),
+
+Q("What are common mobile browser pitfalls and how do you handle them?",
+C(`.footer{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.hero{min-height:100dvh}
+input,select,textarea{font-size:16px}
+@media (hover:hover){
+  .card:hover{box-shadow:0 4px 12px rgb(0 0 0 / .2)}
+}`,"css"),
+L(
+`**100vh** includes the area behind the address bar. Use «dvh» or «svh».`,
+`**iOS zoom on focus:** inputs with font size under 16px make iOS Safari zoom in. Use at least 16px. Do not block zoom with «user-scalable=no», it hurts accessibility.`,
+`**Notches and home bar:** add «viewport-fit=cover» to the viewport tag and use «env(safe-area-inset-*)».`,
+`**No hover on touch:** do not hide important actions behind hover. Wrap hover styles in «@media (hover:hover)». Make tap targets about 44 to 48px.`,
+`**Virtual keyboard** can cover fixed elements. The «visualViewport» API tells you the visible area.`,
+`**Scroll chaining:** use «overscroll-behavior:contain» so a scrolling modal does not scroll the page behind it.`
+)),
+
+Q("Which scroll-related CSS and APIs are worth knowing?",
+C(`html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+.modal-body{overflow:auto;overscroll-behavior:contain}
+.list{scrollbar-gutter:stable}`,"css"),
+C(`document.getElementById("details").scrollIntoView({behavior:"smooth",block:"center"});
+window.scrollTo({top:0,behavior:"smooth"});`,"js"),
+L(
+`**«scroll-padding-top»** (on the scroller) or **«scroll-margin-top»** (on the target) stops anchor links from hiding under a sticky header.`,
+`**«scroll-snap-type»** and **«scroll-snap-align»** for carousels and pickers.`,
+`**«overscroll-behavior»** controls scroll chaining and pull-to-refresh.`,
+`**«scrollbar-gutter: stable»** reserves space for the scrollbar so the layout does not jump when it appears.`,
+`**«overflow-anchor»** controls scroll anchoring that keeps the viewport steady while content loads above it.`,
+`Always respect «prefers-reduced-motion» for smooth scrolling.`
+)),
+
+Q("What internationalisation basics should a front-end developer know?",
+L(
+`Set «<html lang="en">». It helps screen readers pronounce text, enables correct hyphenation and spellcheck, and helps browser translation.`,
+`Use «dir="rtl"» for right-to-left languages and **logical properties** («margin-inline-start», «padding-inline») so layouts flip automatically.`,
+`Do not build sentences by joining pieces. Word order differs between languages. Use full translatable strings with placeholders.`,
+`Text length changes. German can be much longer than English, so avoid fixed widths for text containers.`,
+`Do not format dates and numbers by hand. Use «Intl».`
+),
+C(`const money=new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"});
+console.log(money.format(1234567.5));
+
+const date=new Intl.DateTimeFormat("en-GB",{dateStyle:"medium"});
+console.log(date.format(new Date(2026,11,15)));`,"js"),
+O(`₹12,34,567.50
+15 Dec 2026`),
+`Store dates in **UTC** or ISO format and format them for the user's locale and time zone only when showing them. Other useful Intl tools: «RelativeTimeFormat» ("2 days ago"), «PluralRules» and «Collator» (language-aware sorting).`)
+);
+</script>
+<script>
+(function(){
+  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const inline=s=>esc(s).replace(/«(.+?)»/g,"<code>$1</code>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+
+  function table(rows){
+    const head=rows[0],body=rows.slice(1);
+    return '<div class="tw"><table><thead><tr>'+head.map(c=>"<th>"+inline(c)+"</th>").join("")+"</tr></thead><tbody>"+
+      body.map(r=>"<tr>"+r.map(c=>"<td>"+inline(c)+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>";
+  }
+
+  function blocks(list){
+    return list.map(b=>{
+      if(typeof b==="string")return "<p>"+inline(b)+"</p>";
+      if(b.l)return "<ul>"+b.l.map(x=>"<li>"+inline(x)+"</li>").join("")+"</ul>";
+      if(b.c!==undefined){
+        const cap=b.lang?'<span class="cap">'+esc(b.lang)+"</span>":"";
+        return cap+"<pre><code>"+esc(b.c)+"</code></pre>";
+      }
+      if(b.h)return '<div class="hook">💡 '+inline(b.h)+"</div>";
+      if(b.o!==undefined)return '<div class="out"><span>Output</span><pre>'+esc(b.o)+"</pre></div>";
+      if(b.t)return table(b.t);
+      return "";
+    }).join("");
+  }
+
+  const tabsEl=document.getElementById("tabs");
+  const panel=document.getElementById("panel");
+  const themeBtn=document.getElementById("theme");
+  let current=0;
+
+  function renderTabs(){
+    tabsEl.innerHTML=SECTIONS.map((s,i)=>
+      '<button class="tab" role="tab" id="tab-'+i+'" data-i="'+i+'" aria-selected="'+(i===current)+'" tabindex="'+(i===current?0:-1)+'"><i></i>'+esc(s.title)+"</button>"
+    ).join("");
+  }
+
+  function renderSection(i){
+    const s=SECTIONS[i];
+    const cards=s.items.map((q,n)=>{
+      const id=s.id+"-a"+n;
+      return '<article class="card"><div class="qrow"><span class="num">'+(n+1)+'</span><h3>'+inline(q.q)+'</h3></div>'+
+        '<button class="toggle" type="button" aria-expanded="false" aria-controls="'+id+'">Show Answer</button>'+
+        '<div class="ans" id="'+id+'" hidden>'+blocks(q.a)+"</div></article>";
+    }).join("");
+    panel.setAttribute("aria-labelledby","tab-"+i);
+    panel.innerHTML='<div class="sechead"><h2>'+esc(s.title.replace(/^\d+\.\s*/,""))+
+      '</h2><button class="showall" type="button">Show all</button><p>'+esc(s.desc)+" "+s.items.length+" questions.</p></div>"+cards;
+  }
+
+  function setCard(card,open){
+    const btn=card.querySelector(".toggle");
+    const ans=card.querySelector(".ans");
+    ans.hidden=!open;
+    btn.setAttribute("aria-expanded",String(open));
+    btn.textContent=open?"Hide Answer":"Show Answer";
+  }
+
+  function syncAll(){
+    const cards=[...panel.querySelectorAll(".card")];
+    const all=cards.every(c=>!c.querySelector(".ans").hidden);
+    const b=panel.querySelector(".showall");
+    if(b)b.textContent=all?"Hide all":"Show all";
+  }
+
+  function select(i,focus){
+    current=i;
+    renderTabs();
+    renderSection(i);
+    window.scrollTo(0,0);
+    if(focus)document.getElementById("tab-"+i).focus();
+  }
+
+  tabsEl.addEventListener("click",e=>{
+    const t=e.target.closest(".tab");
+    if(t)select(Number(t.dataset.i),false);
+  });
+
+  tabsEl.addEventListener("keydown",e=>{
+    if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
+    const step=e.key==="ArrowRight"?1:-1;
+    select((current+step+SECTIONS.length)%SECTIONS.length,true);
+  });
+
+  panel.addEventListener("click",e=>{
+    const toggle=e.target.closest(".toggle");
+    if(toggle){
+      const card=toggle.closest(".card");
+      setCard(card,card.querySelector(".ans").hidden);
+      syncAll();
+      return;
+    }
+    if(e.target.closest(".showall")){
+      const cards=[...panel.querySelectorAll(".card")];
+      const open=!cards.every(c=>!c.querySelector(".ans").hidden);
+      cards.forEach(c=>setCard(c,open));
+      syncAll();
+    }
+  });
+
+  const root=document.documentElement;
+  const mq=matchMedia("(prefers-color-scheme: dark)");
+  let saved=null;
+  try{saved=localStorage.getItem("guide-theme")}catch(e){}
+
+  function applyTheme(t){
+    root.dataset.theme=t;
+    themeBtn.textContent=t==="dark"?"Light mode":"Dark mode";
+  }
+
+  applyTheme(saved||(mq.matches?"dark":"light"));
+
+  mq.addEventListener("change",e=>{
+    if(!saved)applyTheme(e.matches?"dark":"light");
+  });
+
+  themeBtn.addEventListener("click",()=>{
+    saved=root.dataset.theme==="dark"?"light":"dark";
+    applyTheme(saved);
+    try{localStorage.setItem("guide-theme",saved)}catch(e){}
+  });
+
+  select(0,false);
+  window.scrollTo(0,0);
+})();
+</script>
+</body>
+</html>

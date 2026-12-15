@@ -1,0 +1,2345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>13. MongoDB and Mongoose</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #ffffff; --text: #1a1a1a; --card-bg: #f8f9fa; --border: #e0e0e0;
+  --primary: #0066cc; --hover: #0052a3; --code-bg: #f4f4f4;
+}
+[data-theme="dark"] {
+  --bg: #1a1a1a; --text: #e0e0e0; --card-bg: #2a2a2a; --border: #3a3a3a;
+  --primary: #4a9eff; --hover: #3a8eef; --code-bg: #2d2d2d;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.6; padding: 20px;
+  transition: background 0.3s, color 0.3s;
+}
+.container { max-width: 900px; margin: 0 auto; }
+h1 { font-size: 2em; margin-bottom: 20px; }
+.tabs {
+  position: sticky; top: 0; background: var(--bg); z-index: 100;
+  display: flex; gap: 10px; padding: 15px 0; border-bottom: 2px solid var(--border);
+  margin-bottom: 20px; overflow-x: auto; flex-wrap: nowrap;
+}
+.tab {
+  padding: 10px 20px; background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 8px; cursor: pointer; white-space: nowrap; font-weight: 500;
+  transition: all 0.2s;
+}
+.tab:hover { background: var(--primary); color: white; }
+.tab.active { background: var(--primary); color: white; }
+.theme-toggle {
+  position: fixed; top: 20px; right: 20px; padding: 10px 15px;
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+  cursor: pointer; z-index: 101;
+}
+.section { display: none; }
+.section.active { display: block; }
+.show-all {
+  padding: 10px 20px; background: var(--primary); color: white; border: none;
+  border-radius: 8px; cursor: pointer; margin-bottom: 20px; font-weight: 500;
+}
+.show-all:hover { background: var(--hover); }
+.question-card {
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 20px; margin-bottom: 15px;
+}
+.question { font-weight: 600; font-size: 1.1em; margin-bottom: 10px; }
+.toggle-btn {
+  padding: 8px 16px; background: var(--primary); color: white; border: none;
+  border-radius: 6px; cursor: pointer; font-size: 0.9em;
+}
+.toggle-btn:hover { background: var(--hover); }
+.answer { display: none; margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--border); }
+.answer.show { display: block; }
+.hook { background: #fff3cd; padding: 8px 12px; border-radius: 6px; margin: 10px 0; font-style: italic; }
+[data-theme="dark"] .hook { background: #3d3520; }
+pre {
+  background: var(--code-bg); padding: 15px; border-radius: 6px;
+  overflow-x: auto; margin: 10px 0; font-size: 0.9em;
+}
+code { font-family: 'Courier New', monospace; }
+ul, ol { margin: 10px 0 10px 20px; }
+li { margin: 5px 0; }
+strong { color: var(--primary); }
+</style>
+</head>
+<body>
+<button class="theme-toggle" onclick="toggleTheme()">🌓 Theme</button>
+<div class="container">
+<h1>13. MongoDB and Mongoose</h1>
+<div class="tabs">
+<div class="tab active" onclick="showSection(0)">1. Core</div>
+<div class="tab" onclick="showSection(1)">2. Output-Based/Tricky</div>
+<div class="tab" onclick="showSection(2)">3. Practical Problems</div>
+<div class="tab" onclick="showSection(3)">4. Advanced</div>
+</div>
+<div id="sections"></div>
+</div>
+
+<script>
+const sections = [
+{
+  title: "1. Must-Know Core",
+  questions: [
+    {
+      q: "What is MongoDB? How is it different from relational databases?",
+      a: `MongoDB is a NoSQL document database that stores data in flexible, JSON-like documents (BSON format).
+
+<strong>Key differences:</strong>
+- <strong>Data Model:</strong> MongoDB uses collections of documents; SQL uses tables with rows
+- <strong>Schema:</strong> MongoDB has dynamic schema; SQL has rigid schema
+- <strong>Relationships:</strong> MongoDB uses embedding or referencing; SQL uses foreign keys and JOINs
+- <strong>Scaling:</strong> MongoDB scales horizontally (sharding); SQL scales vertically
+- <strong>Transactions:</strong> MongoDB has multi-document transactions (4.0+); SQL has mature ACID
+
+<strong>When to use MongoDB:</strong>
+- Flexible/changing data structure
+- High write loads
+- Document-oriented data (JSON, nested objects)
+- Rapid prototyping
+- Horizontal scaling needed
+
+<strong>When NOT to use MongoDB:</strong>
+- Complex relationships and many JOINs
+- Strict data integrity requirements
+- Complex multi-document transactions
+- Mature ACID compliance critical
+
+💡 <span class="hook">Memory hook: MongoDB = flexible documents, scales out. SQL = rigid tables, scales up.</span>`
+    },
+    {
+      q: "Explain MongoDB document structure and BSON format.",
+      a: `MongoDB stores data as BSON (Binary JSON) documents.
+
+<strong>Example document:</strong>
+<pre><code>{
+  "_id": ObjectId("507f1f77bcf86cd799439011"),
+  "name": "John Doe",
+  "email": "john@example.com",
+  "age": 30,
+  "isActive": true,
+  "tags": ["developer", "mongodb"],
+  "address": {
+    "street": "123 Main St",
+    "city": "New York"
+  },
+  "createdAt": ISODate("2024-01-01T00:00:00Z")
+}</code></pre>
+
+<strong>BSON data types:</strong>
+- <strong>ObjectId:</strong> 12-byte unique identifier (default _id)
+- <strong>String, Int32/Int64, Double, Decimal128</strong>
+- <strong>Boolean, Date, Timestamp</strong>
+- <strong>Array, Object (embedded document)</strong>
+- <strong>Null, Binary, Regex</strong>
+
+<strong>ObjectId structure (12 bytes):</strong>
+- 4 bytes: timestamp (seconds since epoch)
+- 5 bytes: random value (machine + process ID)
+- 3 bytes: incrementing counter
+
+<strong>Document size limit:</strong> 16 MB per document
+
+💡 <span class="hook">Memory hook: BSON = binary JSON. ObjectId = timestamp + random + counter. Max 16MB per doc.</span>`
+    },
+    {
+      q: "What are MongoDB CRUD operations?",
+      a: `<strong>CREATE:</strong>
+<pre><code>db.users.insertOne({ name: "John", email: "john@example.com" });
+db.users.insertMany([{ name: "Alice" }, { name: "Bob" }]);</code></pre>
+
+<strong>READ:</strong>
+<pre><code>db.users.find();
+db.users.find({ age: { $gt: 25 } });
+db.users.findOne({ email: "john@example.com" });
+db.users.find({}, { name: 1, email: 1, _id: 0 });
+db.users.find().sort({ age: -1 }).limit(10).skip(20);</code></pre>
+
+<strong>UPDATE:</strong>
+<pre><code>db.users.updateOne({ email: "john@example.com" }, { $set: { age: 31 } });
+db.users.updateMany({ age: { $lt: 18 } }, { $set: { status: "minor" } });
+db.users.replaceOne({ _id: 1 }, { name: "John", age: 32 });
+db.users.updateOne(
+  { email: "new@example.com" },
+  { $set: { name: "New User" } },
+  { upsert: true }
+);</code></pre>
+
+<strong>DELETE:</strong>
+<pre><code>db.users.deleteOne({ _id: 1 });
+db.users.deleteMany({ status: "inactive" });
+db.users.deleteMany({});</code></pre>
+
+💡 <span class="hook">Memory hook: CRUD = insertOne/Many, find/findOne, updateOne/Many, deleteOne/Many.</span>`
+    },
+    {
+      q: "What are MongoDB query operators? Give examples.",
+      a: `<strong>Comparison:</strong>
+<pre><code>{ age: { $eq: 30 } }
+{ age: { $ne: 30 } }
+{ age: { $gt: 25, $lte: 50 } }
+{ age: { $in: [25, 30, 35] } }
+{ age: { $nin: [25, 30] } }</code></pre>
+
+<strong>Logical:</strong>
+<pre><code>{ $and: [{ age: { $gt: 25 } }, { status: "active" }] }
+{ $or: [{ age: { $lt: 20 } }, { age: { $gt: 60 } }] }
+{ $not: { age: { $gt: 50 } } }
+{ $nor: [{ age: { $lt: 20 } }, { status: "inactive" }] }</code></pre>
+
+<strong>Element:</strong>
+<pre><code>{ email: { $exists: true } }
+{ age: { $type: "int" } }</code></pre>
+
+<strong>Array:</strong>
+<pre><code>{ tags: { $all: ["mongodb", "nodejs"] } }
+{ orders: { $elemMatch: { amount: { $gt: 100 }, status: "completed" } } }
+{ tags: { $size: 3 } }</code></pre>
+
+<strong>Evaluation:</strong>
+<pre><code>{ name: { $regex: /^John/i } }
+{ $text: { $search: "mongodb database" } }
+{ $where: "this.age > 30" }</code></pre>
+
+💡 <span class="hook">Memory hook: $eq/$ne/$gt/$lt for comparison, $and/$or for logic, $in/$all for arrays.</span>`
+    },
+    {
+      q: "What are MongoDB update operators?",
+      a: `<strong>Field operators:</strong>
+<pre><code>{ $set: { age: 31 } }
+{ $unset: { tempField: "" } }
+{ $inc: { loginCount: 1, score: -5 } }
+{ $min: { lowestScore: 45 } }
+{ $max: { highestScore: 95 } }
+{ $mul: { price: 1.1 } }
+{ $rename: { oldName: "newName" } }
+{ $setOnInsert: { createdAt: new Date() } }</code></pre>
+
+<strong>Array operators:</strong>
+<pre><code>{ $push: { tags: "mongodb" } }
+{ $push: { tags: { $each: ["nodejs", "express"], $sort: 1, $slice: 10 } } }
+{ $addToSet: { tags: "mongodb" } }
+{ $pop: { tags: 1 } }
+{ $pull: { tags: { $in: ["old"] } } }
+{ $pullAll: { tags: ["old", "deprecated"] } }
+{ $set: { "orders.$[].status": "archived" } }
+{ $set: { "orders.$[elem].status": "processed" } }</code></pre>
+
+💡 <span class="hook">Memory hook: $set = set, $inc = increment, $push = add to array, $pull = remove from array.</span>`
+    },
+    {
+      q: "How do you create and use indexes in MongoDB?",
+      a: `<strong>Create indexes:</strong>
+<pre><code>db.users.createIndex({ email: 1 });
+db.users.createIndex({ lastName: 1, firstName: 1 });
+db.users.createIndex({ email: 1 }, { unique: true });
+db.articles.createIndex({ title: "text", content: "text" });
+db.sessions.createIndex({ createdAt: 1 }, { expireAfterSeconds: 3600 });
+db.users.createIndex({ email: 1 }, { partialFilterExpression: { status: "active" } });</code></pre>
+
+<strong>Index types:</strong>
+- <strong>Single field:</strong> One field, ascending or descending
+- <strong>Compound:</strong> Multiple fields (follow ESR rule: Equality, Sort, Range)
+- <strong>Text:</strong> Full-text search
+- <strong>TTL:</strong> Auto-delete after time
+- <strong>Partial:</strong> Only index matching documents
+- <strong>Hashed:</strong> For hash-based sharding
+- <strong>Wildcard:</strong> Index all fields (MongoDB 4.2+)
+
+<strong>Best practices:</strong>
+- Index fields in queries, sorts, grouping
+- Compound indexes: Equality fields first, then Sort, then Range
+- Avoid too many indexes (slows writes)
+- Use explain() to verify index usage
+- Consider index size and memory
+
+💡 <span class="hook">Memory hook: Index = book index. Speeds reads, slows writes. ESR rule for compound indexes.</span>`
+    },
+    {
+      q: "What is the aggregation framework in MongoDB?",
+      a: `The aggregation framework processes data through a pipeline of stages.
+
+<strong>Common stages:</strong>
+<pre><code>$match    - Filter (WHERE)
+$group    - Group (GROUP BY)
+$project  - Reshape (SELECT)
+$sort     - Sort
+$limit    - Limit
+$skip     - Skip
+$unwind   - Deconstruct array
+$lookup   - Left outer join
+$addFields - Add new fields
+$count    - Count documents
+$out      - Write to collection
+$merge    - Merge into collection
+$facet    - Multiple aggregations in one
+$bucket   - Group into ranges</code></pre>
+
+<strong>Accumulator operators (in $group):</strong>
+<pre><code>$sum, $avg, $min, $max, $first, $last
+$push, $addToSet
+$stdDevPop, $stdDevSamp</code></pre>
+
+<strong>Example pipeline:</strong>
+<pre><code>db.orders.aggregate([
+  { $match: { orderDate: { $gte: ISODate("2024-01-01") } } },
+  {
+    $group: {
+      _id: "$customerId",
+      totalSpent: { $sum: "$amount" },
+      orderCount: { $sum: 1 },
+      avgOrder: { $avg: "$amount" }
+    }
+  },
+  { $match: { totalSpent: { $gt: 1000 } } },
+  { $sort: { totalSpent: -1 } },
+  { $limit: 10 }
+]);</code></pre>
+
+💡 <span class="hook">Memory hook: Aggregation = pipeline. $match → $group → $project → $sort. Assembly line for data.</span>`
+    },
+    {
+      q: "What is Mongoose? How does it differ from the native MongoDB driver?",
+      a: `Mongoose is an ODM (Object Data Modeling) library for MongoDB and Node.js.
+
+<strong>Key differences:</strong>
+- <strong>Schema:</strong> Mongoose has schema with validation; native is schemaless
+- <strong>Validation:</strong> Mongoose has built-in validation; native requires manual
+- <strong>Middleware:</strong> Mongoose has pre/post hooks; native has none
+- <strong>Population:</strong> Mongoose auto-populates references; native needs $lookup
+- <strong>Plugins:</strong> Mongoose has reusable plugins; native needs custom code
+
+<strong>Mongoose example:</strong>
+<pre><code>const mongoose = require('mongoose');
+
+const userSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true },
+  email: { type: String, required: true, unique: true, lowercase: true },
+  age: { type: Number, min: 18, max: 120 },
+  role: { type: String, enum: ['user', 'admin'], default: 'user' }
+}, { timestamps: true });
+
+const User = mongoose.model('User', userSchema);
+
+const user = new User({ name: 'John', email: 'john@example.com', age: 30 });
+await user.save();
+
+const users = await User.find({ age: { $gt: 25 } });</code></pre>
+
+💡 <span class="hook">Memory hook: Mongoose = schema + validation + middleware. Native = raw MongoDB access.</span>`
+    },
+    {
+      q: "How do you define Mongoose schemas with validation?",
+      a: `<strong>Schema types:</strong>
+<pre><code>String, Number, Date, Buffer, Boolean, Mixed,
+ObjectId, Array, Decimal128, Map</code></pre>
+
+<strong>Validation options:</strong>
+<pre><code>const userSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: [true, 'Name is required'],
+    trim: true,
+    minlength: [2, 'Too short'],
+    maxlength: [50, 'Too long']
+  },
+  email: {
+    type: String,
+    required: true,
+    lowercase: true,
+    trim: true,
+    match: [/^\\S+@\\S+\\.\\S+$/, 'Invalid email'],
+    unique: true
+  },
+  age: {
+    type: Number,
+    min: [18, 'Must be 18+'],
+    max: [120, 'Too old']
+  },
+  role: {
+    type: String,
+    enum: {
+      values: ['user', 'admin', 'moderator'],
+      message: '{VALUE} not supported'
+    }
+  },
+  username: {
+    type: String,
+    validate: {
+      validator: (value) => value.length >= 3,
+      message: 'Username must be 3+ chars'
+    }
+  },
+  status: { type: String, default: 'active' },
+  createdAt: { type: Date, default: Date.now }
+});</code></pre>
+
+<strong>Schema options:</strong>
+<pre><code>const schema = new mongoose.Schema({ /* fields */ }, {
+  timestamps: true,
+  toJSON: { virtuals: true },
+  toObject: { virtuals: true },
+  strict: true,
+  minimize: true,
+  autoIndex: true,
+  versionKey: '__v'
+});</code></pre>
+
+💡 <span class="hook">Memory hook: Schema = type + validation + defaults. Use required, min/max, enum, custom validators.</span>`
+    },
+    {
+      q: "How does Mongoose population work? Explain ref and populate.",
+      a: `Population replaces ObjectId references with actual documents from another collection.
+
+<strong>Define reference:</strong>
+<pre><code>const userSchema = new mongoose.Schema({
+  name: String,
+  email: String
+});
+
+const postSchema = new mongoose.Schema({
+  title: String,
+  content: String,
+  author: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  comments: [{
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    text: String
+  }]
+});</code></pre>
+
+<strong>Populate:</strong>
+<pre><code>// Populate single field
+const post = await Post.findById(postId).populate('author');
+
+// Populate multiple fields
+const post = await Post.findById(postId)
+  .populate('author')
+  .populate('comments.user');
+
+// Populate with options
+const post = await Post.findById(postId).populate({
+  path: 'author',
+  select: 'name email',
+  match: { isActive: true }
+});
+
+// Populate after query
+const post = await Post.findById(postId);
+await post.populate('author');
+
+// Populate in aggregation
+const posts = await Post.aggregate([
+  { $match: { status: 'published' } },
+  { $lookup: {
+    from: 'users',
+    localField: 'author',
+    foreignField: '_id',
+    as: 'author'
+  }},
+  { $unwind: '$author' }
+]);</code></pre>
+
+<strong>Virtual populate (no stored reference):</strong>
+<pre><code>userSchema.virtual('posts', {
+  ref: 'Post',
+  localField: '_id',
+  foreignField: 'author'
+});
+
+const user = await User.findById(userId).populate('posts');</code></pre>
+
+💡 <span class="hook">Memory hook: ref = link to model. populate = replace ObjectId with document. Virtual populate = no stored ref.</span>`
+    },
+    {
+      q: "What are Mongoose instance methods, static methods, and query helpers?",
+      a: `<strong>Instance methods (on documents):</strong>
+<pre><code>userSchema.methods.getFullName = function() {
+  return this.firstName + ' ' + this.lastName;
+};
+
+userSchema.methods.comparePassword = async function(password) {
+  return bcrypt.compare(password, this.password);
+};
+
+const user = await User.findById(id);
+console.log(user.getFullName());
+const isValid = await user.comparePassword('secret');</code></pre>
+
+<strong>Static methods (on model):</strong>
+<pre><code>userSchema.statics.findByEmail = function(email) {
+  return this.findOne({ email });
+};
+
+userSchema.statics.getActiveUsers = function() {
+  return this.find({ status: 'active' });
+};
+
+userSchema.statics.createUserWithHash = async function(data) {
+  data.password = await bcrypt.hash(data.password, 10);
+  return this.create(data);
+};
+
+const user = await User.findByEmail('john@example.com');
+const users = await User.getActiveUsers();</code></pre>
+
+<strong>Query helpers (chainable on queries):</strong>
+<pre><code>userSchema.query.byName = function(name) {
+  return this.where({ name: new RegExp(name, 'i') });
+};
+
+userSchema.query.active = function() {
+  return this.where({ status: 'active' });
+};
+
+userSchema.query.recent = function(limit = 10) {
+  return this.sort({ createdAt: -1 }).limit(limit);
+};
+
+const users = await User.find()
+  .byName('john')
+  .active()
+  .recent(20);</code></pre>
+
+💡 <span class="hook">Memory hook: Methods = on documents. Statics = on model. Query helpers = chainable on queries.</span>`
+    },
+    {
+      q: "What are Mongoose plugins and how do you create them?",
+      a: `Plugins are reusable schema extensions that add functionality across multiple schemas.
+
+<strong>Create a plugin:</strong>
+<pre><code>const timestampPlugin = (schema, options) => {
+  schema.add({
+    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
+  });
+  
+  schema.pre('save', function(next) {
+    if (this.isNew) {
+      this.createdBy = this._userId;
+    }
+    this.updatedBy = this._userId;
+    next();
+  });
+};
+
+const softDeletePlugin = (schema) => {
+  schema.add({
+    deletedAt: { type: Date, default: null },
+    isDeleted: { type: Boolean, default: false }
+  });
+  
+  schema.pre('find', function() {
+    this.where({ isDeleted: false });
+  });
+  
+  schema.methods.softDelete = function() {
+    this.isDeleted = true;
+    this.deletedAt = new Date();
+    return this.save();
+  };
+  
+  schema.methods.restore = function() {
+    this.isDeleted = false;
+    this.deletedAt = null;
+    return this.save();
+  };
+};
+
+const slugPlugin = (schema, options) => {
+  const field = options.field || 'title';
+  const slugField = options.slugField || 'slug';
+  
+  schema.add({ [slugField]: { type: String, unique: true } });
+  
+  schema.pre('save', async function(next) {
+    if (!this.isModified(field)) return next();
+    
+    let slug = this[field].toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    let uniqueSlug = slug;
+    let counter = 1;
+    
+    while (await this.constructor.findOne({ [slugField]: uniqueSlug })) {
+      uniqueSlug = slug + '-' + counter++;
+    }
+    
+    this[slugField] = uniqueSlug;
+    next();
+  });
+};</code></pre>
+
+<strong>Use plugins:</strong>
+<pre><code>const postSchema = new mongoose.Schema({
+  title: String,
+  content: String
+});
+
+postSchema.plugin(timestampPlugin);
+postSchema.plugin(softDeletePlugin);
+postSchema.plugin(slugPlugin, { field: 'title' });
+
+const Post = mongoose.model('Post', postSchema);</code></pre>
+
+<strong>Global plugins (apply to all schemas):</strong>
+<pre><code>mongoose.plugin(timestampPlugin);</code></pre>
+
+💡 <span class="hook">Memory hook: Plugin = reusable schema extension. Define once, use everywhere. Global plugins apply to all.</span>`
+    },
+    {
+      q: "What is lean() in Mongoose? When should you use it?",
+      a: `lean() returns plain JavaScript objects instead of full Mongoose documents.
+
+<strong>Without lean():</strong>
+<pre><code>const users = await User.find();
+// Returns Mongoose documents with:
+// - All methods (save, validate, etc.)
+// - Getters/setters
+// - Virtuals
+// - __v version key
+// - Heavy memory footprint</code></pre>
+
+<strong>With lean():</strong>
+<pre><code>const users = await User.find().lean();
+// Returns plain JS objects:
+// - No methods
+// - No getters/setters (unless using lean with getters)
+// - No virtuals (unless using lean with virtuals)
+// - Much lighter memory footprint
+// - 10-15x faster for large result sets</code></pre>
+
+<strong>When to use lean():</strong>
+- Read-only operations (no save/update)
+- Large result sets
+- API responses (just need data)
+- Aggregations
+- Performance-critical paths
+
+<strong>When NOT to use lean():</strong>
+- Need to call document methods (save, validate)
+- Need virtuals
+- Need getters/setters
+- Need Mongoose document features
+
+<strong>lean() with options:</strong>
+<pre><code>await User.find().lean({ getters: true });
+await User.find().lean({ virtuals: true });
+await User.find().lean({ transform: (doc) => {
+  delete doc.password;
+  return doc;
+}});</code></pre>
+
+💡 <span class="hook">Memory hook: lean() = plain JS objects. Faster, lighter, but no Mongoose features.</span>`
+    },
+    {
+      q: "What are common Mongoose gotchas and how to avoid them?",
+      a: `<strong>1. Validation doesn't run on update operations:</strong>
+<pre><code>// BAD: No validation
+await User.updateOne({ _id: id }, { $set: { email: 'invalid' } });
+
+// GOOD: Use validators option
+await User.updateOne(
+  { _id: id },
+  { $set: { email: 'invalid' } },
+  { runValidators: true }
+);
+
+// BEST: Use findOneAndUpdate with validation
+await User.findByIdAndUpdate(id, { email: 'new@example.com' }, {
+  runValidators: true,
+  new: true
+});</code></pre>
+
+<strong>2. Arrow functions break 'this' context:</strong>
+<pre><code>// BAD: 'this' is undefined
+userSchema.pre('save', () => {
+  console.log(this.name); // undefined
+});
+
+// GOOD: Use regular function
+userSchema.pre('save', function() {
+  console.log(this.name); // works
+});</code></pre>
+
+<strong>3. save() vs updateOne():</strong>
+<pre><code>// save() - triggers validation and middleware
+const user = await User.findById(id);
+user.name = 'New Name';
+await user.save();
+
+// updateOne() - doesn't trigger save middleware
+await User.updateOne({ _id: id }, { $set: { name: 'New' } });</code></pre>
+
+<strong>4. unique: true is not a validator:</strong>
+<pre><code>// unique creates an index, not validation
+// Use custom validator for proper error messages
+email: {
+  type: String,
+  unique: true,
+  validate: {
+    validator: async function(value) {
+      const existing = await this.constructor.findOne({ email: value });
+      return !existing || existing._id.toString() === this._id.toString();
+    },
+    message: 'Email already exists'
+  }
+}</code></pre>
+
+<strong>5. findById returns null, not error:</strong>
+<pre><code>const user = await User.findById(id);
+if (!user) {
+  throw new Error('User not found');
+}</code></pre>
+
+<strong>6. Nested objects need schema definition:</strong>
+<pre><code>// BAD: Mixed type (no validation)
+profile: { type: Object }
+
+// GOOD: Define sub-schema
+profile: {
+  bio: String,
+  avatar: String,
+  social: {
+    twitter: String,
+    github: String
+  }
+}</code></pre>
+
+💡 <span class="hook">Memory hook: Gotchas: runValidators on updates, no arrow functions, unique != validator, findById can be null.</span>`
+    }
+  ]
+},
+{
+  title: "2. Output-Based/Tricky",
+  questions: [
+    {
+      q: "What will be the output?",
+      a: `<strong>Collection: users</strong>
+<pre><code>[
+  { _id: 1, name: "Alice", age: 25, tags: ["dev", "node"] },
+  { _id: 2, name: "Bob", age: 30, tags: ["dev", "python"] },
+  { _id: 3, name: "Charlie", age: 35 }
+]</code></pre>
+
+<pre><code>db.users.find({ tags: { $exists: true } });</code></pre>
+
+<strong>Output:</strong>
+<pre><code>[
+  { _id: 1, name: "Alice", age: 25, tags: ["dev", "node"] },
+  { _id: 2, name: "Bob", age: 30, tags: ["dev", "python"] }
+]</code></pre>
+
+<strong>Explanation:</strong>
+- $exists: true matches documents where field exists
+- Charlie doesn't have tags field → not included
+- Alice and Bob have tags → included
+
+💡 <span class="hook">Memory hook: $exists checks field presence, not value. Missing field = not matched.</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<strong>Collection: products</strong>
+<pre><code>[
+  { _id: 1, name: "Laptop", price: 1000, stock: 5 },
+  { _id: 2, name: "Phone", price: 500, stock: 0 },
+  { _id: 3, name: "Tablet", price: 300, stock: 10 }
+]</code></pre>
+
+<pre><code>db.products.updateMany(
+  { stock: { $lt: 5 } },
+  { $set: { status: "low" }, $inc: { price: 50 } }
+);
+
+db.products.find();</code></pre>
+
+<strong>Output:</strong>
+<pre><code>[
+  { _id: 1, name: "Laptop", price: 1000, stock: 5 },
+  { _id: 2, name: "Phone", price: 550, stock: 0, status: "low" },
+  { _id: 3, name: "Tablet", price: 300, stock: 10 }
+]</code></pre>
+
+<strong>Explanation:</strong>
+- Filter: stock < 5 → only Phone matches (stock: 0)
+- Laptop (stock: 5) and Tablet (stock: 10) not updated
+- Phone gets status: "low" and price +50 (500 → 550)
+
+💡 <span class="hook">Memory hook: Multiple update operators apply together. Filter determines which documents.</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<strong>Collection: orders</strong>
+<pre><code>[
+  { _id: 1, userId: 1, amount: 100, status: "completed" },
+  { _id: 2, userId: 1, amount: 200, status: "completed" },
+  { _id: 3, userId: 2, amount: 150, status: "pending" },
+  { _id: 4, userId: 2, amount: 300, status: "completed" }
+]</code></pre>
+
+<pre><code>db.orders.aggregate([
+  { $match: { status: "completed" } },
+  { $group: { _id: "$userId", total: { $sum: "$amount" } } },
+  { $sort: { total: -1 } }
+]);</code></pre>
+
+<strong>Output:</strong>
+<pre><code>[
+  { _id: 1, total: 300 },
+  { _id: 2, total: 300 }
+]</code></pre>
+
+<strong>Explanation:</strong>
+- $match: filters completed orders (3 docs: _id 1, 2, 4)
+- $group: groups by userId
+  - userId 1: 100 + 200 = 300
+  - userId 2: 300 (only one completed)
+- $sort: by total descending (both 300, order varies)
+
+💡 <span class="hook">Memory hook: Aggregation pipeline = sequential stages. Each transforms data for next.</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<strong>Collection: users</strong>
+<pre><code>[
+  { _id: 1, name: "Alice", scores: [85, 90, 78] },
+  { _id: 2, name: "Bob", scores: [92, 88] },
+  { _id: 3, name: "Charlie", scores: [70, 75, 80, 85] }
+]</code></pre>
+
+<pre><code>db.users.aggregate([
+  { $unwind: "$scores" },
+  { $group: { _id: "$_id", avgScore: { $avg: "$scores" } } },
+  { $match: { avgScore: { $gte: 80 } } }
+]);</code></pre>
+
+<strong>Output:</strong>
+<pre><code>[
+  { _id: 1, avgScore: 84.33 },
+  { _id: 2, avgScore: 90 }
+]</code></pre>
+
+<strong>Explanation:</strong>
+- $unwind: creates separate doc for each array element
+  - Alice → 3 docs (85, 90, 78)
+  - Bob → 2 docs (92, 88)
+  - Charlie → 4 docs (70, 75, 80, 85)
+- $group: groups by _id, calculates avg
+  - Alice: 84.33, Bob: 90, Charlie: 77.5
+- $match: keeps avgScore >= 80 (Alice and Bob)
+
+💡 <span class="hook">Memory hook: $unwind = explode array. $group = re-aggregate. Pipeline transforms step by step.</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<strong>Mongoose schema:</strong>
+<pre><code>const userSchema = new mongoose.Schema({
+  name: String,
+  email: String
+}, { timestamps: true });
+
+userSchema.virtual('nameLength').get(function() {
+  return this.name.length;
+});
+
+const User = mongoose.model('User', userSchema);
+
+const user = new User({ name: "Alice", email: "alice@example.com" });
+await user.save();
+
+console.log(user.nameLength);
+console.log(user.toJSON().nameLength);
+console.log(user.toObject().nameLength);</code></pre>
+
+<strong>Output:</strong>
+<pre><code>5
+undefined
+undefined</code></pre>
+
+<strong>Explanation:</strong>
+- Virtuals not stored in DB, computed on the fly
+- user.nameLength works (direct access)
+- toJSON() and toObject() don't include virtuals by default
+
+<strong>To include virtuals:</strong>
+<pre><code>const userSchema = new mongoose.Schema({
+  name: String,
+  email: String
+}, {
+  timestamps: true,
+  toJSON: { virtuals: true },
+  toObject: { virtuals: true }
+});</code></pre>
+
+💡 <span class="hook">Memory hook: Virtuals = computed properties. Not in DB. Need toJSON/toObject options.</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<strong>Mongoose schema:</strong>
+<pre><code>const userSchema = new mongoose.Schema({
+  name: String,
+  email: { type: String, lowercase: true, trim: true }
+});
+
+const User = mongoose.model('User', userSchema);
+
+const user = new User({
+  name: "  John Doe  ",
+  email: "  JOHN@EXAMPLE.COM  "
+});
+
+await user.save();
+
+console.log(user.name);
+console.log(user.email);</code></pre>
+
+<strong>Output:</strong>
+<pre><code>  John Doe  
+john@example.com</code></pre>
+
+<strong>Explanation:</strong>
+- name has no trim/lowercase → saved as-is with spaces
+- email has lowercase: true and trim: true → automatically converted
+- "  JOHN@EXAMPLE.COM  " becomes "john@example.com"
+
+💡 <span class="hook">Memory hook: Schema options (lowercase, uppercase, trim) apply automatically on save.</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<strong>Mongoose schema:</strong>
+<pre><code>const userSchema = new mongoose.Schema({
+  name: String,
+  email: String,
+  age: Number
+});
+
+userSchema.pre('save', function(next) {
+  console.log('Pre save 1');
+  next();
+});
+
+userSchema.pre('save', function(next) {
+  console.log('Pre save 2');
+  next();
+});
+
+userSchema.post('save', function(doc) {
+  console.log('Post save');
+});
+
+const User = mongoose.model('User', userSchema);
+
+const user = new User({ name: "Alice", email: "alice@example.com", age: 25 });
+await user.save();
+console.log('Done');</code></pre>
+
+<strong>Output:</strong>
+<pre><code>Pre save 1
+Pre save 2
+Post save
+Done</code></pre>
+
+<strong>Explanation:</strong>
+- Pre hooks run in order of registration
+- Each pre hook must call next() to continue
+- Post hooks run after save completes
+- Finally the console.log runs
+
+💡 <span class="hook">Memory hook: Pre hooks run in order, must call next(). Post hooks run after operation.</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<strong>Mongoose schema:</strong>
+<pre><code>const userSchema = new mongoose.Schema({
+  name: String,
+  email: { type: String, required: true, unique: true }
+});
+
+const User = mongoose.model('User', userSchema);
+
+try {
+  await User.create({ name: "Alice" });
+} catch (err) {
+  console.log(err.name);
+  console.log(err.errors.email.path);
+  console.log(err.errors.email.kind);
+}</code></pre>
+
+<strong>Output:</strong>
+<pre><code>ValidationError
+email
+required</code></pre>
+
+<strong>Explanation:</strong>
+- email is required but not provided
+- Mongoose throws ValidationError
+- err.errors contains field-level errors
+- path = field name, kind = validation type
+
+💡 <span class="hook">Memory hook: ValidationError has errors object with path, kind, message for each field.</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<strong>Collection: users</strong>
+<pre><code>[
+  { _id: 1, name: "Alice", scores: [85, 90, 78] },
+  { _id: 2, name: "Bob", scores: [] },
+  { _id: 3, name: "Charlie" }
+]</code></pre>
+
+<pre><code>db.users.aggregate([
+  { $unwind: {
+    path: "$scores",
+    preserveNullAndEmptyArrays: true
+  }},
+  { $project: { name: 1, score: "$scores" } }
+]);</code></pre>
+
+<strong>Output:</strong>
+<pre><code>[
+  { _id: 1, name: "Alice", score: 85 },
+  { _id: 1, name: "Alice", score: 90 },
+  { _id: 1, name: "Alice", score: 78 },
+  { _id: 2, name: "Bob", score: null },
+  { _id: 3, name: "Charlie", score: null }
+]</code></pre>
+
+<strong>Explanation:</strong>
+- Default $unwind removes docs with missing/empty arrays
+- preserveNullAndEmptyArrays: true keeps them with null value
+- Alice gets 3 docs (one per score)
+- Bob (empty array) and Charlie (missing field) get 1 doc each with null score
+
+💡 <span class="hook">Memory hook: $unwind default removes empty/missing. preserveNullAndEmptyArrays keeps them as null.</span>`
+    }
+  ]
+},
+{
+  title: "3. Practical Problems",
+  questions: [
+    {
+      q: "How do you model relationships in MongoDB? Embedding vs referencing.",
+      a: `<strong>1. Embedding (denormalized):</strong>
+<pre><code>{
+  _id: ObjectId("..."),
+  name: "John Doe",
+  addresses: [
+    { type: "home", street: "123 Main St", city: "NYC" },
+    { type: "work", street: "456 Office Blvd", city: "NYC" }
+  ]
+}</code></pre>
+
+<strong>When to embed:</strong>
+- One-to-few relationship
+- Data always accessed together
+- Data won't grow unbounded
+- Need atomic updates
+
+<strong>Pros:</strong> Single query, atomic updates, fast reads
+<strong>Cons:</strong> Duplication, 16MB limit, can't share
+
+<strong>2. Referencing (normalized):</strong>
+<pre><code>// User
+{ _id: ObjectId("user123"), name: "John" }
+
+// Order with reference
+{ _id: ObjectId("order456"), userId: ObjectId("user123"), amount: 100 }</code></pre>
+
+<strong>When to reference:</strong>
+- One-to-many or many-to-many
+- Data accessed independently
+- Data grows unbounded
+- Avoid duplication
+
+<strong>Pros:</strong> No duplication, shareable, no size limit
+<strong>Cons:</strong> Need multiple queries or $lookup, slower reads
+
+<strong>3. Mixed approach:</strong>
+<pre><code>{
+  _id: ObjectId("..."),
+  title: "MongoDB Guide",
+  authorId: ObjectId("author123"),
+  recentComments: [
+    { userId: ObjectId("..."), text: "Great!", date: ISODate("...") }
+  ]
+}</code></pre>
+
+💡 <span class="hook">Memory hook: Embed = store together (fast reads). Reference = store separately (no duplication).</span>`
+    },
+    {
+      q: "How do you implement pagination in MongoDB?",
+      a: `<strong>1. Offset-based (skip/limit):</strong>
+<pre><code>const page = 3;
+const limit = 20;
+const skip = (page - 1) * limit;
+
+const products = await Product.find().skip(skip).limit(limit);</code></pre>
+
+<strong>Pros:</strong> Simple, can jump to any page
+<strong>Cons:</strong> Slow for large offsets (skip 100000 scans 100000 docs)
+
+<strong>2. Cursor-based (recommended for large datasets):</strong>
+<pre><code>const firstPage = await Product.find()
+  .sort({ _id: 1 })
+  .limit(20);
+
+const lastDoc = firstPage[firstPage.length - 1];
+
+const nextPage = await Product.find({
+  _id: { $gt: lastDoc._id }
+})
+  .sort({ _id: 1 })
+  .limit(20);</code></pre>
+
+<strong>With multiple sort fields:</strong>
+<pre><code>const nextPage = await Product.find({
+  $or: [
+    { createdAt: { $lt: lastDoc.createdAt } },
+    {
+      createdAt: lastDoc.createdAt,
+      _id: { $lt: lastDoc._id }
+    }
+  ]
+})
+  .sort({ createdAt: -1, _id: -1 })
+  .limit(20);</code></pre>
+
+<strong>Pros:</strong> Fast (uses index), consistent
+<strong>Cons:</strong> Can't jump to page, more complex
+
+<strong>3. Using mongoose-paginate-v2:</strong>
+<pre><code>const mongoosePaginate = require('mongoose-paginate-v2');
+productSchema.plugin(mongoosePaginate);
+
+const result = await Product.paginate({}, {
+  page: 3,
+  limit: 20,
+  sort: { createdAt: -1 },
+  populate: 'category'
+});</code></pre>
+
+💡 <span class="hook">Memory hook: Offset = skip/limit (simple, slow). Cursor = use last _id (fast, scalable).</span>`
+    },
+    {
+      q: "How do you handle transactions in MongoDB?",
+      a: `<strong>Basic transaction:</strong>
+<pre><code>const session = await mongoose.startSession();
+session.startTransaction();
+
+try {
+  await Account.findOneAndUpdate(
+    { _id: fromAccountId },
+    { $inc: { balance: -100 } },
+    { session }
+  );
+  
+  await Account.findOneAndUpdate(
+    { _id: toAccountId },
+    { $inc: { balance: 100 } },
+    { session }
+  );
+  
+  await session.commitTransaction();
+} catch (error) {
+  await session.abortTransaction();
+  throw error;
+} finally {
+  session.endSession();
+}</code></pre>
+
+<strong>With Mongoose helper:</strong>
+<pre><code>const session = await mongoose.startSession();
+
+await session.withTransaction(async () => {
+  await Account.findOneAndUpdate(
+    { _id: fromAccountId },
+    { $inc: { balance: -100 } },
+    { session }
+  );
+  
+  await Account.findOneAndUpdate(
+    { _id: toAccountId },
+    { $inc: { balance: 100 } },
+    { session }
+  );
+});</code></pre>
+
+<strong>Limitations:</strong>
+- Requires replica set or sharded cluster
+- Can't operate on different databases
+- Performance overhead
+- 60-second timeout by default
+
+<strong>When to use:</strong>
+- Multi-document atomic updates
+- Financial operations
+- Complex business logic
+
+💡 <span class="hook">Memory hook: Transactions = startSession → operations → commit/abort. Use for multi-doc atomicity.</span>`
+    },
+    {
+      q: "How do you implement soft delete in MongoDB?",
+      a: `<strong>1. Using deletedAt field:</strong>
+<pre><code>const userSchema = new mongoose.Schema({
+  name: String,
+  email: String,
+  deletedAt: { type: Date, default: null },
+  isDeleted: { type: Boolean, default: false }
+});
+
+// Soft delete
+await User.updateOne(
+  { _id: userId },
+  { $set: { deletedAt: new Date(), isDeleted: true } }
+);
+
+// Find active users
+const activeUsers = await User.find({ isDeleted: false });
+
+// Restore
+await User.updateOne(
+  { _id: userId },
+  { $set: { deletedAt: null, isDeleted: false } }
+);</code></pre>
+
+<strong>2. Using plugin:</strong>
+<pre><code>const softDeletePlugin = (schema) => {
+  schema.add({
+    deletedAt: { type: Date, default: null },
+    isDeleted: { type: Boolean, default: false }
+  });
+  
+  schema.pre('find', function() {
+    this.where({ isDeleted: false });
+  });
+  
+  schema.pre('findOne', function() {
+    this.where({ isDeleted: false });
+  });
+  
+  schema.methods.softDelete = function() {
+    this.isDeleted = true;
+    this.deletedAt = new Date();
+    return this.save();
+  };
+  
+  schema.methods.restore = function() {
+    this.isDeleted = false;
+    this.deletedAt = null;
+    return this.save();
+  };
+};
+
+userSchema.plugin(softDeletePlugin);
+
+const user = await User.findById(userId);
+await user.softDelete();
+
+const activeUsers = await User.find();
+const deletedUsers = await User.find({ isDeleted: true });</code></pre>
+
+💡 <span class="hook">Memory hook: Soft delete = set deletedAt/isDeleted. Override find to exclude. Can restore.</span>`
+    },
+    {
+      q: "How do you implement audit logging in MongoDB?",
+      a: `<strong>1. Using Mongoose middleware:</strong>
+<pre><code>const auditSchema = new mongoose.Schema({
+  model: String,
+  documentId: mongoose.Schema.Types.ObjectId,
+  action: { type: String, enum: ['create', 'update', 'delete'] },
+  changes: Object,
+  userId: mongoose.Schema.Types.ObjectId,
+  timestamp: { type: Date, default: Date.now }
+});
+
+const Audit = mongoose.model('Audit', auditSchema);
+
+userSchema.pre('save', function(next) {
+  if (this.isNew) {
+    Audit.create({
+      model: 'User',
+      documentId: this._id,
+      action: 'create',
+      changes: this.toObject(),
+      userId: this.createdBy
+    });
+  }
+  next();
+});
+
+userSchema.pre('findOneAndUpdate', async function(next) {
+  const update = this.getUpdate();
+  const docId = this.getQuery()._id;
+  
+  await Audit.create({
+    model: 'User',
+    documentId: docId,
+    action: 'update',
+    changes: update,
+    userId: this.options.userId
+  });
+  
+  next();
+});</code></pre>
+
+<strong>2. Using change streams (real-time):</strong>
+<pre><code>const changeStream = User.watch();
+
+changeStream.on('change', async (change) => {
+  if (change.operationType === 'insert') {
+    await Audit.create({
+      model: 'User',
+      documentId: change.documentKey._id,
+      action: 'create',
+      changes: change.fullDocument,
+      timestamp: change.clusterTime
+    });
+  } else if (change.operationType === 'update') {
+    await Audit.create({
+      model: 'User',
+      documentId: change.documentKey._id,
+      action: 'update',
+      changes: change.updateDescription.updatedFields
+    });
+  } else if (change.operationType === 'delete') {
+    await Audit.create({
+      model: 'User',
+      documentId: change.documentKey._id,
+      action: 'delete'
+    });
+  }
+});</code></pre>
+
+💡 <span class="hook">Memory hook: Audit = middleware or change streams. Track who, when, what changed.</span>`
+    },
+    {
+      q: "How do you implement data modeling patterns in MongoDB?",
+      a: `<strong>1. Attribute Pattern (for variable attributes):</strong>
+<pre><code>// Instead of many fields:
+// { name: "Laptop", brand: "Dell", ram: 16, storage: 512, ... }
+
+// Use array of attributes:
+{
+  name: "Laptop",
+  attributes: [
+    { name: "brand", value: "Dell" },
+    { name: "ram", value: 16, unit: "GB" },
+    { name: "storage", value: 512, unit: "GB" }
+  ]
+}
+
+// Query:
+db.products.find({
+  attributes: { $elemMatch: { name: "ram", value: { $gte: 16 } } }
+});</code></pre>
+
+<strong>2. Bucket Pattern (for time-series data):</strong>
+<pre><code>// Instead of one doc per reading:
+{ sensorId: 1, timestamp: "...", value: 25 }
+
+// Group into buckets:
+{
+  sensorId: 1,
+  bucketStart: ISODate("2024-01-15T00:00:00Z"),
+  readings: [
+    { timestamp: "...", value: 25 },
+    { timestamp: "...", value: 26 },
+    ...
+  ],
+  count: 1440,
+  min: 20,
+  max: 30,
+  avg: 25
+}</code></pre>
+
+<strong>3. Subset Pattern (for large documents):</strong>
+<pre><code>// User document (frequently accessed)
+{
+  _id: ObjectId("..."),
+  name: "John",
+  email: "john@example.com",
+  lastLogin: ISODate("...")
+}
+
+// User details (rarely accessed, separate doc)
+{
+  _id: ObjectId("..."),
+  userId: ObjectId("..."),
+  address: { ... },
+  preferences: { ... },
+  orderHistory: [ ... ]
+}</code></pre>
+
+<strong>4. Computed Pattern (for pre-computed values):</strong>
+<pre><code>{
+  _id: ObjectId("..."),
+  name: "John",
+  orderCount: 15,
+  totalSpent: 5000,
+  lastOrderDate: ISODate("..."),
+  loyaltyTier: "gold"
+}
+
+// Update on each order:
+await User.updateOne(
+  { _id: userId },
+  {
+    $inc: { orderCount: 1, totalSpent: orderAmount },
+    $set: { lastOrderDate: new Date() }
+  }
+);</code></pre>
+
+<strong>5. Extended Reference Pattern:</strong>
+<pre><code>// Instead of just reference:
+{ postId: ObjectId("..."), authorId: ObjectId("...") }
+
+// Include commonly needed fields:
+{
+  postId: ObjectId("..."),
+  author: {
+    id: ObjectId("..."),
+    name: "John",
+    avatar: "url"
+  }
+}</code></pre>
+
+💡 <span class="hook">Memory hook: Patterns: Attribute (variable fields), Bucket (time-series), Subset (large docs), Computed (pre-calc).</span>`
+    },
+    {
+      q: "How do you implement Mongoose discriminators for polymorphism?",
+      a: `Discriminators allow different schemas for documents in the same collection.
+
+<strong>Base schema:</strong>
+<pre><code>const eventSchema = new mongoose.Schema({
+  timestamp: { type: Date, default: Date.now },
+  type: { type: String, required: true }
+}, { discriminatorKey: 'type' });
+
+const Event = mongoose.model('Event', eventSchema);</code></pre>
+
+<strong>Create discriminators:</strong>
+<pre><code>const clickEventSchema = new mongoose.Schema({
+  elementId: String,
+  pageUrl: String
+});
+
+const ClickEvent = Event.discriminator('ClickEvent', clickEventSchema);
+
+const purchaseEventSchema = new mongoose.Schema({
+  productId: mongoose.Schema.Types.ObjectId,
+  amount: Number,
+  currency: String
+});
+
+const PurchaseEvent = Event.discriminator('PurchaseEvent', purchaseEventSchema);
+
+const viewEventSchema = new mongoose.Schema({
+  pageUrl: String,
+  duration: Number
+});
+
+const ViewEvent = Event.discriminator('ViewEvent', viewEventSchema);</code></pre>
+
+<strong>Use discriminators:</strong>
+<pre><code>// Create specific event types
+await ClickEvent.create({
+  elementId: 'buy-button',
+  pageUrl: '/products/123'
+});
+
+await PurchaseEvent.create({
+  productId: productId,
+  amount: 99.99,
+  currency: 'USD'
+});
+
+// Query all events
+const allEvents = await Event.find();
+
+// Query specific type
+const clicks = await ClickEvent.find();
+const purchases = await PurchaseEvent.find({ amount: { $gt: 100 } });
+
+// Query with type filter
+const events = await Event.find({ type: 'ClickEvent' });</code></pre>
+
+<strong>How it works:</strong>
+- All documents stored in same 'events' collection
+- Each has discriminator key ('type') field
+- Mongoose uses this to apply correct schema
+- Each discriminator has its own model
+
+💡 <span class="hook">Memory hook: Discriminators = polymorphism. Same collection, different schemas, discriminator key field.</span>`
+    },
+    {
+      q: "How do you use $lookup with pipeline and let in aggregation?",
+      a: `<strong>Basic $lookup:</strong>
+<pre><code>db.orders.aggregate([
+  {
+    $lookup: {
+      from: "users",
+      localField: "userId",
+      foreignField: "_id",
+      as: "user"
+    }
+  },
+  { $unwind: "$user" }
+]);</code></pre>
+
+<strong>$lookup with pipeline (advanced):</strong>
+<pre><code>db.orders.aggregate([
+  {
+    $lookup: {
+      from: "users",
+      let: { userId: "$userId", orderDate: "$orderDate" },
+      pipeline: [
+        {
+          $match: {
+            $expr: {
+              $and: [
+                { $eq: ["$_id", "$$userId"] },
+                { $gt: ["$$orderDate", "$lastLogin"] }
+              ]
+            }
+          }
+        },
+        { $project: { name: 1, email: 1 } }
+      ],
+      as: "user"
+    }
+  }
+]);</code></pre>
+
+<strong>$lookup with multiple conditions:</strong>
+<pre><code>db.posts.aggregate([
+  {
+    $lookup: {
+      from: "comments",
+      let: { postId: "$_id" },
+      pipeline: [
+        {
+          $match: {
+            $expr: { $eq: ["$postId", "$$postId"] },
+            isApproved: true
+          }
+        },
+        { $sort: { createdAt: -1 } },
+        { $limit: 5 }
+      ],
+      as: "recentComments"
+    }
+  }
+]);</code></pre>
+
+<strong>Multiple $lookups:</strong>
+<pre><code>db.orders.aggregate([
+  {
+    $lookup: {
+      from: "users",
+      localField: "userId",
+      foreignField: "_id",
+      as: "user"
+    }
+  },
+  { $unwind: "$user" },
+  {
+    $lookup: {
+      from: "products",
+      localField: "items.productId",
+      foreignField: "_id",
+      as: "products"
+    }
+  }
+]);</code></pre>
+
+💡 <span class="hook">Memory hook: $lookup = LEFT JOIN. let + pipeline for complex conditions. $expr for field comparison.</span>`
+    },
+    {
+      q: "How do you handle connection management in Mongoose?",
+      a: `<strong>Basic connection:</strong>
+<pre><code>const mongoose = require('mongoose');
+
+mongoose.connect(process.env.MONGODB_URI, {
+  maxPoolSize: 10,
+  serverSelectionTimeoutMS: 5000,
+  socketTimeoutMS: 45000,
+  family: 4
+});
+
+mongoose.connection.on('connected', () => {
+  console.log('MongoDB connected');
+});
+
+mongoose.connection.on('error', (err) => {
+  console.error('MongoDB error:', err);
+});
+
+mongoose.connection.on('disconnected', () => {
+  console.log('MongoDB disconnected');
+});</code></pre>
+
+<strong>Connection with retry:</strong>
+<pre><code>const connectWithRetry = async () => {
+  const maxRetries = 5;
+  let retries = 0;
+  
+  while (retries < maxRetries) {
+    try {
+      await mongoose.connect(process.env.MONGODB_URI);
+      console.log('MongoDB connected');
+      break;
+    } catch (error) {
+      retries++;
+      console.error('Connection failed, retry', retries);
+      await new Promise(resolve => setTimeout(resolve, 5000));
+    }
+  }
+};
+
+connectWithRetry();</code></pre>
+
+<strong>Graceful shutdown:</strong>
+<pre><code>process.on('SIGINT', async () => {
+  await mongoose.connection.close();
+  console.log('MongoDB disconnected through app termination');
+  process.exit(0);
+});</code></pre>
+
+<strong>Multiple connections:</strong>
+<pre><code>const conn1 = mongoose.createConnection('mongodb://localhost/db1');
+const conn2 = mongoose.createConnection('mongodb://localhost/db2');
+
+const User = conn1.model('User', userSchema);
+const Product = conn2.model('Product', productSchema);</code></pre>
+
+<strong>Connection options:</strong>
+<pre><code>mongoose.connect(uri, {
+  maxPoolSize: 10,
+  minPoolSize: 5,
+  serverSelectionTimeoutMS: 5000,
+  socketTimeoutMS: 45000,
+  connectTimeoutMS: 10000,
+  heartbeatFrequencyMS: 10000,
+  retryWrites: true,
+  w: 'majority'
+});</code></pre>
+
+💡 <span class="hook">Memory hook: Connection = connect + events + retry + graceful shutdown. Pool size matters for performance.</span>`
+    },
+    {
+      q: "How do you use GridFS for storing large files in MongoDB?",
+      a: `GridFS stores files larger than 16MB by splitting them into chunks.
+
+<strong>Using Mongoose with mongoose-gridfs:</strong>
+<pre><code>const gridfs = require('mongoose-gridfs');
+const { createConnection } = require('mongoose');
+
+const conn = createConnection(process.env.MONGODB_URI);
+const Attachment = conn.model('Attachment', gridfs.createSchema({}));
+
+const attachment = new Attachment({
+  filename: 'video.mp4',
+  contentType: 'video/mp4'
+});
+
+attachment.write(fileBuffer, (err, doc) => {
+  console.log('File saved:', doc._id);
+});</code></pre>
+
+<strong>Using native MongoDB driver:</strong>
+<pre><code>const { GridFSBucket } = require('mongodb');
+
+const bucket = new GridFSBucket(mongoose.connection.db, {
+  bucketName: 'uploads'
+});
+
+// Upload file
+const uploadStream = bucket.openUploadStream('video.mp4', {
+  contentType: 'video/mp4',
+  metadata: { userId: userId }
+});
+
+fs.createReadStream('video.mp4')
+  .pipe(uploadStream)
+  .on('error', (err) => console.error(err))
+  .on('finish', (file) => console.log('Uploaded:', file._id));
+
+// Download file
+const downloadStream = bucket.openDownloadStreamByName('video.mp4');
+downloadStream.pipe(fs.createWriteStream('downloaded.mp4'));
+
+// Download by ID
+const downloadStream = bucket.openDownloadStream(fileId);
+downloadStream.pipe(res);
+
+// Delete file
+bucket.delete(fileId, (err) => {
+  if (err) console.error(err);
+});
+
+// List files
+bucket.find({ 'metadata.userId': userId }).toArray((err, files) => {
+  console.log(files);
+});</code></pre>
+
+<strong>When to use GridFS:</strong>
+- Files > 16MB
+- Need to store files in MongoDB (not filesystem)
+- Need to query file metadata
+- Need streaming support
+
+<strong>When NOT to use GridFS:</strong>
+- Small files (< 16MB) - store in document as Binary
+- High-performance file serving - use S3/CDN
+- Need filesystem features
+
+💡 <span class="hook">Memory hook: GridFS = split large files into chunks. Use for files > 16MB. Streams for upload/download.</span>`
+    }
+  ]
+},
+{
+  title: "4. Advanced",
+  questions: [
+    {
+      q: "What are Mongoose middleware (hooks)? How do you use them?",
+      a: `<strong>Document middleware (pre/post save, validate, remove):</strong>
+<pre><code>userSchema.pre('save', function(next) {
+  if (this.isModified('password')) {
+    this.password = bcrypt.hashSync(this.password, 10);
+  }
+  next();
+});
+
+userSchema.post('save', function(doc) {
+  sendWelcomeEmail(doc.email);
+});</code></pre>
+
+<strong>Query middleware (pre/post find, update, delete):</strong>
+<pre><code>userSchema.pre('find', function() {
+  this.where({ isDeleted: false });
+});
+
+userSchema.pre('findOneAndUpdate', function() {
+  this.set({ updatedAt: new Date() });
+});
+
+userSchema.post('findOneAndDelete', function(doc) {
+  console.log('Deleted user:', doc._id);
+});</code></pre>
+
+<strong>Aggregate middleware:</strong>
+<pre><code>userSchema.pre('aggregate', function() {
+  this.pipeline().unshift({ $match: { isDeleted: false } });
+});</code></pre>
+
+<strong>Model middleware (insertMany):</strong>
+<pre><code>userSchema.pre('insertMany', function(next, docs) {
+  docs.forEach(doc => {
+    doc.createdAt = new Date();
+  });
+  next();
+});</code></pre>
+
+<strong>Async middleware:</strong>
+<pre><code>userSchema.pre('save', async function() {
+  const existing = await this.constructor.findOne({ email: this.email });
+  if (existing && existing._id.toString() !== this._id.toString()) {
+    throw new Error('Email already exists');
+  }
+});</code></pre>
+
+<strong>Error handling middleware:</strong>
+<pre><code>userSchema.post('save', function(error, doc, next) {
+  if (error.name === 'MongoError' && error.code === 11000) {
+    next(new Error('Duplicate key error'));
+  } else {
+    next(error);
+  }
+});</code></pre>
+
+💡 <span class="hook">Memory hook: Middleware = pre/post hooks. Document (save), Query (find), Aggregate, Model (insertMany).</span>`
+    },
+    {
+      q: "How do you optimize MongoDB queries for performance?",
+      a: `<strong>1. Use indexes:</strong>
+<pre><code>db.users.createIndex({ email: 1 });
+db.orders.createIndex({ userId: 1, createdAt: -1 });
+db.users.find({ email: "test@example.com" }).explain("executionStats");</code></pre>
+
+<strong>2. Projection (select only needed fields):</strong>
+<pre><code>const users = await User.find({}, 'name email');</code></pre>
+
+<strong>3. Limit results:</strong>
+<pre><code>const users = await User.find().limit(100);</code></pre>
+
+<strong>4. Use lean() for read-only queries:</strong>
+<pre><code>const users = await User.find().lean();</code></pre>
+
+<strong>5. Avoid $where and JavaScript expressions:</strong>
+<pre><code>db.users.find({ age: { $gt: 30 } });</code></pre>
+
+<strong>6. Use covered queries:</strong>
+<pre><code>db.users.createIndex({ name: 1, email: 1 });
+db.users.find({ name: "John" }, { name: 1, email: 1, _id: 0 });</code></pre>
+
+<strong>7. Batch operations:</strong>
+<pre><code>await User.insertMany(users);</code></pre>
+
+<strong>8. Efficient aggregation:</strong>
+<pre><code>db.orders.aggregate([
+  { $match: { status: "completed" } },
+  { $group: { _id: "$userId", total: { $sum: "$amount" } } }
+]);</code></pre>
+
+<strong>9. Avoid large skip values:</strong>
+<pre><code>const lastUser = await User.findOne().sort({ _id: -1 });
+const users = await User.find({ _id: { $lt: lastUser._id } }).limit(20);</code></pre>
+
+💡 <span class="hook">Memory hook: Optimize = indexes + projection + limit + lean(). Use explain() to verify.</span>`
+    },
+    {
+      q: "What is sharding in MongoDB? When to use it?",
+      a: `Sharding distributes data across multiple servers (shards) to handle large datasets.
+
+<strong>How it works:</strong>
+- Data partitioned by shard key
+- Each shard holds subset of data
+- Query router (mongos) directs queries
+
+<strong>Shard key types:</strong>
+
+<strong>1. Range-based:</strong>
+<pre><code>sh.shardCollection("mydb.users", { userId: 1 });</code></pre>
+- Similar values go to same shard
+- Good for range queries
+- Can cause hotspots
+
+<strong>2. Hash-based:</strong>
+<pre><code>sh.shardCollection("mydb.users", { userId: "hashed" });</code></pre>
+- Evenly distributes data
+- Good for point queries
+- Bad for range queries
+
+<strong>3. Compound:</strong>
+<pre><code>sh.shardCollection("mydb.orders", { userId: 1, createdAt: 1 });</code></pre>
+
+<strong>When to shard:</strong>
+- Dataset > single server capacity (> 1TB)
+- High write throughput needed
+- Working set > RAM
+- Need horizontal scaling
+
+<strong>When NOT to shard:</strong>
+- Single server is sufficient
+- Dataset fits in RAM
+- Low traffic
+- Complex queries across shards
+
+<strong>Sharding best practices:</strong>
+- Choose shard key with high cardinality
+- Avoid hotspots (frequent values)
+- Use hashed shard key for even distribution
+- Monitor chunk distribution
+- Plan for future growth
+
+💡 <span class="hook">Memory hook: Sharding = distribute data across servers. Use for > 1TB or high write load.</span>`
+    },
+    {
+      q: "What are MongoDB replica sets? How do they work?",
+      a: `Replica sets provide high availability and data redundancy.
+
+<strong>Structure:</strong>
+- Primary: Receives all writes
+- Secondaries: Replicate data from primary
+- Arbiter: Votes in elections (no data)
+
+<strong>How it works:</strong>
+1. All writes go to primary
+2. Primary replicates to secondaries
+3. If primary fails, election occurs
+4. Secondary becomes new primary
+5. Applications automatically reconnect
+
+<strong>Read preferences:</strong>
+<pre><code>// Read from primary (default)
+db.users.find().readPref('primary');
+
+// Read from secondary (eventual consistency)
+db.users.find().readPref('secondary');
+
+// Read from nearest member
+db.users.find().readPref('nearest');
+
+// Read from primary preferred
+db.users.find().readPref('primaryPreferred');</code></pre>
+
+<strong>Write concerns:</strong>
+<pre><code>// Acknowledge after primary writes
+db.users.insertOne(doc, { w: 1 });
+
+// Acknowledge after majority writes
+db.users.insertOne(doc, { w: 'majority' });
+
+// Acknowledge after all members write
+db.users.insertOne(doc, { w: 3 });
+
+// With timeout
+db.users.insertOne(doc, { w: 'majority', wtimeout: 5000 });</code></pre>
+
+<strong>Benefits:</strong>
+- High availability (automatic failover)
+- Data redundancy
+- Read scaling (read from secondaries)
+- Backup without downtime
+
+<strong>Minimum setup:</strong>
+- 3 members (1 primary, 2 secondaries)
+- Or 2 data-bearing + 1 arbiter
+
+💡 <span class="hook">Memory hook: Replica set = primary + secondaries. Automatic failover. Read from secondaries for scale.</span>`
+    },
+    {
+      q: "How do you use MongoDB change streams for real-time updates?",
+      a: `Change streams allow applications to listen to real-time changes in MongoDB.
+
+<strong>Watch a collection:</strong>
+<pre><code>const changeStream = User.watch();
+
+changeStream.on('change', (change) => {
+  console.log('Change:', change);
+});</code></pre>
+
+<strong>Change event types:</strong>
+<pre><code>changeStream.on('change', (change) => {
+  switch (change.operationType) {
+    case 'insert':
+      console.log('Inserted:', change.fullDocument);
+      break;
+    case 'update':
+      console.log('Updated:', change.updateDescription.updatedFields);
+      break;
+    case 'delete':
+      console.log('Deleted:', change.documentKey._id);
+      break;
+    case 'replace':
+      console.log('Replaced:', change.fullDocument);
+      break;
+    case 'drop':
+      console.log('Collection dropped');
+      break;
+    case 'invalidate':
+      console.log('Stream invalidated');
+      break;
+  }
+});</code></pre>
+
+<strong>Filter changes:</strong>
+<pre><code>const changeStream = User.watch([
+  {
+    $match: {
+      'operationType': { $in: ['insert', 'update'] },
+      'fullDocument.status': 'active'
+    }
+  }
+]);</code></pre>
+
+<strong>Resume after error:</strong>
+<pre><code>let resumeToken;
+
+const changeStream = User.watch();
+
+changeStream.on('change', (change) => {
+  resumeToken = change._id;
+  console.log('Change:', change);
+});
+
+changeStream.on('error', (error) => {
+  console.error('Stream error:', error);
+  
+  // Resume from last token
+  const newStream = User.watch([], {
+    resumeAfter: resumeToken
+  });
+});</code></pre>
+
+<strong>Watch entire database:</strong>
+<pre><code>const changeStream = mongoose.connection.watch();
+
+changeStream.on('change', (change) => {
+  console.log('Database change:', change.ns.coll, change.operationType);
+});</code></pre>
+
+<strong>Use cases:</strong>
+- Real-time notifications
+- Sync to search index (Elasticsearch)
+- Audit logging
+- Cache invalidation
+- Analytics
+
+💡 <span class="hook">Memory hook: Change streams = real-time MongoDB events. Watch collections, filter, resume after error.</span>`
+    },
+    {
+      q: "How do you read and interpret MongoDB explain() output?",
+      a: `<strong>Basic explain:</strong>
+<pre><code>db.users.find({ email: "test@example.com" }).explain("executionStats");</code></pre>
+
+<strong>Key fields to check:</strong>
+
+<strong>1. queryPlanner:</strong>
+<pre><code>winningPlan: {
+  stage: "IXSCAN",
+  keyPattern: { email: 1 },
+  indexName: "email_1"
+}</code></pre>
+- IXSCAN = using index (good)
+- COLLSCAN = collection scan (bad on large collections)
+
+<strong>2. executionStats:</strong>
+<pre><code>{
+  executionTimeMillis: 5,
+  totalDocsExamined: 1,
+  totalKeysExamined: 1,
+  nReturned: 1
+}</code></pre>
+- executionTimeMillis: query time
+- totalDocsExamined: docs read (should match nReturned for index)
+- totalKeysExamined: index entries scanned
+- nReturned: docs returned
+
+<strong>3. Ideal scenario:</strong>
+<pre><code>totalDocsExamined = totalKeysExamined = nReturned</code></pre>
+This means index is perfectly efficient.
+
+<strong>4. Bad scenarios:</strong>
+<pre><code>// Collection scan
+{ stage: "COLLSCAN", totalDocsExamined: 1000000, nReturned: 1 }
+
+// Inefficient index
+{ totalDocsExamined: 10000, nReturned: 1 }</code></pre>
+
+<strong>5. allPlansExecution:</strong>
+Shows alternative query plans MongoDB considered.
+
+<strong>Common issues and fixes:</strong>
+
+<strong>COLLSCAN on large collection:</strong>
+<pre><code>Fix: Add index on query fields</code></pre>
+
+<strong>High docsExamined vs nReturned:</strong>
+<pre><code>Fix: Improve index selectivity, use compound index</code></pre>
+
+<strong>Sort without index:</strong>
+<pre><code>Fix: Add index on sort fields</code></pre>
+
+<strong>Slow executionTimeMillis:</strong>
+<pre><code>Fix: Check indexes, query structure, data distribution</code></pre>
+
+💡 <span class="hook">Memory hook: explain() = query X-ray. IXSCAN good, COLLSCAN bad. docsExamined should equal nReturned.</span>`
+    },
+    {
+      q: "What are advanced aggregation operators? $facet, $bucket, $graphLookup.",
+      a: `<strong>$facet (multiple aggregations in one):</strong>
+<pre><code>db.products.aggregate([
+  {
+    $facet: {
+      byCategory: [
+        { $group: { _id: "$category", count: { $sum: 1 } } }
+      ],
+      byPriceRange: [
+        {
+          $bucket: {
+            groupBy: "$price",
+            boundaries: [0, 50, 100, 200, 500],
+            default: "Other",
+            output: { count: { $sum: 1 } }
+          }
+        }
+      ],
+      topRated: [
+        { $sort: { rating: -1 } },
+        { $limit: 5 },
+        { $project: { name: 1, rating: 1 } }
+      ]
+    }
+  }
+]);</code></pre>
+
+<strong>$bucket (group into ranges):</strong>
+<pre><code>db.users.aggregate([
+  {
+    $bucket: {
+      groupBy: "$age",
+      boundaries: [0, 18, 30, 50, 70, 100],
+      default: "Unknown",
+      output: {
+        count: { $sum: 1 },
+        names: { $push: "$name" }
+      }
+    }
+  }
+]);</code></pre>
+
+<strong>$graphLookup (recursive search):</strong>
+<pre><code>// Find all subordinates of a manager
+db.employees.aggregate([
+  { $match: { _id: managerId } },
+  {
+    $graphLookup: {
+      from: "employees",
+      startWith: "$_id",
+      connectFromField: "_id",
+      connectToField: "managerId",
+      as: "subordinates",
+      maxDepth: 10,
+      depthField: "level"
+    }
+  }
+]);</code></pre>
+
+<strong>$merge (write results to collection):</strong>
+<pre><code>db.orders.aggregate([
+  { $match: { status: "completed" } },
+  {
+    $group: {
+      _id: "$userId",
+      totalSpent: { $sum: "$amount" }
+    }
+  },
+  {
+    $merge: {
+      into: "userStats",
+      on: "_id",
+      whenMatched: "merge",
+      whenNotMatched: "insert"
+    }
+  }
+]);</code></pre>
+
+💡 <span class="hook">Memory hook: $facet = multiple pipelines. $bucket = ranges. $graphLookup = recursive. $merge = write results.</span>`
+    },
+    {
+      q: "How do you handle MongoDB schema migrations?",
+      a: `<strong>1. Using Mongoose migrations library:</strong>
+<pre><code>const migrate = require('migrate-mongoose');
+
+const migrationsDir = './migrations';
+
+// Create migration
+migrate.create('add-status-field');
+
+// Migration file: migrations/20240115-add-status-field.js
+module.exports = {
+  up: async function() {
+    await db.collection('users').updateMany(
+      { status: { $exists: false } },
+      { $set: { status: 'active' } }
+    );
+  },
+  down: async function() {
+    await db.collection('users').updateMany(
+      {},
+      { $unset: { status: '' } }
+    );
+  }
+};
+
+// Run migrations
+migrate.run();</code></pre>
+
+<strong>2. Manual migration script:</strong>
+<pre><code>const mongoose = require('mongoose');
+
+async function migrate() {
+  await mongoose.connect(process.env.MONGODB_URI);
+  
+  const db = mongoose.connection.db;
+  
+  // Add new field
+  await db.collection('users').updateMany(
+    { status: { $exists: false } },
+    { $set: { status: 'active' } }
+  );
+  
+  // Rename field
+  await db.collection('users').updateMany(
+    {},
+    { $rename: { oldName: 'newName' } }
+  );
+  
+  // Transform data
+  const users = await db.collection('users').find({}).toArray();
+  
+  for (const user of users) {
+    await db.collection('users').updateOne(
+      { _id: user._id },
+      { $set: { fullName: user.firstName + ' ' + user.lastName } }
+    );
+  }
+  
+  await mongoose.connection.close();
+}
+
+migrate().catch(console.error);</code></pre>
+
+<strong>3. Version-based migration:</strong>
+<pre><code>const userSchema = new mongoose.Schema({
+  schemaVersion: { type: Number, default: 2 },
+  name: String,
+  email: String
+});
+
+userSchema.post('find', function(docs) {
+  docs.forEach(doc => {
+    if (doc.schemaVersion < 2) {
+      // Migrate v1 to v2
+      doc.fullName = doc.name;
+      doc.schemaVersion = 2;
+      doc.save();
+    }
+  });
+});</code></pre>
+
+<strong>Best practices:</strong>
+- Test migrations on staging first
+- Backup before migrating
+- Make migrations idempotent
+- Handle errors gracefully
+- Document changes
+
+💡 <span class="hook">Memory hook: Migrations = update scripts. Test first, backup, idempotent, handle errors.</span>`
+    },
+    {
+      q: "What are MongoDB profiling and monitoring tools?",
+      a: `<strong>1. Database profiler:</strong>
+<pre><code>// Enable profiling (level 2 = all operations)
+db.setProfilingLevel(2);
+
+// Profile slow operations (> 100ms)
+db.setProfilingLevel(1, { slowms: 100 });
+
+// View profile data
+db.system.profile.find().sort({ ts: -1 }).limit(10);
+
+// Disable profiling
+db.setProfilingLevel(0);</code></pre>
+
+<strong>2. explain() for query analysis:</strong>
+<pre><code>db.users.find({ email: "test@example.com" }).explain("executionStats");</code></pre>
+
+<strong>3. MongoDB Compass:</strong>
+- Visual query builder
+- Performance insights
+- Index suggestions
+- Schema analysis
+
+<strong>4. MongoDB Atlas monitoring:</strong>
+- Real-time metrics
+- Query performance
+- Index usage
+- Alerts and notifications
+
+<strong>5. Application-level monitoring:</strong>
+<pre><code>// Log slow queries
+mongoose.set('debug', (collection, method, ...args) => {
+  console.log(\`\${collection}.\${method}\`, ...args);
+});
+
+// Custom query timing
+const start = Date.now();
+const users = await User.find({ status: 'active' });
+const duration = Date.now() - start;
+
+if (duration > 100) {
+  console.warn('Slow query:', duration, 'ms');
+}</code></pre>
+
+<strong>6. APM tools:</strong>
+- New Relic
+- Datadog
+- AppDynamics
+- Elastic APM
+
+<strong>Key metrics to monitor:</strong>
+- Query execution time
+- Index usage
+- Connection pool utilization
+- Memory usage
+- CPU usage
+- Disk I/O
+- Replication lag
+
+💡 <span class="hook">Memory hook: Monitor = profiler + explain() + Compass + Atlas + APM. Track slow queries, index usage.</span>`
+    }
+  ]
+}
+];
+
+let currentSection = 0;
+
+function renderSections() {
+  const container = document.getElementById('sections');
+  container.innerHTML = '';
+  
+  sections.forEach((section, index) => {
+    const sectionDiv = document.createElement('div');
+    sectionDiv.className = 'section' + (index === 0 ? ' active' : '');
+    sectionDiv.id = 'section-' + index;
+    
+    let html = '<button class="show-all" onclick="showAllAnswers(' + index + ')">Show All Answers</button>';
+    
+    section.questions.forEach((q, qIndex) => {
+      html += '<div class="question-card">';
+      html += '<div class="question">' + q.q + '</div>';
+      html += '<button class="toggle-btn" onclick="toggleAnswer(' + index + ',' + qIndex + ')">Show Answer</button>';
+      html += '<div class="answer" id="answer-' + index + '-' + qIndex + '">' + q.a + '</div>';
+      html += '</div>';
+    });
+    
+    sectionDiv.innerHTML = html;
+    container.appendChild(sectionDiv);
+  });
+}
+
+function showSection(index) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + index).classList.add('active');
+  document.querySelectorAll('.tab')[index].classList.add('active');
+  window.scrollTo(0, 0);
+  currentSection = index;
+}
+
+function toggleAnswer(sectionIndex, questionIndex) {
+  const answer = document.getElementById('answer-' + sectionIndex + '-' + questionIndex);
+  const btn = answer.previousElementSibling;
+  answer.classList.toggle('show');
+  btn.textContent = answer.classList.contains('show') ? 'Hide Answer' : 'Show Answer';
+}
+
+function showAllAnswers(sectionIndex) {
+  const section = document.getElementById('section-' + sectionIndex);
+  section.querySelectorAll('.answer').forEach(a => {
+    a.classList.add('show');
+    a.previousElementSibling.textContent = 'Hide Answer';
+  });
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  const newTheme = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', newTheme);
+  localStorage.setItem('theme', newTheme);
+}
+
+const savedTheme = localStorage.getItem('theme') || 
+  (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+document.documentElement.setAttribute('data-theme', savedTheme);
+
+renderSections();
+</script>
+</body>
+</html>

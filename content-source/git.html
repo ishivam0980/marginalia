@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>15. Git and GitHub</title>
+  <style>
+    :root {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f1f5f9;
+      --bg-header: rgba(255, 255, 255, 0.92);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --hook-bg: #fffbeb;
+      --hook-border: #f59e0b;
+      --hook-text: #78350f;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --code-border: #1e293b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #0b1120;
+      --bg-secondary: #111827;
+      --bg-tertiary: #1e293b;
+      --bg-header: rgba(17, 24, 39, 0.92);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #1f2937;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --hook-bg: rgba(245, 158, 11, 0.12);
+      --hook-border: #d97706;
+      --hook-text: #fde68a;
+      --code-bg: #060a14;
+      --code-text: #e2e8f0;
+      --code-border: #1e293b;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.65;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Sticky Top Header & Navigation */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-header);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 16px 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .guide-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .guide-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent);
+    }
+
+    /* Navigation Tabs */
+    .tabs-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 1px;
+    }
+
+    .tabs-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-tertiary);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .tab-count {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background-color: var(--bg-tertiary);
+      color: var(--text-secondary);
+    }
+
+    .tab-btn.active .tab-count {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-title-group h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .show-all-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .show-all-btn:hover {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Question Cards */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .question-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .question-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .question-heading {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 1.03rem;
+      font-weight: 650;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .q-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 7px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .toggle-answer-btn {
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-answer-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .toggle-answer-btn.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Answer Content */
+    .answer-panel {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-color);
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .answer-panel.open {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .answer-text {
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+      line-height: 1.7;
+    }
+
+    .answer-text code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.86em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background-color: var(--bg-tertiary);
+      color: var(--accent);
+    }
+
+    .code-block-wrapper {
+      margin-top: 14px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--code-border);
+      background-color: var(--code-bg);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background-color: rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid var(--code-border);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .copy-code-btn {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-code-btn:hover {
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--code-text);
+    }
+
+    .memory-hook {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-left: 4px solid var(--hook-border);
+      background-color: var(--hook-bg);
+      color: var(--hook-text);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .memory-hook strong {
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .guide-title {
+        font-size: 1rem;
+      }
+
+      .card-top {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toggle-answer-btn {
+        align-self: flex-start;
+      }
+
+      .question-card {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="title-row">
+        <div>
+          <h1 class="guide-title">15. Git and GitHub</h1>
+          <p class="guide-subtitle">25 Essential Version Control &amp; Collaboration Questions with Commands &amp; Memory Hooks</p>
+        </div>
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle color theme">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+      <nav id="tabsNav" class="tabs-nav" role="tablist" aria-label="Study Guide Sections"></nav>
+    </div>
+  </header>
+
+  <main id="mainContent" class="main-container"></main>
+
+  <script>
+    const sections = [
+      { id: "core", title: "1. Core", description: "Version control fundamentals, workflows, branching, and conflict resolution." },
+      { id: "tricky", title: "2. Tricky Scenarios", description: "Reset modes, history rewriting, reflog recovery, detached HEAD, and merge vs. rebase." },
+      { id: "practical", title: "3. Practical Implementation", description: "Hands-on commands for stashing, cherry-picking, bisecting, untrack workflows, and branch protection." },
+      { id: "advanced", title: "4. Advanced", description: "Git object internals, interactive squashing, hooks, submodules, tags, and PR merge strategies." }
+    ];
+
+    const questionsData = [
+      // Section 1: 1. Core (1-7)
+      {
+        id: 1,
+        section: "core",
+        question: "What is the difference between Git and GitHub?",
+        answer: "Git is a version control system installed on your local machine to track changes in your code. GitHub is a cloud-based hosting service that stores your Git repositories remotely and adds collaboration features.",
+        hook: "Git is the engine that tracks your code; GitHub is the garage where you park it and show it to others."
+      },
+      {
+        id: 2,
+        section: "core",
+        question: "What is the difference between forking and cloning?",
+        answer: "Forking is a server-side action on GitHub that creates a personal copy of someone else's repository under your own GitHub account. Cloning is a local action that downloads a repository (either yours or a fork) from GitHub to your local computer so you can work on it.",
+        hook: "Forking is copying a recipe to your own recipe book on the shelf; cloning is taking that book down to your kitchen to actually cook."
+      },
+      {
+        id: 3,
+        section: "core",
+        question: "What is the difference between git fetch and git pull?",
+        answer: "<code>git fetch</code> downloads the latest changes from the remote repository to your local machine, but it does not merge them into your working code. <code>git pull</code> does a fetch and then immediately merges those changes into your current branch.",
+        hook: "Fetch is checking your mailbox; pull is checking the mailbox and bringing the letters inside to read."
+      },
+      {
+        id: 4,
+        section: "core",
+        question: "Explain the basic workflow of git add, git commit, and git push.",
+        answer: "<code>git add</code> moves your changed files from the working directory to the staging area. <code>git commit</code> takes everything in the staging area and saves it as a permanent snapshot in your local repository. <code>git push</code> uploads those local commits to the remote repository on GitHub.",
+        hook: "Add is packing your bags, commit is locking the suitcase, push is putting it on the airplane."
+      },
+      {
+        id: 5,
+        section: "core",
+        question: "How do you fix a typo in your last commit message, or add a file you forgot to stage?",
+        answer: "You use the amend command. Run <code>git commit --amend -m \"New correct message\"</code> to change the message. If you forgot to add a file, run <code>git add &lt;filename&gt;</code> first, then run <code>git commit --amend --no-edit</code> to add it to the previous commit without changing the message.",
+        codeLang: "bash",
+        code: `# Fix typo in the last commit message
+git commit --amend -m "New correct message"
+
+# Add a forgotten file without changing the commit message
+git add <filename>
+git commit --amend --no-edit`
+      },
+      {
+        id: 6,
+        section: "core",
+        question: "What is a branch in Git, and how is it different from older tools like SVN?",
+        answer: "A branch is just a lightweight, movable pointer to a specific commit. In Git, creating and switching branches is almost instant and happens locally. In older centralized systems like SVN, branches were essentially full copies of the codebase on the server, making them slow and heavy."
+      },
+      {
+        id: 7,
+        section: "core",
+        question: "How do you resolve a merge conflict?",
+        answer: "When Git cannot automatically merge two branches, it pauses and marks the conflicting files. You open the files, look for the conflict markers (<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>), manually edit the code to keep what you want, and remove the markers. Then you run <code>git add</code> on the resolved files, followed by <code>git commit</code> to finalize the merge.",
+        codeLang: "bash",
+        code: `# 1. Open conflicted file and resolve markers:
+<<<<<<< HEAD
+const port = 3000;
+=======
+const port = 8080;
+>>>>>>> feature/server-config
+
+# 2. Remove markers, stage resolved files, and finalize merge:
+git add <resolved-file>
+git commit`
+      },
+
+      // Section 2: 2. Tricky Scenarios (8-13)
+      {
+        id: 8,
+        section: "tricky",
+        question: "What is the exact difference between git reset --soft, --mixed, and --hard?",
+        answer: "<code>--soft</code> moves the branch pointer back but leaves the staging area and working directory untouched (your changes are still staged). <code>--mixed</code> (the default) moves the pointer back and clears the staging area, but leaves your working directory untouched (your changes are unstaged). <code>--hard</code> moves the pointer back, clears the staging area, and deletes the changes from your working directory entirely.",
+        codeLang: "bash",
+        code: `git reset --soft HEAD~1   # Moves pointer; keeps changes staged
+git reset --mixed HEAD~1  # Moves pointer; unstages changes (default)
+git reset --hard HEAD~1   # Moves pointer; deletes working directory changes`
+      },
+      {
+        id: 9,
+        section: "tricky",
+        question: "What is the difference between git revert and git reset?",
+        answer: "<code>git reset</code> rewrites history by moving the branch pointer backward, which erases commits. It is dangerous on shared branches because it changes history for everyone. <code>git revert</code> creates a brand new commit that does the exact opposite of the target commit, effectively undoing it without altering past history. Always use revert for shared branches.",
+        hook: "Reset is using an eraser on a shared document; revert is writing a correction note at the bottom of the page."
+      },
+      {
+        id: 10,
+        section: "tricky",
+        question: "You accidentally ran git reset --hard and lost a commit. How do you get it back?",
+        answer: "Use <code>git reflog</code>. The reflog keeps a local history of every time the HEAD pointer moved, even for commits that are no longer in the branch tree. Find the hash of the lost commit in the reflog output, and run <code>git reset --hard &lt;lost-commit-hash&gt;</code> or <code>git cherry-pick &lt;lost-commit-hash&gt;</code> to restore it.",
+        codeLang: "bash",
+        code: `# 1. View local history of HEAD movements
+git reflog
+
+# 2. Restore using the lost commit hash
+git reset --hard <lost-commit-hash>
+# Or apply just that commit onto your current branch
+git cherry-pick <lost-commit-hash>`
+      },
+      {
+        id: 11,
+        section: "tricky",
+        question: "What is a \"detached HEAD\" state?",
+        answer: "HEAD is a pointer to your current branch. A detached HEAD means you have checked out a specific commit directly instead of a branch. You can look around and make changes, but if you make a commit and then switch away, those commits will be lost because no branch is pointing to them."
+      },
+      {
+        id: 12,
+        section: "tricky",
+        question: "What is the difference between git merge and git rebase?",
+        answer: "<code>git merge</code> combines two branches by creating a new \"merge commit\", preserving the exact history and timeline of both branches. <code>git rebase</code> takes your commits from one branch and replays them on top of the other branch, creating a clean, linear history without merge commits. Use merge for shared public branches, and rebase for local feature branches before pushing."
+      },
+      {
+        id: 13,
+        section: "tricky",
+        question: "You accidentally committed a feature to the main branch instead of your feature branch. How do you fix it without losing the code?",
+        answer: "First, create a new branch at the current commit to save your work: <code>git branch temp-feature</code>. Then, reset the main branch back one commit using <code>git reset --hard HEAD~1</code>. Finally, switch to your temp branch: <code>git checkout temp-feature</code>. Your code is safe on the new branch, and main is clean.",
+        codeLang: "bash",
+        code: `git branch temp-feature
+git reset --hard HEAD~1
+git checkout temp-feature`
+      },
+
+      // Section 3: 3. Practical Implementation (14-19)
+      {
+        id: 14,
+        section: "practical",
+        question: "Your local branch is behind the remote, but you have uncommitted changes you are not ready to commit. What is the exact sequence of commands to sync safely?",
+        answer: "This saves your uncommitted changes in a temporary area, pulls the remote changes, and then reapplies your saved changes on top.",
+        codeLang: "bash",
+        code: `git stash
+git pull
+git stash pop`
+      },
+      {
+        id: 15,
+        section: "practical",
+        question: "You have untracked files (new files not yet added to Git) and you need to stash them along with your modified files. How do you do it?",
+        answer: "By default, <code>git stash</code> only saves tracked files. To include untracked files, you must pass the untracked flag: <code>git stash -u</code> (or <code>git stash --include-untracked</code>).",
+        codeLang: "bash",
+        code: `git stash -u
+# or
+git stash --include-untracked`
+      },
+      {
+        id: 16,
+        section: "practical",
+        question: "You need to apply a specific bug fix from the develop branch to the main branch without merging the entire develop branch. How do you do it?",
+        answer: "You use cherry-pick. First, find the exact commit hash of the bug fix on develop. Then, switch to main and run <code>git cherry-pick &lt;commit-hash&gt;</code>. This copies just that single commit onto main.",
+        codeLang: "bash",
+        code: `git checkout main
+git cherry-pick <commit-hash>`
+      },
+      {
+        id: 17,
+        section: "practical",
+        question: "How do you find the exact commit that introduced a bug in a large codebase?",
+        answer: "Use <code>git bisect</code>. You start it with <code>git bisect start</code>, mark the current bad commit with <code>git bisect bad</code>, and mark an older known good commit with <code>git bisect good</code>. Git will automatically binary search through the commits, checking out the middle one each time. You test the code and tell Git if it is good or bad until it finds the exact commit that broke it.",
+        codeLang: "bash",
+        code: `git bisect start
+git bisect bad
+git bisect good <known-good-commit-hash>
+
+# Test each checked-out commit and mark with:
+# git bisect good   (or)   git bisect bad
+
+# Once the culprit is identified, return to normal HEAD:
+git bisect reset`
+      },
+      {
+        id: 18,
+        section: "practical",
+        question: "You added a file to .gitignore, but Git is still tracking it. How do you stop tracking it without deleting the file from your computer?",
+        answer: "Run <code>git rm --cached &lt;filename&gt;</code>. This removes the file from Git's tracking index but leaves the actual file on your hard drive. Then commit the change.",
+        codeLang: "bash",
+        code: `git rm --cached <filename>
+git commit -m "Stop tracking ignored file"`
+      },
+      {
+        id: 19,
+        section: "practical",
+        question: "What are GitHub Branch Protection Rules and why are they used?",
+        answer: "They are settings on a GitHub repository that restrict what can be done to specific branches (like <code>main</code> or <code>master</code>). They are used to enforce team workflows, such as requiring Pull Request reviews before merging, requiring status checks (like CI tests) to pass, and preventing developers from pushing directly to the branch or force-pushing."
+      },
+
+      // Section 4: 4. Advanced (20-25)
+      {
+        id: 20,
+        section: "advanced",
+        question: "Explain Git internals: what are blobs, trees, and commits?",
+        answer: "Git does not store files; it stores snapshots. A \"blob\" stores the actual file content. A \"tree\" acts like a directory, storing a list of blobs and other trees with their names and permissions. A \"commit\" object points to a specific root tree, along with metadata like the author, date, and parent commit(s)."
+      },
+      {
+        id: 21,
+        section: "advanced",
+        question: "How do you squash the last 3 commits into a single commit before pushing?",
+        answer: "Run <code>git rebase -i HEAD~3</code>. This opens an interactive text editor. Change the word \"pick\" to \"squash\" (or \"s\") for the second and third commits. Save and close the editor, then edit the combined commit message when prompted.",
+        codeLang: "bash",
+        code: `git rebase -i HEAD~3
+
+# In the interactive editor, update lines 2 and 3:
+pick a1b2c3d First commit message
+squash e4f5g6h Second commit message
+squash i7j8k9l Third commit message`
+      },
+      {
+        id: 22,
+        section: "advanced",
+        question: "What are Git Hooks and give an example of how they are used?",
+        answer: "Git hooks are custom scripts that Git executes automatically before or after specific events. For example, a <code>pre-commit</code> hook can run a linter or formatter (like Prettier or ESLint) to ensure code style before the commit is saved. A <code>pre-push</code> hook can run the test suite to prevent pushing broken code.",
+        codeLang: "bash",
+        code: `#!/bin/sh
+# .git/hooks/pre-commit
+npm run lint`
+      },
+      {
+        id: 23,
+        section: "advanced",
+        question: "What are Git submodules and when would you use them?",
+        answer: "Submodules allow you to keep another Git repository inside a subdirectory of your main repository. You use them when you have a shared library or component that is used across multiple different projects, and you want to pin each project to a specific version of that library.",
+        codeLang: "bash",
+        code: `git submodule add <repository-url> path/to/submodule
+git submodule update --init --recursive`
+      },
+      {
+        id: 24,
+        section: "advanced",
+        question: "What is the difference between Git branches and Git tags?",
+        answer: "Both are pointers to commits, but branches are meant to move forward as you make new commits. Tags are meant to be permanent and static. Tags are typically used to mark release milestones (like <code>v1.0.0</code>) so you can always checkout the exact state of the code at that specific release.",
+        codeLang: "bash",
+        code: `git tag -a v1.0.0 -m "Release v1.0.0"
+git push origin v1.0.0`
+      },
+      {
+        id: 25,
+        section: "advanced",
+        question: "In a GitHub Pull Request workflow, what is the difference between a squash merge, a rebase merge, and a standard merge commit?",
+        answer: "A standard merge commit keeps all individual commits from the feature branch and adds a merge commit on the target branch. A squash merge takes all commits from the feature branch and squashes them into a single new commit on the target branch. A rebase merge adds each individual commit from the feature branch directly onto the target branch one by one, keeping a linear history."
+      }
+    ];
+
+    // State
+    let activeSectionId = sections[0].id;
+    const revealedAnswers = new Set();
+
+    // Theme Management (defaults to system preference)
+    const themeToggleBtn = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+    const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      if (theme === "dark") {
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = "Light";
+      } else {
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "Dark";
+      }
+    }
+
+    const savedTheme = localStorage.getItem("guide15-theme");
+    applyTheme(savedTheme || (systemDarkQuery.matches ? "dark" : "light"));
+
+    systemDarkQuery.addEventListener("change", (e) => {
+      if (!localStorage.getItem("guide15-theme")) {
+        applyTheme(e.matches ? "dark" : "light");
+      }
+    });
+
+    themeToggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      const next = current === "dark" ? "light" : "dark";
+      localStorage.setItem("guide15-theme", next);
+      applyTheme(next);
+    });
+
+    // Helper: Escape HTML for safe code block rendering
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Render Navigation Tabs
+    function renderTabs() {
+      const tabsNav = document.getElementById("tabsNav");
+      tabsNav.innerHTML = sections
+        .map((sec) => {
+          const count = questionsData.filter((q) => q.section === sec.id).length;
+          const isActive = sec.id === activeSectionId;
+          return `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${isActive}"
+              class="tab-btn ${isActive ? "active" : ""}"
+              data-section="${sec.id}"
+            >
+              <span>${sec.title}</span>
+              <span class="tab-count">${count}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      tabsNav.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeSectionId = btn.dataset.section;
+          renderTabs();
+          renderActiveSection();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    // Render Active Section & Question Cards
+    function renderActiveSection() {
+      const mainContent = document.getElementById("mainContent");
+      const section = sections.find((s) => s.id === activeSectionId);
+      const sectionQuestions = questionsData.filter((q) => q.section === activeSectionId);
+      const allShown = sectionQuestions.every((q) => revealedAnswers.has(q.id));
+
+      const cardsHtml = sectionQuestions
+        .map((item) => {
+          const isOpen = revealedAnswers.has(item.id);
+          const codeHtml = item.code
+            ? `
+              <div class="code-block-wrapper">
+                <div class="code-header">
+                  <span>${item.codeLang || "bash"}</span>
+                  <button type="button" class="copy-code-btn" data-id="${item.id}">Copy</button>
+                </div>
+                <pre><code>${escapeHtml(item.code)}</code></pre>
+              </div>
+            `
+            : "";
+
+          const hookHtml = item.hook
+            ? `
+              <div class="memory-hook">
+                💡 <strong>Memory hook:</strong> ${item.hook}
+              </div>
+            `
+            : "";
+
+          return `
+            <article class="question-card" id="question-${item.id}">
+              <div class="card-top">
+                <h3 class="question-heading">
+                  <span class="q-number">Q${item.id}</span>
+                  <span>${escapeHtml(item.question)}</span>
+                </h3>
+                <button
+                  type="button"
+                  class="toggle-answer-btn ${isOpen ? "active" : ""}"
+                  data-id="${item.id}"
+                  aria-expanded="${isOpen}"
+                >
+                  ${isOpen ? "Hide Answer" : "Show Answer"}
+                </button>
+              </div>
+              <div class="answer-panel ${isOpen ? "open" : ""}" id="answer-${item.id}">
+                <p class="answer-text">${item.answer}</p>
+                ${codeHtml}
+                ${hookHtml}
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      mainContent.innerHTML = `
+        <section aria-label="${section.title}">
+          <div class="section-header">
+            <div class="section-title-group">
+              <h2>${section.title}</h2>
+              <p class="section-meta">${section.description} (${sectionQuestions.length} questions)</p>
+            </div>
+            <button type="button" id="showAllBtn" class="show-all-btn">
+              ${allShown ? "Hide All Answers" : "Show All Answers"}
+            </button>
+          </div>
+          <div class="cards-list">
+            ${cardsHtml}
+          </div>
+        </section>
+      `;
+
+      // Bind Show/Hide All button
+      document.getElementById("showAllBtn").addEventListener("click", () => {
+        if (allShown) {
+          sectionQuestions.forEach((q) => revealedAnswers.delete(q.id));
+        } else {
+          sectionQuestions.forEach((q) => revealedAnswers.add(q.id));
+        }
+        renderActiveSection();
+      });
+
+      // Bind Individual Toggle Answer buttons
+      mainContent.querySelectorAll(".toggle-answer-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.id);
+          if (revealedAnswers.has(id)) {
+            revealedAnswers.delete(id);
+          } else {
+            revealedAnswers.add(id);
+          }
+          renderActiveSection();
+        });
+      });
+
+      // Bind Copy Code buttons
+      mainContent.querySelectorAll(".copy-code-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = Number(btn.dataset.id);
+          const item = questionsData.find((q) => q.id === id);
+          if (!item || !item.code) return;
+          try {
+            await navigator.clipboard.writeText(item.code);
+            btn.textContent = "Copied!";
+            setTimeout(() => {
+              btn.textContent = "Copy";
+            }, 1500);
+          } catch (_) {
+            btn.textContent = "Failed";
+          }
+        });
+      });
+    }
+
+    // Initialize
+    renderTabs();
+    renderActiveSection();
+  </script>
+</body>
+</html>

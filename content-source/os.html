@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guide 20: Operating Systems — Interview Prep</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f1f5f9;
+      --bg-header: rgba(255, 255, 255, 0.92);
+      --bg-code: #0f172a;
+      --text-code: #e2e8f0;
+      --border-code: #1e293b;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-text: #1e40af;
+      --hook-bg: #fefce8;
+      --hook-border: #eab308;
+      --hook-text: #713f12;
+      --table-stripe: #f8fafc;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-surface: #111827;
+      --bg-surface-alt: #1e293b;
+      --bg-header: rgba(17, 24, 39, 0.92);
+      --bg-code: #020617;
+      --text-code: #e2e8f0;
+      --border-code: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #1f2937;
+      --border-strong: #334155;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-text: #93c5fd;
+      --hook-bg: rgba(234, 179, 8, 0.1);
+      --hook-border: #ca8a04;
+      --hook-text: #fef08a;
+      --table-stripe: #162032;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-header);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem 0.65rem;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--radius-sm);
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.825rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 0.1rem;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.45rem 0.8rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-surface-alt);
+    }
+
+    .tab-btn.active {
+      color: var(--accent-text);
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .main-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3.5rem;
+    }
+
+    .section-panel {
+      display: none;
+    }
+
+    .section-panel.active {
+      display: block;
+    }
+
+    .section-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1.1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .section-heading {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .count-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .section-toggle-btn {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.9rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .section-toggle-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .q-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.2rem;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .q-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .q-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .q-title-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-text);
+      background-color: var(--accent-soft);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 0.18rem 0.5rem;
+      flex-shrink: 0;
+      margin-top: 0.12rem;
+    }
+
+    .q-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 650;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .q-prompt-extra {
+      margin-top: 0.7rem;
+      padding-left: 0.1rem;
+      color: var(--text-secondary);
+      font-size: 0.93rem;
+    }
+
+    .q-prompt-extra p {
+      margin: 0.35rem 0;
+    }
+
+    .toggle-answer-btn {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-text);
+      background-color: var(--accent-soft);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 0.4rem 0.75rem;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-answer-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .toggle-answer-btn[aria-expanded="true"] {
+      color: var(--text-secondary);
+      background-color: var(--bg-surface-alt);
+      border-color: var(--border-strong);
+    }
+
+    .answer-box {
+      margin-top: 0.95rem;
+      padding-top: 0.95rem;
+      border-top: 1px dashed var(--border-strong);
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+    }
+
+    .answer-box[hidden] {
+      display: none;
+    }
+
+    .answer-box p {
+      margin: 0 0 0.6rem;
+    }
+
+    .answer-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .answer-box ul,
+    .answer-box ol {
+      margin: 0.35rem 0 0.7rem;
+      padding-left: 1.35rem;
+    }
+
+    .answer-box li {
+      margin-bottom: 0.3rem;
+    }
+
+    .diagram-block {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      background-color: var(--bg-surface-alt);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.9rem;
+      margin: 0.55rem 0 0.7rem;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.45;
+    }
+
+    .code-wrapper {
+      margin: 0.65rem 0 0.75rem;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-code);
+      border: 1px solid var(--border-code);
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.35rem 0.8rem;
+      background-color: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid var(--border-code);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .copy-code-btn {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 4px;
+      padding: 0.15rem 0.5rem;
+      cursor: pointer;
+    }
+
+    .copy-code-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    pre.code-block {
+      margin: 0;
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--text-code);
+      background-color: var(--bg-code);
+      tab-size: 4;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 0.65rem 0 0.8rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: left;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+    }
+
+    table.data-table th:last-child,
+    table.data-table td:last-child {
+      border-right: none;
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table th {
+      background-color: var(--bg-surface-alt);
+      color: var(--text-primary);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    table.data-table tbody tr:nth-child(even) {
+      background-color: var(--table-stripe);
+    }
+
+    .memory-hook {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      background-color: var(--hook-bg);
+      border-left: 4px solid var(--hook-border);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      color: var(--hook-text);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 640px) {
+      .q-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toggle-answer-btn {
+        align-self: flex-start;
+      }
+
+      .section-toolbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .section-toggle-btn {
+        width: 100%;
+        text-align: center;
+      }
+
+      .q-card {
+        padding: 0.95rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-wrap">
+          <span class="brand-tag">GUIDE 20</span>
+          <h1 class="brand-title">Operating Systems Interview Guide</h1>
+        </div>
+        <button type="button" id="themeToggle" class="theme-btn" aria-label="Toggle color theme">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+      <nav class="nav-tabs" role="tablist" aria-label="Operating Systems Sections">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-section="1">1 Must-Know Core</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-section="2">2 Output-Based/Tricky</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-section="3">3 Practical Problems</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-section="4">4 More Advanced Questions</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="appRoot" class="main-container"></main>
+
+  <script>
+    const SECTIONS_META = [
+      { id: 1, title: "1 Must-Know Core" },
+      { id: 2, title: "2 Output-Based/Tricky" },
+      { id: 3, title: "3 Practical Problems" },
+      { id: 4, title: "4 More Advanced Questions" }
+    ];
+
+    const GUIDE_DATA = [
+      // ==================== SECTION 1: MUST-KNOW CORE ====================
+      {
+        id: "s1-q1",
+        section: 1,
+        badge: "Q1",
+        question: "Operating System kya hota hai?",
+        answerBlocks: [
+          { type: "p", text: "OS user aur hardware ke beech ka interface hai. Ye processes chalata hai, CPU/RAM/files/devices manage karta hai, aur user ko convenient aur efficient environment deta hai." },
+          { type: "hook", text: "💡 OS = hardware ka manager + user ka translator." }
+        ]
+      },
+      {
+        id: "s1-q2",
+        section: 1,
+        badge: "Q2",
+        question: "OS ke main kaam?",
+        answerBlocks: [
+          { type: "p", text: "Process management, memory management, file management, device (I/O) management, CPU scheduling, protection aur security." }
+        ]
+      },
+      {
+        id: "s1-q3",
+        section: 1,
+        badge: "Q3",
+        question: "Kernel kya hai? Monolithic, Micro aur Hybrid me difference?",
+        answerBlocks: [
+          { type: "p", text: "Kernel OS ka core hai. App directly hardware se baat nahi karti: Application → Kernel → Hardware." },
+          {
+            type: "table",
+            headers: ["Feature", "Monolithic", "Microkernel", "Hybrid"],
+            rows: [
+              ["Services", "Sab kernel ke andar", "Sirf scheduling, IPC, basic memory andar; baaki user space me", "Kuch andar, kuch bahar"],
+              ["Speed", "Fast ✅", "Slow (message passing) ❌", "Balanced"],
+              ["Stability", "Ek driver crash = poora OS crash ❌", "Sirf wo service restart hoti hai ✅", "Beech ka"],
+              ["Example", "Linux (mostly)", "Minix, QNX", "Windows NT, macOS"]
+            ]
+          },
+          { type: "hook", text: "💡 Monolithic = sab ek ghar me, Micro = har service alag ghar me, Hybrid = mix. Interview me \"Macro\" nahi, Hybrid kernel bolna." }
+        ]
+      },
+      {
+        id: "s1-q4",
+        section: 1,
+        badge: "Q4",
+        question: "User mode aur Kernel mode kya hain? Dono kyun chahiye?",
+        answerBlocks: [
+          { type: "p", text: "User mode me app restricted hoti hai, direct hardware ya privileged instructions nahi chala sakti. Kernel mode me full access hota hai. Isse ek buggy app poora system nahi gira sakti. Mode bit se switch hota hai (0 = kernel, 1 = user)." }
+        ]
+      },
+      {
+        id: "s1-q5",
+        section: 1,
+        badge: "Q5",
+        question: "System call kya hai?",
+        answerBlocks: [
+          { type: "p", text: "User program ko kernel ki service chahiye ho (file open, process create, memory) to wo system call karta hai. Ye user mode se kernel mode me controlled entry hai. Examples: fork(), exec(), read(), write(), open(), wait(), exit()." }
+        ]
+      },
+      {
+        id: "s1-q6",
+        section: 1,
+        badge: "Q6",
+        question: "Interrupt kya hota hai?",
+        answerBlocks: [
+          { type: "p", text: "Hardware/software ka signal jo CPU ko current kaam rok ke ek handler (ISR) chalane ko bolta hai, phir CPU wahin se resume karta hai. Example: keyboard press, timer interrupt (isi se time-sharing hoti hai)." }
+        ]
+      },
+      {
+        id: "s1-q7",
+        section: 1,
+        badge: "Q7",
+        question: "Program aur Process me difference?",
+        answerBlocks: [
+          { type: "p", text: "Program = disk par pada passive code. Process = program under execution. Ek program ke multiple processes ban sakte hain." }
+        ]
+      },
+      {
+        id: "s1-q8",
+        section: 1,
+        badge: "Q8",
+        question: "Process ki memory me kya-kya hota hai?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Code/Text: compiled instructions",
+              "Data: global aur static variables",
+              "Heap: dynamic memory (new, malloc)",
+              "Stack: function calls, local variables, return address (LIFO)"
+            ]
+          },
+          { type: "p", text: "Pointer stack par ho sakta hai, par new se bana object heap par hota hai." }
+        ]
+      },
+      {
+        id: "s1-q9",
+        section: 1,
+        badge: "Q9",
+        question: "PCB kya hai? Fields?",
+        answerBlocks: [
+          { type: "p", text: "PCB (Process Control Block) = OS ke paas har process ka record: PID, process state, program counter, CPU registers, scheduling info (priority, queue pointers), memory info (page table, base/limit), I/O status (open files, devices), accounting info (CPU time used)." }
+        ]
+      },
+      {
+        id: "s1-q10",
+        section: 1,
+        badge: "Q10",
+        question: "Process states aur life cycle?",
+        answerBlocks: [
+          {
+            type: "diagram",
+            text: "NEW → READY → RUNNING → TERMINATED\n         ↑        ↓\n         └─ WAITING (I/O wait)"
+          },
+          { type: "p", text: "New (ban raha hai), Ready (RAM me, CPU ka wait), Running (CPU par), Waiting/Blocked (I/O ya event ka wait), Terminated (khatam). Running se Ready tab jaata hai jab preempt ho (quantum khatam ya higher priority aaya)." }
+        ]
+      },
+      {
+        id: "s1-q11",
+        section: 1,
+        badge: "Q11",
+        question: "Context switch kya hai? Overhead kyun?",
+        answerBlocks: [
+          { type: "p", text: "CPU ek process/thread se doosre par jaata hai. Purane ka state (PC, registers) PCB me save hota hai aur naye ka load hota hai. Is dauran CPU koi useful instruction nahi chalata, isliye pure overhead hai." }
+        ]
+      },
+      {
+        id: "s1-q12",
+        section: 1,
+        badge: "Q12",
+        question: "Scheduler aur Dispatcher me difference?",
+        answerBlocks: [
+          { type: "p", text: "Scheduler decide karta hai \"kisko CPU milega\". Dispatcher actual handover karta hai: context switch, user mode switch, sahi instruction par jump. Is time ko Dispatch Latency kehte hain." }
+        ]
+      },
+      {
+        id: "s1-q13",
+        section: 1,
+        badge: "Q13",
+        question: "Long, Short aur Medium-term scheduler?",
+        answerBlocks: [
+          {
+            type: "table",
+            headers: ["Aspect", "Long-term (Job)", "Short-term (CPU)", "Medium-term (Swapper)"],
+            rows: [
+              ["Kaam", "Disk se RAM me process laata hai", "Ready queue se CPU ke liye chunta hai", "Process ko swap out/in karta hai"],
+              ["Speed", "Sabse slow", "Sabse fast", "Beech ka"],
+              ["Control", "Degree of multiprogramming", "Next CPU process", "Degree temporarily kam karna"]
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q14",
+        section: 1,
+        badge: "Q14",
+        question: "Process aur Thread me difference?",
+        answerBlocks: [
+          {
+            type: "table",
+            headers: ["Process", "Thread"],
+            rows: [
+              ["Apna address space", "Process ka address space share karta hai"],
+              ["Creation aur switch heavy", "Light"],
+              ["Isolation zyada", "Isolation kam"],
+              ["Communication ke liye IPC", "Shared memory se seedha"],
+              ["Ek crash, doosre safe", "Ek thread ka bug poora process gira sakta hai"]
+            ]
+          },
+          { type: "p", text: "Threads share karte hain code, data, heap, open files. Apna hota hai stack, registers, PC." },
+          { type: "hook", text: "💡 Process = resource container, Thread = us container ke andar execution ka raasta." }
+        ]
+      },
+      {
+        id: "s1-q15",
+        section: 1,
+        badge: "Q15",
+        question: "Har thread ka apna stack kyun?",
+        answerBlocks: [
+          { type: "p", text: "Function calls aur local variables thread-specific hote hain. Do threads same function chalayen to dono ke x alag hone chahiye. Shared stack hota to calls mix ho jaate." }
+        ]
+      },
+      {
+        id: "s1-q16",
+        section: 1,
+        badge: "Q16",
+        question: "PCB vs TCB?",
+        answerBlocks: [
+          { type: "p", text: "PCB process ki info rakhta hai. TCB thread ki: state, PC, registers, stack info. Ek PCB ke neeche multiple TCB ho sakte hain." }
+        ]
+      },
+      {
+        id: "s1-q17",
+        section: 1,
+        badge: "Q17",
+        question: "Multithreading ke advantages?",
+        answerBlocks: [
+          { type: "p", text: "Better responsiveness, resource sharing, economical (naye process se kam overhead), multi-core CPU ka better use." }
+        ]
+      },
+      {
+        id: "s1-q18",
+        section: 1,
+        badge: "Q18",
+        question: "User-level vs Kernel-level threads?",
+        answerBlocks: [
+          { type: "p", text: "User-level threads library manage karti hai. Switch fast hota hai, par ek thread blocking call kare to poora process block ho sakta hai. Kernel-level threads OS manage karta hai. Switch slower hota hai, par ek block ho to doosre chalte hain aur true multi-core parallelism milti hai." }
+        ]
+      },
+      {
+        id: "s1-q19",
+        section: 1,
+        badge: "Q19",
+        question: "Multithreading models (user thread → kernel thread mapping)?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Many-to-One: kai user threads ek kernel thread par. Ek block = sab block, parallelism nahi.",
+              "One-to-One: har user thread ka ek kernel thread. True parallelism, par overhead zyada (Linux, Windows).",
+              "Many-to-Many: M user threads N kernel threads par (N ≤ M). Flexible, implement karna complex."
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q20",
+        section: 1,
+        badge: "Q20",
+        question: "Scheduling ke terms aur formulas?",
+        answerBlocks: [
+          { type: "p", text: "Arrival Time (AT), Burst Time (BT), Completion Time (CT)." },
+          {
+            type: "ul",
+            items: [
+              "TAT = CT − AT",
+              "WT = TAT − BT",
+              "Response Time = pehli baar CPU milne ka time − AT"
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q21",
+        section: 1,
+        badge: "Q21",
+        question: "Preemptive vs Non-preemptive?",
+        answerBlocks: [
+          { type: "p", text: "Non-preemptive me CPU mil gaya to process khatam ya block hone tak nahi chhinta. Preemptive me OS beech me CPU wapas le sakta hai (higher priority, quantum khatam)." }
+        ]
+      },
+      {
+        id: "s1-q22",
+        section: 1,
+        badge: "Q22",
+        question: "FCFS, SJF, SRTF, Priority, RR ek line me?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "FCFS: jo pehle aaya wo pehle. Simple, par convoy effect.",
+              "SJF: chhota burst pehle. Minimum avg WT, par burst pehle se pata hona chahiye.",
+              "SRTF: SJF ka preemptive version.",
+              "Priority: highest priority pehle. Starvation risk, fix = aging.",
+              "Round Robin: har process ko fixed time quantum. Time-sharing ke liye best."
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q23",
+        section: 1,
+        badge: "Q23",
+        question: "Convoy effect?",
+        answerBlocks: [
+          { type: "p", text: "FCFS me ek lamba process aage ho to peeche ke chhote processes sab wait karte hain. Ek slow truck ke peeche poori traffic." }
+        ]
+      },
+      {
+        id: "s1-q24",
+        section: 1,
+        badge: "Q24",
+        question: "Starvation aur Aging?",
+        answerBlocks: [
+          { type: "p", text: "Starvation: process ko bahut der tak resource/CPU nahi milta. Aging: waiting process ki priority dheere-dheere badhana taaki wo eventually chal jaaye." }
+        ]
+      },
+      {
+        id: "s1-q25",
+        section: 1,
+        badge: "Q25",
+        question: "RR me time quantum bahut chhota ya bahut bada ho to?",
+        answerBlocks: [
+          { type: "p", text: "Chhota: context switch zyada, overhead. Bada: FCFS jaisa ho jaata hai, response slow." }
+        ]
+      },
+      {
+        id: "s1-q26",
+        section: 1,
+        badge: "Q26",
+        question: "MLQ vs MLFQ?",
+        answerBlocks: [
+          { type: "p", text: "MLQ me queues category ke hisaab se alag hain (system, interactive, batch). Process permanent queue me rehta hai, neeche wali queue starve ho sakti hai. MLFQ me process queues ke beech move karta hai. Naya process top queue me aata hai, zyada CPU maange to demote hota hai, bahut wait kare to promote (aging). Isse starvation solve hoti hai." }
+        ]
+      },
+      {
+        id: "s1-q27",
+        section: 1,
+        badge: "Q27",
+        question: "IPC ke tareeke?",
+        answerBlocks: [
+          { type: "p", text: "Shared memory (fast, synchronization khud karni padti hai), message passing, pipes, message queues, sockets, signals." }
+        ]
+      },
+      {
+        id: "s1-q28",
+        section: 1,
+        badge: "Q28",
+        question: "Critical section problem aur solution ki conditions?",
+        answerBlocks: [
+          { type: "p", text: "Critical section = wo code jahan shared data access/update hota hai. Race condition tab hoti hai jab result execution order par depend kare. Solution ki conditions:" },
+          {
+            type: "ol",
+            items: [
+              "Mutual Exclusion: ek time par ek hi process andar",
+              "Progress: andar koi nahi hai to decision remainder section wale nahi rok sakte, aur decision indefinitely postpone nahi hoga",
+              "Bounded Waiting: request ke baad entry ke liye wait ki limit ho"
+            ]
+          },
+          { type: "hook", text: "💡 MPB." }
+        ]
+      },
+      {
+        id: "s1-q29",
+        section: 1,
+        badge: "Q29",
+        question: "Mutex vs Semaphore? Semaphore ki definition?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Mutex: lock jo ek hi owner thread acquire/release karta hai. Ek time par ek thread.",
+              "Semaphore: integer S, do atomic operations: wait(S) (P): while(S<=0); S--; aur signal(S) (V): S++;. Binary (0/1) ya counting (N resources). Koi bhi thread signal kar sakta hai."
+            ]
+          },
+          { type: "p", text: "Mutex = bathroom ki chaabi (jisne li wahi wapas karega). Semaphore = parking ke N khaali slots ka counter. Real implementation me busy-wait ki jagah blocked processes ki queue hoti hai." }
+        ]
+      },
+      {
+        id: "s1-q30",
+        section: 1,
+        badge: "Q30",
+        question: "Deadlock kya hai? 4 necessary conditions?",
+        answerBlocks: [
+          { type: "p", text: "Processes ek doosre ke resource ka wait karte hue permanently atak jaate hain. Chaaron ek saath chahiye:" },
+          {
+            type: "ol",
+            items: [
+              "Mutual Exclusion",
+              "Hold and Wait",
+              "No Preemption",
+              "Circular Wait"
+            ]
+          },
+          { type: "hook", text: "💡 MHNC." }
+        ]
+      },
+      {
+        id: "s1-q31",
+        section: 1,
+        badge: "Q31",
+        question: "Deadlock handle kaise karte hain?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Prevention/Avoidance: deadlock hone hi mat do (avoidance me Banker's algorithm)",
+              "Detection and Recovery: hone do, phir pakdo aur fix karo",
+              "Ignore (Ostrich): rare ho to ignore. Windows aur UNIX yahi karte hain."
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q32",
+        section: 1,
+        badge: "Q32",
+        question: "Deadlock detection aur recovery?",
+        answerBlocks: [
+          { type: "p", text: "Detection: single instance resources me Wait-For Graph (cycle = deadlock). Multiple instances me Banker-style detection (Allocation, Request, Available)." },
+          { type: "p", text: "Recovery:" },
+          {
+            type: "ul",
+            items: [
+              "Process termination: saare kill karo, ya ek-ek karke",
+              "Resource preemption: victim chuno, rollback karo, aur starvation rokne ke liye victim counter rakho"
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q33",
+        section: 1,
+        badge: "Q33",
+        question: "Memory management aur goals?",
+        answerBlocks: [
+          { type: "p", text: "OS ka kaam RAM allocate/deallocate karna taaki multiple processes bina conflict ke chalein. Goals: efficient utilization, speed, wastage kam, isolation aur protection." }
+        ]
+      },
+      {
+        id: "s1-q34",
+        section: 1,
+        badge: "Q34",
+        question: "Fixed vs Variable partitioning? Fragmentation?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Fixed: RAM fixed-size blocks me bati hai. Internal fragmentation (block ke andar space waste).",
+              "Variable: process ke size ka partition. External fragmentation (free memory hai par chhote scattered tukdon me)."
+            ]
+          },
+          { type: "p", text: "External fragmentation ka solution: paging ya compaction." }
+        ]
+      },
+      {
+        id: "s1-q35",
+        section: 1,
+        badge: "Q35",
+        question: "First Fit, Best Fit, Worst Fit?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "First Fit: pehla hole jisme fit ho",
+              "Best Fit: jahan sabse kam space bache",
+              "Worst Fit: jahan sabse zyada space bache"
+            ]
+          },
+          { type: "p", text: "First Fit aam taur par fast. Best Fit tiny unusable holes banata hai." }
+        ]
+      },
+      {
+        id: "s1-q36",
+        section: 1,
+        badge: "Q36",
+        question: "Base/Limit registers aur Compaction kya hain?",
+        answerBlocks: [
+          { type: "p", text: "Contiguous allocation me protection ke liye har process ko base (start address) aur limit (size) milta hai. CPU address generate kare to check hota hai address < limit, phir physical = base + address. Limit se bahar jaaye to trap. Compaction me running processes ko ek taraf shift karke free holes ko ek bade hole me jod dete hain. Ye costly hai aur sirf dynamic relocation ho tabhi possible hai." }
+        ]
+      },
+      {
+        id: "s1-q37",
+        section: 1,
+        badge: "Q37",
+        question: "Paging kya hai? Page table kya karta hai?",
+        answerBlocks: [
+          { type: "p", text: "Process pages me aur RAM frames me divide hota hai (page size = frame size). Page kisi bhi free frame me ja sakta hai, to contiguous memory nahi chahiye aur external fragmentation nahi hoti. Page table har process ka page number → frame number mapping hai. CPU logical address deta hai, MMU page table se physical address banata hai." }
+        ]
+      },
+      {
+        id: "s1-q38",
+        section: 1,
+        badge: "Q38",
+        question: "Page table entry me kaun se bits hote hain? Page size ka trade-off?",
+        answerBlocks: [
+          { type: "p", text: "Bits: valid/invalid (page RAM me hai ya nahi), protection (r/w/x), dirty/modified (replace karte waqt disk par likhna padega ya nahi), reference (recently use hua ya nahi)." },
+          { type: "p", text: "Page size trade-off: chhota page → internal fragmentation kam, par page table bada aur zyada faults. Bada page → internal fragmentation zyada, par table chhota aur disk transfer efficient." }
+        ]
+      },
+      {
+        id: "s1-q39",
+        section: 1,
+        badge: "Q39",
+        question: "Logical vs Physical address?",
+        answerBlocks: [
+          { type: "p", text: "Logical/virtual address CPU generate karta hai aur program ko dikhta hai. Physical address RAM ka actual address hai." }
+        ]
+      },
+      {
+        id: "s1-q40",
+        section: 1,
+        badge: "Q40",
+        question: "Virtual memory aur demand paging?",
+        answerBlocks: [
+          { type: "p", text: "Virtual memory disk (swap space) ko RAM ke extension ki tarah use karke RAM se bade programs chalane deti hai. Demand paging me page tabhi RAM me aata hai jab zarurat pade. CPU disk se directly execute nahi karta: Disk → RAM → CPU." }
+        ]
+      },
+      {
+        id: "s1-q41",
+        section: 1,
+        badge: "Q41",
+        question: "Page fault kya hai? Steps?",
+        answerBlocks: [
+          { type: "p", text: "Required page RAM me nahi hai. Steps:" },
+          {
+            type: "ol",
+            items: [
+              "CPU page access karta hai",
+              "Valid bit 0, page fault interrupt",
+              "OS page disk par dhoondhta hai",
+              "Free frame me load karta hai (nahi ho to replace)",
+              "Page table update",
+              "Instruction restart"
+            ]
+          },
+          { type: "p", text: "RAM khaali ho ya full, page present nahi hai to fault hi hai, isliye initial loading ke faults bhi count hote hain." }
+        ]
+      },
+      {
+        id: "s1-q42",
+        section: 1,
+        badge: "Q42",
+        question: "Page replacement algorithms (FIFO, Optimal, LRU)?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "FIFO: sabse purana page nikalo. Simple, par important page bhi nikal sakta hai.",
+              "Optimal: jo future me sabse der baad use hoga wo nikalo. Minimum faults, par future pata nahi, sirf benchmark.",
+              "LRU: jo sabse der se use nahi hua wo nikalo. Practical, par tracking cost."
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q43",
+        section: 1,
+        badge: "Q43",
+        question: "Belady's Anomaly?",
+        answerBlocks: [
+          { type: "p", text: "FIFO me frames badhane par bhi page faults badh sakte hain. String 3 2 1 0 3 2 4 3 2 1 0 4: 3 frames → 9 faults, 4 frames → 10 faults. LRU aur Optimal stack algorithms hain, to unme ye nahi hota." }
+        ]
+      },
+      {
+        id: "s1-q44",
+        section: 1,
+        badge: "Q44",
+        question: "Thrashing?",
+        answerBlocks: [
+          { type: "p", text: "System itna page swapping kare ki actual execution kam ho jaaye. Tab hota hai jab processes ko working set se kam frames milein. Fix: multiprogramming degree kam karo, working set model, page fault frequency control." }
+        ]
+      },
+      {
+        id: "s1-q45",
+        section: 1,
+        badge: "Q45",
+        question: "File allocation methods?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Contiguous: fast access, par external fragmentation aur file grow karna mushkil",
+              "Linked: no external fragmentation, par random access slow",
+              "Indexed: direct access, par index block ka extra space"
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q46",
+        section: 1,
+        badge: "Q46",
+        question: "Free space management, directory structures aur file access methods?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Free space: bitmap (1 bit per block), linked list of free blocks, grouping, counting",
+              "Directory: single-level, two-level, tree (most common), acyclic graph (links ke saath), general graph",
+              "Access methods: sequential (ek ke baad ek), direct/random (kisi bhi block par seedha), indexed (index se)"
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q47",
+        section: 1,
+        badge: "Q47",
+        question: "Disk access time?",
+        answerBlocks: [
+          { type: "p", text: "Access Time = Seek Time + Rotational Latency + Transfer Time. Seek usually dominant hota hai. Response time = access time + queue wait + controller overhead." }
+        ]
+      },
+      {
+        id: "s1-q48",
+        section: 1,
+        badge: "Q48",
+        question: "Disk scheduling algorithms?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "FCFS: queue order me",
+              "SSTF: nearest request pehle, starvation possible",
+              "SCAN (Elevator): ek direction me end tak, phir reverse",
+              "C-SCAN: ek direction me serve, end par jump karke start se",
+              "LOOK: SCAN, par sirf last request tak",
+              "C-LOOK: C-SCAN + LOOK, last request tak jaake doosre end ki nearest request par jump"
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q49",
+        section: 1,
+        badge: "Q49",
+        question: "Real-time OS aur types?",
+        answerBlocks: [
+          { type: "p", text: "Task fixed deadline ke andar complete hona chahiye. Hard RTOS me deadline miss = failure (airbag, pacemaker). Soft RTOS me thoda delay chalta hai (video streaming)." }
+        ]
+      },
+      {
+        id: "s1-q50",
+        section: 1,
+        badge: "Q50",
+        question: "OS ke types?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Batch: similar jobs group me, user interaction nahi",
+              "Multiprogramming: RAM me multiple programs, I/O wait me CPU doosra chalata hai",
+              "Multitasking (time sharing): fast switching",
+              "Multiprocessing: ek se zyada CPU/core",
+              "Multithreading: ek process me multiple threads",
+              "Distributed: kai computers ek system jaise",
+              "Network OS: network par files/printers share",
+              "Embedded: special devices (washing machine, ATM)"
+            ]
+          }
+        ]
+      },
+
+      // ==================== SECTION 2: OUTPUT-BASED / TRICKY ====================
+      {
+        id: "s2-q1",
+        section: 2,
+        badge: "Q1",
+        question: "Kitni baar \"hi\" print hoga?",
+        questionCode: "#include <iostream>\n#include <unistd.h>\nusing namespace std;\n\nint main() {\n    fork();\n    fork();\n    cout << \"hi\\n\";\n}",
+        answerBlocks: [
+          { type: "p", text: "4 baar. n forks se 2^n processes bante hain." }
+        ]
+      },
+      {
+        id: "s2-q2",
+        section: 2,
+        badge: "Q2",
+        question: "Is loop me kitne processes?",
+        questionCode: "#include <unistd.h>\n\nint main() {\n    for (int i = 0; i < 3; i++)\n        fork();\n}",
+        answerBlocks: [
+          { type: "p", text: "8 processes (original + 7 naye). Child bhi loop continue karta hai, isliye 2^3." }
+        ]
+      },
+      {
+        id: "s2-q3",
+        section: 2,
+        badge: "Q3",
+        question: "Kitne processes banenge?",
+        questionCode: "#include <unistd.h>\n\nint main() {\n    if (fork() && fork())\n        fork();\n}",
+        answerBlocks: [
+          { type: "p", text: "4 total. Parent ka pehla fork nonzero deta hai to && aage badhta hai. Doosra fork parent ko nonzero aur child ko 0 deta hai. Teesra fork sirf original parent karta hai. Pehle fork ka child 0 dekh ke short-circuit ho jaata hai." }
+        ]
+      },
+      {
+        id: "s2-q4",
+        section: 2,
+        badge: "Q4",
+        question: "Output kya aayega?",
+        questionCode: "#include <iostream>\n#include <unistd.h>\n#include <sys/wait.h>\nusing namespace std;\n\nint main() {\n    int x = 5;\n    if (fork() == 0) {\n        x++;\n        cout << x << \"\\n\";\n    } else {\n        wait(NULL);\n        cout << x << \"\\n\";\n    }\n}",
+        answerBlocks: [
+          { type: "p", text: "6 phir 5. Child ko parent ki memory ki copy milti hai (copy-on-write), to child ka x++ parent ka x nahi badalta. wait ki wajah se child pehle print karta hai." }
+        ]
+      },
+      {
+        id: "s2-q5",
+        section: 2,
+        badge: "Q5",
+        question: "\"hi\" kitni baar print hoga?",
+        questionCode: "#include <iostream>\n#include <unistd.h>\nusing namespace std;\n\nint main() {\n    cout << \"hi\";\n    fork();\n}",
+        answerBlocks: [
+          { type: "p", text: "2 baar (\"hihi\"). \"hi\" bina newline ke stdout buffer me pada hai, aur fork buffer ki copy bhi child ko de deta hai. Dono process exit par flush karte hain. \"hi\\n\" hota to terminal par line-buffered hone se ek hi baar aata." }
+        ]
+      },
+      {
+        id: "s2-q6",
+        section: 2,
+        badge: "Q6",
+        question: "Fork ke baad child execution kahan se shuru karta hai?",
+        answerBlocks: [
+          { type: "p", text: "fork() call ke theek agli line se. Fork parent ko child ka PID aur child ko 0 return karta hai." }
+        ]
+      },
+      {
+        id: "s2-q7",
+        section: 2,
+        badge: "Q7",
+        question: "Is code me kya galat hai?",
+        questionCode: "#include <iostream>\n#include <thread>\nusing namespace std;\n\nint main() {\n    thread t1([] { cout << \"A\\n\"; });\n    thread t2([] { cout << \"B\\n\"; });\n}",
+        answerBlocks: [
+          { type: "p", text: "join() ya detach() nahi kiya. Joinable thread destroy hone par std::terminate call hota hai aur program crash hota hai. Fix: t1.join(); t2.join();. Output order bhi fixed nahi hota." }
+        ]
+      },
+      {
+        id: "s2-q8",
+        section: 2,
+        badge: "Q8",
+        question: "Counter ka final value kya hoga?",
+        questionCode: "#include <iostream>\n#include <thread>\nusing namespace std;\n\nint counter = 0;\n\nvoid work() {\n    for (int i = 0; i < 100000; i++)\n        counter++;\n}\n\nint main() {\n    thread t1(work), t2(work);\n    t1.join();\n    t2.join();\n    cout << counter << \"\\n\";\n}",
+        answerBlocks: [
+          { type: "p", text: "Expected 200000, par aksar kam aata hai aur har run me alag. counter++ atomic nahi hai (read, add, write), aur do threads same value padh ke overwrite kar dete hain. Race condition. Fix:" },
+          {
+            type: "code",
+            lang: "cpp",
+            code: "mutex m;\n\nvoid work() {\n    for (int i = 0; i < 100000; i++) {\n        lock_guard<mutex> lk(m);\n        counter++;\n    }\n}"
+          },
+          { type: "p", text: "Ya atomic<int> counter, jo simple counter ke liye zyada fast hai." }
+        ]
+      },
+      {
+        id: "s2-q9",
+        section: 2,
+        badge: "Q9",
+        question: "Ye code kab deadlock karega?",
+        questionCode: "mutex a, b;\n\nvoid f1() {\n    lock_guard<mutex> l1(a);\n    lock_guard<mutex> l2(b);\n}\n\nvoid f2() {\n    lock_guard<mutex> l1(b);\n    lock_guard<mutex> l2(a);\n}",
+        answerBlocks: [
+          { type: "p", text: "Jab T1 ne a le liya aur T2 ne b, aur dono doosre ka wait kar rahe hain (circular wait). Fix: dono jagah same lock order, ya scoped_lock lk(a,b);." }
+        ]
+      },
+      {
+        id: "s2-q10",
+        section: 2,
+        badge: "Q10",
+        question: "Zombie vs Orphan?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Zombie: child khatam ho gaya par parent ne wait() nahi kiya. Child ki entry process table me Z state me pad rahi hai.",
+              "Orphan: parent pehle mar gaya aur child chal raha hai. init/systemd (PID 1) adopt kar leta hai, naya PPID 1 dikhta hai."
+            ]
+          },
+          { type: "p", text: "Zombie kill se nahi, parent ke wait() se (ya parent ke marne par) saaf hota hai." }
+        ]
+      },
+      {
+        id: "s2-q11",
+        section: 2,
+        badge: "Q11",
+        question: "FIFO, 3 frames vs 4 frames: 3 2 1 0 3 2 4 3 2 1 0 4?",
+        answerBlocks: [
+          { type: "p", text: "3 frames → 9, 4 frames → 10. Belady's anomaly." }
+        ]
+      },
+      {
+        id: "s2-q12",
+        section: 2,
+        badge: "Q12",
+        question: "Pointer stack par hai ya heap par?",
+        questionCode: "void foo() {\n    int* p = new int(10);\n}",
+        answerBlocks: [
+          { type: "p", text: "p stack par, 10 heap par. foo khatam hone par p chala jaata hai par heap memory free nahi hoti. delete nahi kiya to memory leak. Modern C++ me unique_ptr use karo." }
+        ]
+      },
+      {
+        id: "s2-q13",
+        section: 2,
+        badge: "Q13",
+        question: "Stack overflow kab hota hai?",
+        answerBlocks: [
+          { type: "p", text: "Bahut gehri ya infinite recursion me jab stack apni limit cross kar jaata hai." },
+          {
+            type: "code",
+            lang: "cpp",
+            code: "void f() {\n    f();\n}"
+          },
+          { type: "p", text: "Heap me allocation fail hoti hai (bad_alloc), usse stack overflow nahi kehte." }
+        ]
+      },
+
+      // ==================== SECTION 3: PRACTICAL PROBLEMS ====================
+      {
+        id: "s3-p1",
+        section: 3,
+        badge: "P1",
+        question: "Scheduling: FCFS, SJF, SRTF",
+        questionDetails: "P1(AT 0, BT 5), P2(1, 3), P3(2, 8), P4(3, 6)",
+        answerBlocks: [
+          { type: "p", text: "FCFS: P1(0-5) P2(5-8) P3(8-16) P4(16-22)" },
+          {
+            type: "table",
+            headers: ["Process", "CT", "TAT", "WT"],
+            rows: [
+              ["P1", "5", "5", "0"],
+              ["P2", "8", "7", "4"],
+              ["P3", "16", "14", "6"],
+              ["P4", "22", "19", "13"]
+            ]
+          },
+          { type: "p", text: "Avg WT = 23/4 = 5.75" },
+          { type: "p", text: "SJF (non-preemptive): order P1(0-5) P2(5-8) P4(8-14) P3(14-22). WT: P1=0, P2=4, P3=12, P4=5. Avg = 21/4 = 5.25." },
+          { type: "p", text: "SRTF: t=1 par P2 (3) P1 ke remaining (4) se chhota hai, to preempt. Order P1(0-1) P2(1-4) P1(4-8) P4(8-14) P3(14-22). WT: P1=3, P2=0, P3=12, P4=5. Avg = 20/4 = 5.0. Response time: P1=0, P2=0, P3=12, P4=5." }
+        ]
+      },
+      {
+        id: "s3-p2",
+        section: 3,
+        badge: "P2",
+        question: "Round Robin (sab AT=0)",
+        questionDetails: "TQ=2: P1=5, P2=3, P3=1.",
+        answerBlocks: [
+          { type: "p", text: "P1(0-2) P2(2-4) P3(4-5) P1(5-7) P2(7-8) P1(8-9)" },
+          { type: "p", text: "CT: 9, 8, 5. TAT: 9, 8, 5. WT: 4, 5, 4. Avg WT = 4.33." }
+        ]
+      },
+      {
+        id: "s3-p3",
+        section: 3,
+        badge: "P3",
+        question: "Round Robin with different arrival times",
+        questionDetails: "TQ=2: P1(AT 0, BT 5), P2(1, 3), P3(2, 1).",
+        answerBlocks: [
+          { type: "p", text: "Rule: jo process quantum khatam hone ke same instant par aaye, wo preempted process se pehle queue me jaata hai." },
+          { type: "p", text: "P1(0-2) P2(2-4) P3(4-5) P1(5-7) P2(7-8) P1(8-9)" },
+          { type: "p", text: "CT: P1=9, P2=8, P3=5. TAT: 9, 7, 3. WT: 4, 4, 2. Avg WT = 3.33." },
+          { type: "p", text: "Queue order: t=2 par queue P2, P3, P1, kyunki P3 usi instant aaya." }
+        ]
+      },
+      {
+        id: "s3-p4",
+        section: 3,
+        badge: "P4",
+        question: "Preemptive Priority (chhota number = high priority)",
+        questionDetails: "P1(AT 0, BT 4, pr 2), P2(1, 2, pr 1), P3(2, 3, pr 3).",
+        answerBlocks: [
+          { type: "p", text: "t=1 par P2 (pr 1) aata hai, P1 preempt. P2 chalta hai 1-3. t=2 par P3 aata hai par pr 3 hai to wait." },
+          { type: "p", text: "P1(0-1) P2(1-3) P1(3-6) P3(6-9)" },
+          { type: "p", text: "CT: P1=6, P2=3, P3=9. TAT: 6, 2, 7. WT: 2, 0, 4. Avg WT = 2.0." }
+        ]
+      },
+      {
+        id: "s3-p5",
+        section: 3,
+        badge: "P5",
+        question: "Page replacement: FIFO vs LRU vs Optimal",
+        questionDetails: "String 7 0 1 2 0 3 0 4 2 3 0 3 2, 3 frames.",
+        answerBlocks: [
+          {
+            type: "table",
+            headers: ["Algo", "Faults", "Hits", "Hit ratio"],
+            rows: [
+              ["FIFO", "10", "3", "3/13"],
+              ["LRU", "9", "4", "4/13"],
+              ["Optimal", "7", "6", "6/13"]
+            ]
+          },
+          { type: "p", text: "Hamesha Optimal ≤ LRU, aur FIFO usually sabse kharab." }
+        ]
+      },
+      {
+        id: "s3-p6",
+        section: 3,
+        badge: "P6",
+        question: "Banker's algorithm: safe sequence",
+        questionDetails: "Available = (3,3,2).",
+        questionTable: {
+          headers: ["Process", "Alloc", "Max", "Need"],
+          rows: [
+            ["P0", "0 1 0", "7 5 3", "7 4 3"],
+            ["P1", "2 0 0", "3 2 2", "1 2 2"],
+            ["P2", "3 0 2", "9 0 2", "6 0 0"],
+            ["P3", "2 1 1", "2 2 2", "0 1 1"],
+            ["P4", "0 0 2", "4 3 3", "4 3 1"]
+          ]
+        },
+        answerBlocks: [
+          { type: "p", text: "Need = Max − Alloc. Jiska Need ≤ Available ho use chalao, phir uska Allocation Available me jod do." },
+          { type: "p", text: "P1 → (5,3,2). P3 → (7,4,3). P4 → (7,4,5). P0 → (7,5,5). P2 → (10,5,7)." },
+          { type: "p", text: "Safe sequence: P1 → P3 → P4 → P0 → P2. Ek se zyada valid sequence ho sakti hain." }
+        ]
+      },
+      {
+        id: "s3-p7",
+        section: 3,
+        badge: "P7",
+        question: "Banker's safety check ka code",
+        answerBlocks: [
+          {
+            type: "code",
+            lang: "cpp",
+            code: "void solve() {\n    int n, m;\n    cin >> n >> m;\n    vector<vector<int>> alloc(n, vector<int>(m)), mx(n, vector<int>(m)), need(n, vector<int>(m));\n    vector<int> avail(m);\n    for (auto& r : alloc) for (int& x : r) cin >> x;\n    for (auto& r : mx) for (int& x : r) cin >> x;\n    for (int& x : avail) cin >> x;\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < m; j++)\n            need[i][j] = mx[i][j] - alloc[i][j];\n    vector<bool> done(n, false);\n    vector<int> seq;\n    for (int c = 0; c < n; c++) {\n        bool found = false;\n        for (int i = 0; i < n; i++) {\n            if (done[i]) continue;\n            bool ok = true;\n            for (int j = 0; j < m; j++)\n                if (need[i][j] > avail[j]) { ok = false; break; }\n            if (ok) {\n                for (int j = 0; j < m; j++) avail[j] += alloc[i][j];\n                done[i] = true;\n                seq.push_back(i);\n                found = true;\n                break;\n            }\n        }\n        if (!found) break;\n    }\n    if ((int)seq.size() == n) {\n        cout << \"SAFE\\n\";\n        for (int x : seq) cout << \"P\" << x << \" \";\n        cout << \"\\n\";\n    } else cout << \"UNSAFE\\n\";\n}"
+          },
+          { type: "p", text: "Har round me aisa process dhoondhta hai jiska need available se chhota ho. Na mile to unsafe. Complexity O(n² · m)." }
+        ]
+      },
+      {
+        id: "s3-p8",
+        section: 3,
+        badge: "P8",
+        question: "FIFO aur LRU page faults ka code",
+        answerBlocks: [
+          {
+            type: "code",
+            lang: "cpp",
+            code: "void solve() {\n    int f, n;\n    cin >> f >> n;\n    vector<int> a(n);\n    for (int& x : a) cin >> x;\n    {\n        queue<int> q;\n        set<int> s;\n        int faults = 0;\n        for (int x : a) {\n            if (s.count(x)) continue;\n            faults++;\n            if ((int)s.size() == f) { s.erase(q.front()); q.pop(); }\n            s.insert(x);\n            q.push(x);\n        }\n        cout << \"FIFO \" << faults << \"\\n\";\n    }\n    {\n        list<int> l;\n        unordered_map<int, list<int>::iterator> pos;\n        int faults = 0;\n        for (int x : a) {\n            if (pos.count(x)) l.erase(pos[x]);\n            else {\n                faults++;\n                if ((int)l.size() == f) { pos.erase(l.back()); l.pop_back(); }\n            }\n            l.push_front(x);\n            pos[x] = l.begin();\n        }\n        cout << \"LRU \" << faults << \"\\n\";\n    }\n}"
+          },
+          { type: "p", text: "FIFO me queue + set. LRU me list ka front = most recent, back = least recent, map se O(1) move-to-front." }
+        ]
+      },
+      {
+        id: "s3-p9",
+        section: 3,
+        badge: "P9",
+        question: "Disk scheduling",
+        questionDetails: "Head = 53, requests 98 183 37 122 14 124 65 67, disk 0-199, pehle upar ki taraf.",
+        answerBlocks: [
+          {
+            type: "table",
+            headers: ["Algo", "Calculation", "Total"],
+            rows: [
+              ["FCFS", "45+85+146+85+108+110+59+2", "640"],
+              ["SSTF", "12+2+30+23+84+24+2+59", "236"],
+              ["SCAN", "53→199 = 146, 199→14 = 185", "331"],
+              ["LOOK", "53→183 = 130, 183→14 = 169", "299"],
+              ["C-SCAN", "146 + jump 199 + 0→37 = 37", "382 (jump count na karo to 183)"],
+              ["C-LOOK", "130 + jump 169 + 14→37 = 23", "322 (jump count na karo to 153)"]
+            ]
+          },
+          { type: "p", text: "Question me dekh ki return jump count karna hai ya nahi, dono convention chalte hain." }
+        ]
+      },
+      {
+        id: "s3-p10",
+        section: 3,
+        badge: "P10",
+        question: "Paging address translation",
+        questionDetails: "Page size 4 KB, logical address 13000, page 3 → frame 7.",
+        answerBlocks: [
+          { type: "p", text: "13000 / 4096 = 3, offset = 13000 − 12288 = 712." },
+          { type: "p", text: "Physical = 7 × 4096 + 712 = 29384." },
+          { type: "p", text: "32-bit logical address, 4 KB pages: offset 12 bits, page number 20 bits, to page table me 2²⁰ entries. 4 byte/entry par har process ka table = 4 MB, isi wajah se multi-level paging aati hai." }
+        ]
+      },
+      {
+        id: "s3-p11",
+        section: 3,
+        badge: "P11",
+        question: "Effective Access Time (EAT)",
+        questionDetails: "TLB hit ratio 80%, TLB 20 ns, memory 100 ns.",
+        answerBlocks: [
+          { type: "p", text: "EAT = 0.8 × (20+100) + 0.2 × (20+100+100) = 96 + 44 = 140 ns." },
+          { type: "p", text: "Page fault ke saath: memory 100 ns, fault service 8 ms, p = 1/1000." },
+          { type: "p", text: "EAT = 0.999 × 100 + 0.001 × 8,000,000 ns ≈ 8100 ns, yaani ~81x slowdown." }
+        ]
+      },
+      {
+        id: "s3-p12",
+        section: 3,
+        badge: "P12",
+        question: "Producer-Consumer with semaphores (-std=c++20)",
+        answerBlocks: [
+          {
+            type: "code",
+            lang: "cpp",
+            code: "#include <iostream>\n#include <queue>\n#include <thread>\n#include <mutex>\n#include <semaphore>\nusing namespace std;\n\ncounting_semaphore<5> empty_slots(5);\ncounting_semaphore<5> full_slots(0);\nmutex mtx;\nqueue<int> buf;\n\nvoid producer() {\n    for (int i = 1; i <= 10; i++) {\n        empty_slots.acquire();\n        { lock_guard<mutex> lk(mtx); buf.push(i); }\n        full_slots.release();\n    }\n}\n\nvoid consumer() {\n    for (int i = 1; i <= 10; i++) {\n        full_slots.acquire();\n        int x;\n        { lock_guard<mutex> lk(mtx); x = buf.front(); buf.pop(); }\n        empty_slots.release();\n        cout << x << \" \";\n    }\n}\n\nint main() {\n    thread p(producer), c(consumer);\n    p.join();\n    c.join();\n}"
+          },
+          { type: "p", text: "empty_slots khaali jagah ginta hai, full_slots bhari hui. Buffer full ho to producer block, khaali ho to consumer block. mtx queue ko protect karta hai." },
+          { type: "hook", text: "💡 Semaphores count karte hain, mutex queue ko lock karta hai." }
+        ]
+      },
+
+      // ==================== SECTION 4: MORE ADVANCED QUESTIONS ====================
+      {
+        id: "s4-q1",
+        section: 4,
+        badge: "Q1",
+        question: "Peterson's algorithm?",
+        answerBlocks: [
+          { type: "p", text: "Do processes (i, j) ke liye software solution:" },
+          {
+            type: "code",
+            lang: "cpp",
+            code: "flag[i] = true;\nturn = j;\nwhile (flag[j] && turn == j);\ncritical_section();\nflag[i] = false;"
+          },
+          { type: "p", text: "Pehle \"main ready hoon\" bolta hai, phir doosre ko turn de deta hai. Doosra ready ho aur turn uska ho to wait. Teeno conditions (mutual exclusion, progress, bounded waiting) satisfy hoti hain. Modern CPUs me instruction reordering ki wajah se memory barriers ke bina reliably kaam nahi karta, isliye real systems atomic instructions use karte hain." }
+        ]
+      },
+      {
+        id: "s4-q2",
+        section: 4,
+        badge: "Q2",
+        question: "Test-and-Set aur spinlock?",
+        answerBlocks: [
+          { type: "p", text: "TestAndSet atomic instruction hai jo variable ki purani value return karke use true kar deta hai. Isse lock banta hai: loop me tab tak ghoomo jab tak purani value false na mile. Is busy-wait lock ko spinlock kehte hain. Short critical sections aur multi-core me theek hai (context switch se sasta). Lambe wait me CPU waste hota hai, wahan blocking mutex better." }
+        ]
+      },
+      {
+        id: "s4-q3",
+        section: 4,
+        badge: "Q3",
+        question: "Priority inversion kya hai?",
+        answerBlocks: [
+          { type: "p", text: "Low priority process ke paas lock hai, high priority usi lock ka wait kar raha hai, aur beech wala medium process low ko CPU nahi lene deta. High wala indirectly medium ka wait karta rehta hai. Fix: priority inheritance (low ko temporarily high ki priority). Mars Pathfinder isi bug ke liye famous hai." }
+        ]
+      },
+      {
+        id: "s4-q4",
+        section: 4,
+        badge: "Q4",
+        question: "Classic synchronization problems?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Producer-Consumer (Bounded Buffer): P12 me",
+              "Readers-Writers: multiple readers ek saath, writer akela. Reader preference me writers starve ho sakte hain.",
+              "Dining Philosophers: 5 philosophers, 5 chopsticks. Sabne ek-ek utha liya to deadlock. Fix: max 4 ko baithne do, ya resource ordering, ya dono chopsticks atomically lo."
+            ]
+          }
+        ]
+      },
+      {
+        id: "s4-q5",
+        section: 4,
+        badge: "Q5",
+        question: "Monitors aur condition variables kya hain?",
+        answerBlocks: [
+          { type: "p", text: "Monitor ek high-level construct hai jisme shared data aur uske operations ek saath bandhe hote hain, aur ek time par sirf ek thread monitor ke andar active hota hai (mutual exclusion automatic). Condition variable se thread kisi condition ka wait karta hai aur doosra signal karta hai." },
+          {
+            type: "code",
+            lang: "cpp",
+            code: "mutex m;\ncondition_variable cv;\nqueue<int> q;\n\nvoid consumer() {\n    unique_lock<mutex> lk(m);\n    cv.wait(lk, [] { return !q.empty(); });\n    int x = q.front();\n    q.pop();\n}\n\nvoid producer() {\n    { lock_guard<mutex> lk(m); q.push(1); }\n    cv.notify_one();\n}"
+          },
+          { type: "p", text: "wait lock chhod ke sota hai aur jaagne par lock wapas leta hai. Predicate (lambda) isliye dete hain kyunki spurious wakeup ho sakta hai. Semaphore ke comparison me monitor me signal \"yaad\" nahi rehta, sirf wait karne waale ko jagata hai." }
+        ]
+      },
+      {
+        id: "s4-q6",
+        section: 4,
+        badge: "Q6",
+        question: "Deadlock prevention me chaaron conditions kaise todte hain?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Mutual exclusion: resource ko sharable banao (har resource ke liye possible nahi)",
+              "Hold and wait: saare resources ek saath maango, ya naya maangne se pehle purane chhod do",
+              "No preemption: resource forcefully wapas lo",
+              "Circular wait: resources ko number do aur hamesha badhte order me maango (sabse practical)"
+            ]
+          }
+        ]
+      },
+      {
+        id: "s4-q7",
+        section: 4,
+        badge: "Q7",
+        question: "Prevention vs Avoidance? Safe vs Unsafe state?",
+        answerBlocks: [
+          { type: "p", text: "Prevention condition ko structurally todta hai, to utilization kam ho sakta hai. Avoidance me OS ko advance me max need pata hota hai, aur har request par check karta hai ki system safe state me rahega ya nahi (Banker's)." },
+          {
+            type: "ul",
+            items: [
+              "Safe state: aisi sequence maujood hai jisse sab processes complete ho sakte hain",
+              "Unsafe state: aisi sequence nahi hai",
+              "Deadlock ⊂ Unsafe: deadlock hamesha unsafe state me hota hai, par unsafe state me deadlock hona zaroori nahi. Safe state me deadlock kabhi nahi hota."
+            ]
+          }
+        ]
+      },
+      {
+        id: "s4-q8",
+        section: 4,
+        badge: "Q8",
+        question: "Resource Allocation Graph (RAG)?",
+        answerBlocks: [
+          { type: "p", text: "Nodes: processes aur resource types. Request edge P → R, assignment edge R → P, claim edge (dashed, future request) avoidance me." },
+          {
+            type: "ul",
+            items: [
+              "Cycle nahi → deadlock nahi",
+              "Cycle + single instance resources → deadlock pakka",
+              "Cycle + multiple instances → deadlock sirf possible, pakka nahi"
+            ]
+          },
+          { type: "p", text: "Wait-For Graph isi RAG ka simplified form hai (resource nodes hata ke)." }
+        ]
+      },
+      {
+        id: "s4-q9",
+        section: 4,
+        badge: "Q9",
+        question: "Deadlock vs Livelock vs Starvation?",
+        answerBlocks: [
+          { type: "p", text: "Deadlock me processes blocked hain aur koi progress nahi. Livelock me processes active hain, state badal rahe hain, par kaam nahi ho raha (corridor me do log ek doosre ko raasta dene ke chakkar me left-right hote rehte hain). Starvation me ek process ko baar-baar resource nahi milta jabki system aage badh raha hota hai." }
+        ]
+      },
+      {
+        id: "s4-q10",
+        section: 4,
+        badge: "Q10",
+        question: "Copy-on-write (COW)?",
+        answerBlocks: [
+          { type: "p", text: "fork() ke baad child ko poori memory ki copy nahi milti. Pages shared aur read-only mark hote hain. Koi likhe to tabhi us page ki copy banti hai. fork fast hota hai, aur fork ke turant baad exec ho to copy ki zarurat hi nahi padti." }
+        ]
+      },
+      {
+        id: "s4-q11",
+        section: 4,
+        badge: "Q11",
+        question: "fork() vs exec()?",
+        answerBlocks: [
+          { type: "p", text: "fork() current process ki copy (child) banata hai. exec() current process ke code ko naye program se replace kar deta hai, PID wahi rehta hai. Shell command chalate waqt fork + exec combo use hota hai." }
+        ]
+      },
+      {
+        id: "s4-q12",
+        section: 4,
+        badge: "Q12",
+        question: "TLB kya hai?",
+        answerBlocks: [
+          { type: "p", text: "Paging me har access ke liye pehle page table (memory me) padhna padta hai, to ek access ke liye do memory accesses lagte hain. TLB ek chhota fast hardware cache hai jisme recent page→frame mappings rehte hain. Hit par page table skip. Context switch par TLB flush hota hai (ya ASID tags use hote hain)." }
+        ]
+      },
+      {
+        id: "s4-q13",
+        section: 4,
+        badge: "Q13",
+        question: "Multilevel paging aur inverted page table kyun?",
+        answerBlocks: [
+          { type: "p", text: "Bade address space me single page table bahut bada ho jaata hai (P10 me 4 MB). Multilevel paging page table ko hi pages me tod deta hai aur sirf use ho rahe hisse RAM me rakhta hai. Inverted page table me poore system ke liye ek entry per frame hoti hai, memory bachti hai par lookup slow (hashing se fix)." }
+        ]
+      },
+      {
+        id: "s4-q14",
+        section: 4,
+        badge: "Q14",
+        question: "Paging vs Segmentation?",
+        answerBlocks: [
+          { type: "p", text: "Paging me memory fixed-size pages me divide hoti hai, user ke logical view se independent, internal fragmentation hoti hai. Segmentation me memory logical units (code, stack, heap) me divide hoti hai, sizes variable, external fragmentation hoti hai. Segmentation ka fayda: protection aur sharing logical unit ke hisaab se. Real systems paging ya paged segmentation use karte hain." }
+        ]
+      },
+      {
+        id: "s4-q15",
+        section: 4,
+        badge: "Q15",
+        question: "Working set model?",
+        answerBlocks: [
+          { type: "p", text: "Process ke recent Δ references me jitne distinct pages use hue wo uska working set hai. Har process ko uske working set jitne frames mil jaayein to thrashing nahi hoti. Total working sets RAM se zyada ho to kuch processes ko swap out karna padta hai." }
+        ]
+      },
+      {
+        id: "s4-q16",
+        section: 4,
+        badge: "Q16",
+        question: "LRU ki approximations?",
+        answerBlocks: [
+          { type: "p", text: "Exact LRU ke liye counter ya stack (doubly linked list + hashmap, jaise P8) chahiye, par har access par update mehnga hai. Practical approximations: Second Chance / Clock (reference bit 1 ho to 0 karke aage badho, 0 ho to replace) aur NRU (reference aur modified bit ke classes)." }
+        ]
+      },
+      {
+        id: "s4-q17",
+        section: 4,
+        badge: "Q17",
+        question: "Global vs Local page replacement?",
+        answerBlocks: [
+          { type: "p", text: "Local: process sirf apne frames me se victim chunta hai. Global: kisi bhi process ka frame le sakta hai. Global se utilization achha hota hai par ek process doosre ka behaviour affect kar sakta hai." }
+        ]
+      },
+      {
+        id: "s4-q18",
+        section: 4,
+        badge: "Q18",
+        question: "Cache aur memory hierarchy?",
+        answerBlocks: [
+          { type: "p", text: "Speed order me: Registers → L1/L2/L3 Cache → RAM → SSD/HDD. Upar jaate hue speed badhti hai, size kam hota hai, cost badhti hai. Cache locality of reference (temporal aur spatial) par chalta hai: jo data abhi use hua wo phir use hoga, aur uske paas ka data bhi." }
+        ]
+      },
+      {
+        id: "s4-q19",
+        section: 4,
+        badge: "Q19",
+        question: "Hard link vs Soft link?",
+        answerBlocks: [
+          { type: "p", text: "Hard link ek hi inode ka doosra naam hai. Original delete karo to bhi data rehta hai jab tak link count 0 na ho, aur ye filesystem ke bahar kaam nahi karta. Soft link ek alag file hai jisme path likha hota hai. Original delete ho to link toot jaata hai (dangling), par alag filesystems me kaam karta hai." }
+        ]
+      },
+      {
+        id: "s4-q20",
+        section: 4,
+        badge: "Q20",
+        question: "Inode kya hota hai?",
+        answerBlocks: [
+          { type: "p", text: "Unix me har file ka inode metadata rakhta hai: size, permissions, owner, timestamps, aur data blocks ke pointers (direct, indirect, double indirect). File ka naam inode me nahi, directory entry me hota hai." }
+        ]
+      },
+      {
+        id: "s4-q21",
+        section: 4,
+        badge: "Q21",
+        question: "Journaling file system?",
+        answerBlocks: [
+          { type: "p", text: "Actual change se pehle OS ek journal (log) me likhta hai ki kya karne wala hai. Beech me crash ho jaaye to reboot par journal replay karke consistent state mil jaati hai, poori disk scan (fsck) nahi karni padti. Examples: ext4, NTFS." }
+        ]
+      },
+      {
+        id: "s4-q22",
+        section: 4,
+        badge: "Q22",
+        question: "RAID levels?",
+        answerBlocks: [
+          { type: "p", text: "Multiple disks ek logical disk ki tarah. Sab levels redundancy nahi dete." },
+          {
+            type: "ul",
+            items: [
+              "RAID 0: striping, speed badhti hai, redundancy nahi",
+              "RAID 1: mirroring",
+              "RAID 5: striping + parity, ek disk failure tolerate",
+              "RAID 10: mirroring + striping"
+            ]
+          }
+        ]
+      },
+      {
+        id: "s4-q23",
+        section: 4,
+        badge: "Q23",
+        question: "Spooling vs Buffering?",
+        answerBlocks: [
+          { type: "p", text: "Spooling jobs ko queue me rakhta hai aur device ko ek-ek karke deta hai (printer queue). Buffering data ko temporary memory me rakhta hai taaki producer aur consumer ki speed ka gap manage ho." }
+        ]
+      },
+      {
+        id: "s4-q24",
+        section: 4,
+        badge: "Q24",
+        question: "Polling, Interrupt aur DMA?",
+        answerBlocks: [
+          { type: "p", text: "Polling me CPU baar-baar device status check karta hai (CPU waste). Interrupt me device khud CPU ko bataata hai. DMA me bada data transfer DMA controller seedha memory se karta hai, CPU sirf shuru aur khatam par involve hota hai." }
+        ]
+      },
+      {
+        id: "s4-q25",
+        section: 4,
+        badge: "Q25",
+        question: "Boot process?",
+        answerBlocks: [
+          { type: "p", text: "Power on → BIOS/UEFI hardware check (POST) → bootloader (jaise GRUB) → kernel RAM me load → kernel initialize → pehla user process init/systemd (PID 1) start." }
+        ]
+      },
+      {
+        id: "s4-q26",
+        section: 4,
+        badge: "Q26",
+        question: "Thread pool kyun?",
+        answerBlocks: [
+          { type: "p", text: "Har request par naya thread banana-todna mehnga hai, aur unlimited threads system overload karte hain. Thread pool me fixed threads pehle se bane hote hain aur queue se tasks uthate hain. Overhead kam aur resource usage controlled." }
+        ]
+      },
+      {
+        id: "s4-q27",
+        section: 4,
+        badge: "Q27",
+        question: "Thread-safe vs Re-entrant?",
+        answerBlocks: [
+          { type: "p", text: "Thread-safe code multiple threads se call hone par bhi sahi chalta hai (locks se bhi ho sakta hai). Re-entrant function shared/global state use hi nahi karta, beech me interrupt hone par bhi safe. Har re-entrant function thread-safe hota hai, par ulta zaroori nahi." }
+        ]
+      },
+      {
+        id: "s4-q28",
+        section: 4,
+        badge: "Q28",
+        question: "Multi-core par multithreading ka fayda hamesha milta hai?",
+        answerBlocks: [
+          { type: "p", text: "Nahi. Threads shared data ke lock par ladte hain to contention se speed kam ho sakti hai. Amdahl's law: program ka serial hissa speedup ko limit karta hai." }
+        ]
+      },
+      {
+        id: "s4-q29",
+        section: 4,
+        badge: "Q29",
+        question: "Concurrency vs Parallelism?",
+        answerBlocks: [
+          { type: "p", text: "Concurrency: kai kaam ek saath handle karna (single core par time-slicing se bhi). Parallelism: kai kaam literally ek hi time par chalna (multiple cores chahiye)." },
+          { type: "hook", text: "💡 Ek chef do dishes ke beech switch kare = concurrency. Do chefs alag dishes banayein = parallelism." }
+        ]
+      },
+      {
+        id: "s4-q30",
+        section: 4,
+        badge: "Q30",
+        question: "Memory-mapped files (mmap)?",
+        answerBlocks: [
+          { type: "p", text: "File ko process ke virtual address space me map kar dete hain. File ko memory ki tarah access karte ho aur OS demand paging se zarurat ke pages hi load karta hai. Bade files aur shared memory IPC ke liye useful." }
+        ]
+      },
+      {
+        id: "s4-q31",
+        section: 4,
+        badge: "Q31",
+        question: "Stack vs Heap?",
+        answerBlocks: [
+          {
+            type: "table",
+            headers: ["Aspect", "Stack", "Heap"],
+            rows: [
+              ["Kaun manage karta hai", "Compiler/runtime automatic", "Programmer (new/delete)"],
+              ["Speed", "Fast", "Slower"],
+              ["Size", "Chhota, fixed limit", "Bada, flexible"],
+              ["Lifetime", "Function khatam = khatam", "Free hone tak"],
+              ["Fragmentation", "Nahi", "Ho sakti hai"],
+              ["Threads me", "Har thread ka apna", "Process ke saare threads share"],
+              ["Failure", "Stack overflow", "Memory leak, allocation fail"]
+            ]
+          }
+        ]
+      },
+      {
+        id: "s4-q32",
+        section: 4,
+        badge: "Q32",
+        question: "Real-life: server pe CPU 100% hai par throughput kam. OS ke angle se kya check karoge?",
+        answerBlocks: [
+          { type: "p", text: "Context switches bahut zyada to nahi (bahut saare threads), lock contention ya spinlocks me CPU waste, thrashing (RAM kam, swap zyada), I/O wait ya blocked processes, runaway process ya infinite loop. Tools: top, vmstat, iostat, strace (detail Linux guide 18 me)." }
+        ]
+      }
+    ];
+
+    (function initApp() {
+      const rootEl = document.getElementById("appRoot");
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const themeToggleBtn = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function createCodeElement(codeText, lang) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "code-wrapper";
+
+        const header = document.createElement("div");
+        header.className = "code-header";
+
+        const langSpan = document.createElement("span");
+        langSpan.textContent = lang || "code";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "copy-code-btn";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(codeText).then(() => {
+              copyBtn.textContent = "Copied";
+              setTimeout(() => {
+                copyBtn.textContent = "Copy";
+              }, 1500);
+            });
+          }
+        });
+
+        header.appendChild(langSpan);
+        header.appendChild(copyBtn);
+
+        const pre = document.createElement("pre");
+        pre.className = "code-block";
+
+        const code = document.createElement("code");
+        code.textContent = codeText;
+
+        pre.appendChild(code);
+        wrapper.appendChild(header);
+        wrapper.appendChild(pre);
+        return wrapper;
+      }
+
+      function createTableElement(headers, rows) {
+        const wrap = document.createElement("div");
+        wrap.className = "table-wrap";
+
+        const table = document.createElement("table");
+        table.className = "data-table";
+
+        const thead = document.createElement("thead");
+        const headRow = document.createElement("tr");
+        headers.forEach((h) => {
+          const th = document.createElement("th");
+          th.textContent = h;
+          headRow.appendChild(th);
+        });
+        thead.appendChild(headRow);
+
+        const tbody = document.createElement("tbody");
+        rows.forEach((r) => {
+          const tr = document.createElement("tr");
+          r.forEach((cell) => {
+            const td = document.createElement("td");
+            td.textContent = cell;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+
+        table.appendChild(thead);
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        return wrap;
+      }
+
+      function renderBlock(block) {
+        if (block.type === "p") {
+          const p = document.createElement("p");
+          p.textContent = block.text;
+          return p;
+        }
+        if (block.type === "ul" || block.type === "ol") {
+          const list = document.createElement(block.type);
+          block.items.forEach((itemText) => {
+            const li = document.createElement("li");
+            li.textContent = itemText;
+            list.appendChild(li);
+          });
+          return list;
+        }
+        if (block.type === "diagram") {
+          const div = document.createElement("div");
+          div.className = "diagram-block";
+          div.textContent = block.text;
+          return div;
+        }
+        if (block.type === "table") {
+          return createTableElement(block.headers, block.rows);
+        }
+        if (block.type === "code") {
+          return createCodeElement(block.code, block.lang);
+        }
+        if (block.type === "hook") {
+          const hook = document.createElement("div");
+          hook.className = "memory-hook";
+          hook.textContent = block.text;
+          return hook;
+        }
+        return document.createTextNode("");
+      }
+
+      function syncSectionToggleState(sectionPanel) {
+        const sectionBtn = sectionPanel.querySelector(".section-toggle-btn");
+        const answerBoxes = sectionPanel.querySelectorAll(".answer-box");
+        const allOpen = Array.from(answerBoxes).every((box) => !box.hidden);
+        sectionBtn.dataset.allOpen = allOpen ? "true" : "false";
+        sectionBtn.textContent = allOpen
+          ? "Hide All Answers in this Section"
+          : "Show All Answers in this Section";
+      }
+
+      function renderSections() {
+        SECTIONS_META.forEach((sec, idx) => {
+          const items = GUIDE_DATA.filter((item) => item.section === sec.id);
+
+          const panel = document.createElement("section");
+          panel.className = idx === 0 ? "section-panel active" : "section-panel";
+          panel.id = `section-${sec.id}`;
+          panel.setAttribute("role", "tabpanel");
+
+          const toolbar = document.createElement("div");
+          toolbar.className = "section-toolbar";
+
+          const meta = document.createElement("div");
+          meta.className = "section-meta";
+
+          const heading = document.createElement("h2");
+          heading.className = "section-heading";
+          heading.textContent = sec.title;
+
+          const countPill = document.createElement("span");
+          countPill.className = "count-pill";
+          countPill.textContent = `${items.length} Questions`;
+
+          meta.appendChild(heading);
+          meta.appendChild(countPill);
+
+          const showAllBtn = document.createElement("button");
+          showAllBtn.type = "button";
+          showAllBtn.className = "section-toggle-btn";
+          showAllBtn.dataset.allOpen = "false";
+          showAllBtn.textContent = "Show All Answers in this Section";
+
+          showAllBtn.addEventListener("click", () => {
+            const shouldOpen = showAllBtn.dataset.allOpen !== "true";
+            const cards = panel.querySelectorAll(".q-card");
+            cards.forEach((card) => {
+              const ansBox = card.querySelector(".answer-box");
+              const toggleBtn = card.querySelector(".toggle-answer-btn");
+              ansBox.hidden = !shouldOpen;
+              toggleBtn.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+              toggleBtn.textContent = shouldOpen ? "Hide Answer" : "Show Answer";
+            });
+            syncSectionToggleState(panel);
+          });
+
+          toolbar.appendChild(meta);
+          toolbar.appendChild(showAllBtn);
+
+          const cardsList = document.createElement("div");
+          cardsList.className = "cards-list";
+
+          items.forEach((item) => {
+            const card = document.createElement("article");
+            card.className = "q-card";
+            card.id = item.id;
+
+            const qHeader = document.createElement("div");
+            qHeader.className = "q-header";
+
+            const qTitleWrap = document.createElement("div");
+            qTitleWrap.className = "q-title-wrap";
+
+            const badge = document.createElement("span");
+            badge.className = "q-badge";
+            badge.textContent = item.badge;
+
+            const qTitle = document.createElement("h3");
+            qTitle.className = "q-title";
+            qTitle.textContent = item.question;
+
+            qTitleWrap.appendChild(badge);
+            qTitleWrap.appendChild(qTitle);
+
+            const toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className = "toggle-answer-btn";
+            toggleBtn.setAttribute("aria-expanded", "false");
+            toggleBtn.textContent = "Show Answer";
+
+            qHeader.appendChild(qTitleWrap);
+            qHeader.appendChild(toggleBtn);
+            card.appendChild(qHeader);
+
+            if (item.questionDetails || item.questionCode || item.questionTable) {
+              const extra = document.createElement("div");
+              extra.className = "q-prompt-extra";
+              if (item.questionDetails) {
+                const p = document.createElement("p");
+                p.textContent = item.questionDetails;
+                extra.appendChild(p);
+              }
+              if (item.questionTable) {
+                extra.appendChild(
+                  createTableElement(item.questionTable.headers, item.questionTable.rows)
+                );
+              }
+              if (item.questionCode) {
+                extra.appendChild(createCodeElement(item.questionCode, "cpp"));
+              }
+              card.appendChild(extra);
+            }
+
+            const answerBox = document.createElement("div");
+            answerBox.className = "answer-box";
+            answerBox.hidden = true;
+
+            item.answerBlocks.forEach((block) => {
+              answerBox.appendChild(renderBlock(block));
+            });
+
+            toggleBtn.addEventListener("click", () => {
+              const isHidden = answerBox.hidden;
+              answerBox.hidden = !isHidden;
+              toggleBtn.setAttribute("aria-expanded", isHidden ? "true" : "false");
+              toggleBtn.textContent = isHidden ? "Hide Answer" : "Show Answer";
+              syncSectionToggleState(panel);
+            });
+
+            card.appendChild(answerBox);
+            cardsList.appendChild(card);
+          });
+
+          panel.appendChild(toolbar);
+          panel.appendChild(cardsList);
+          rootEl.appendChild(panel);
+        });
+      }
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetSection = btn.dataset.section;
+
+          tabButtons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+
+          document.querySelectorAll(".section-panel").forEach((panel) => {
+            panel.classList.toggle("active", panel.id === `section-${targetSection}`);
+          });
+
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        if (theme === "dark") {
+          themeIcon.textContent = "☀️";
+          themeLabel.textContent = "Light";
+        } else {
+          themeIcon.textContent = "🌙";
+          themeLabel.textContent = "Dark";
+        }
+      }
+
+      let currentTheme = systemDarkQuery.matches ? "dark" : "light";
+      applyTheme(currentTheme);
+
+      systemDarkQuery.addEventListener("change", (e) => {
+        if (!document.documentElement.dataset.userOverridden) {
+          currentTheme = e.matches ? "dark" : "light";
+          applyTheme(currentTheme);
+        }
+      });
+
+      themeToggleBtn.addEventListener("click", () => {
+        document.documentElement.dataset.userOverridden = "true";
+        currentTheme = currentTheme === "dark" ? "light" : "dark";
+        applyTheme(currentTheme);
+      });
+
+      renderSections();
+    })();
+  </script>
+</body>
+</html>

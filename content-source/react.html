@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>React Interview Guide</title>
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --text: #212529;
+    --card-bg: #ffffff;
+    --border: #dee2e6;
+    --primary: #0d6efd;
+    --primary-hover: #0b5ed7;
+    --code-bg: #f1f3f5;
+    --tab-bg: #e9ecef;
+    --tab-active: #ffffff;
+  }
+  [data-theme="dark"] {
+    --bg: #121212;
+    --text: #e0e0e0;
+    --card-bg: #1e1e1e;
+    --border: #333333;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --code-bg: #2d2d2d;
+    --tab-bg: #252525;
+    --tab-active: #1e1e1e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    transition: background 0.3s, color 0.3s;
+  }
+  header {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  h1 { font-size: 1.25rem; }
+  .theme-toggle {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    gap: 0.5rem;
+    max-width: 900px;
+    margin: 1rem auto 0;
+    padding: 0 1rem;
+  }
+  .tab {
+    padding: 0.6rem 1rem;
+    background: var(--tab-bg);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    white-space: nowrap;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+  .tab.active {
+    background: var(--tab-active);
+    font-weight: 600;
+    border-bottom: 2px solid var(--tab-active);
+    margin-bottom: -1px;
+  }
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+  }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .show-all-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .show-all-btn:hover { background: var(--primary-hover); }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .question {
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+  }
+  .answer {
+    display: none;
+    margin-top: 0.75rem;
+    white-space: pre-wrap;
+  }
+  .answer.visible { display: block; }
+  .toggle-btn {
+    background: transparent;
+    border: 1px solid var(--primary);
+    color: var(--primary);
+    padding: 0.3rem 0.8rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+  }
+  .toggle-btn:hover { background: var(--primary); color: white; }
+  pre {
+    background: var(--code-bg);
+    padding: 1rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 0.75rem 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  code { font-family: "SFMono-Regular", Consolas, monospace; }
+  .hook {
+    display: inline-block;
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--primary);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <h1>React Interview Guide</h1>
+    <button class="theme-toggle" id="themeToggle">Toggle Theme</button>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</header>
+<main id="content"></main>
+
+<script>
+const guideData = [
+  {
+    id: 'core',
+    title: '1. Must-Know Core',
+    questions: [
+      {
+        q: 'What is React and how does the Virtual DOM work?',
+        a: 'React is a JS library for building UIs. The Virtual DOM is a lightweight JS copy of the Real DOM. When state changes, React creates a new Virtual DOM, compares it with the old one (diffing), and only updates the changed parts in the Real DOM (reconciliation). This makes updates fast.\n\n💡 Memory hook: Virtual DOM is the blueprint, Real DOM is the building.'
+      },
+      {
+        q: 'What is JSX and how is it transformed?',
+        a: 'JSX is syntax sugar that lets you write HTML-like code in JS. It is not valid JS, so tools like Babel transform it into `React.createElement()` calls, which return plain JS objects (React elements).\n\n💡 Memory hook: JSX is just JavaScript wearing an HTML mask.',
+        code: `const element = <h1>Hello</h1>;\n\n// Transforms to:\nconst element = React.createElement('h1', null, 'Hello');`
+      },
+      {
+        q: 'What is the difference between state and props?',
+        a: 'Props are arguments passed from a parent to a child component. They are read-only. State is internal data managed by the component itself, which can change over time and trigger re-renders.\n\n💡 Memory hook: Props are like genes from parents; State is like your mood, it changes internally.'
+      },
+      {
+        q: 'What are React Hooks and why were they introduced?',
+        a: 'Hooks are functions that let you use state and lifecycle features in functional components. They were introduced to avoid the complexity of classes, allow reusing stateful logic without HOCs or render props, and keep related logic together.\n\n💡 Memory hook: Hooks let functional components grow a brain (state) and a memory (effects).'
+      },
+      {
+        q: 'Explain useState and useEffect.',
+        a: '`useState` adds local state to a functional component. It returns the current state and a function to update it.\n\n`useEffect` handles side effects (fetching, subscriptions, DOM mutations). It runs after render. The dependency array controls when it re-runs: empty array means run once on mount, specific variables mean run when they change.\n\n💡 Memory hook: useEffect is the "after-party" of rendering.',
+        code: `const [count, setCount] = useState(0);\n\nuseEffect(() => {\n  document.title = \`Count: \${count}\`;\n}, [count]);`
+      },
+      {
+        q: 'What are keys in React and why not use array index?',
+        a: 'Keys are unique identifiers for list items. They help React track which items changed, added, or removed during reconciliation. Using array index as a key causes bugs if the list can be reordered, filtered, or inserted at the beginning, because the index no longer maps to the same data.\n\n💡 Memory hook: Keys are name tags in a classroom; without them, the teacher gets confused when students switch seats.'
+      },
+      {
+        q: 'What is prop drilling and how do you solve it?',
+        a: 'Prop drilling is passing props through multiple layers of components that do not need the data, just to reach a deeply nested child. It is solved by using the Context API, state management libraries, or component composition (passing components as children).\n\n💡 Memory hook: Prop drilling is passing a message through 10 people; Context is just shouting it in the room.'
+      },
+      {
+        q: 'Controlled vs Uncontrolled components?',
+        a: 'Controlled: React controls the form input value via state. The input is a "single source of truth".\nUncontrolled: The DOM handles the form data itself. You access the value using a ref when needed.\n\n💡 Memory hook: Controlled is driving with hands on the wheel; Uncontrolled is setting cruise control and letting the car handle it.',
+        code: `// Controlled\n<input value={name} onChange={e => setName(e.target.value)} />\n\n// Uncontrolled\nconst inputRef = useRef();\n<input ref={inputRef} />`
+      },
+      {
+        q: 'Difference between an Element and a Component?',
+        a: 'An Element is a plain JS object describing what to render on screen (created by JSX or `createElement`). It is immutable.\nA Component is a function or class that takes props and returns a React Element. It is the blueprint.\n\n💡 Memory hook: Element is the house; Component is the architect.'
+      },
+      {
+        q: 'How do you pass data from child to parent?',
+        a: 'Pass a callback function from the parent to the child via props. The child calls this function with the data as an argument when an event occurs.\n\n💡 Memory hook: The parent gives the child a walkie-talkie (callback) to report back.',
+        code: `function Parent() {\n  const handleData = (data) => console.log(data);\n  return <Child onSend={handleData} />;\n}\n\nfunction Child({ onSend }) {\n  return <button onClick={() => onSend('hello')}>Send</button>;\n}`
+      },
+      {
+        q: 'What is React.Fragment and why use it?',
+        a: 'React.Fragment lets you group multiple elements without adding an extra DOM node. It is useful when a component needs to return multiple siblings but you do not want to wrap them in a div.\n\n💡 Memory hook: Fragment is an invisible wrapper; it holds things together but does not show up.',
+        code: `// Without Fragment (extra div in DOM)\nreturn (\n  <div>\n    <h1>Title</h1>\n    <p>Content</p>\n  </div>\n);\n\n// With Fragment (no extra DOM node)\nreturn (\n  <>\n    <h1>Title</h1>\n    <p>Content</p>\n  </>\n);`
+      },
+      {
+        q: 'What are Synthetic Events in React?',
+        a: 'React wraps native browser events in SyntheticEvent objects. They provide a cross-browser compatible API and are pooled for performance (reused after the event handler runs). They behave like native events but work consistently across browsers.\n\n💡 Memory hook: SyntheticEvent is React\'s universal translator for browser events.'
+      },
+      {
+        q: 'What is forwardRef and when do you use it?',
+        a: '`forwardRef` lets a parent component pass a ref to a child component. By default, refs cannot pass through components. `forwardRef` exposes the child\'s DOM node or instance to the parent. Useful for focusing inputs, measuring elements, or integrating with third-party libraries.\n\n💡 Memory hook: forwardRef is like giving someone a direct line to your internal wiring.',
+        code: `const Input = forwardRef((props, ref) => {\n  return <input ref={ref} {...props} />;\n});\n\nfunction Parent() {\n  const inputRef = useRef();\n  return <Input ref={inputRef} />;\n}`
+      },
+      {
+        q: 'What are React Portals?',
+        a: 'Portals let you render a component\'s children into a DOM node outside the parent component\'s hierarchy. Useful for modals, tooltips, and popups that need to escape CSS overflow or z-index stacking contexts.\n\n💡 Memory hook: Portals are teleportation; the component lives in one place but renders in another.',
+        code: `import { createPortal } from 'react-dom';\n\nfunction Modal({ children }) {\n  return createPortal(\n    <div className="modal">{children}</div>,\n    document.getElementById('modal-root')\n  );\n}`
+      },
+      {
+        q: 'What is "lifting state up"?',
+        a: 'When multiple components need to share the same state, you move (lift) that state to their closest common ancestor. The ancestor manages the state and passes it down as props, along with callbacks to update it.\n\n💡 Memory hook: Lifting state up is like moving a shared document to a cloud folder everyone can access.',
+        code: `function Parent() {\n  const [value, setValue] = useState('');\n  return (\n    <>\n      <InputA value={value} onChange={setValue} />\n      <DisplayB value={value} />\n    </>\n  );\n}`
+      },
+      {
+        q: 'Class component lifecycle methods (brief overview)?',
+        a: 'Mounting: `constructor` -> `render` -> `componentDidMount`\nUpdating: `render` -> `componentDidUpdate`\nUnmounting: `componentWillUnmount`\n\n`componentDidMount` runs once after initial render (good for fetching). `componentDidUpdate` runs after every update (compare prev/next props). `componentWillUnmount` runs before removal (cleanup).\n\n💡 Memory hook: Lifecycle methods are the birth, life, and death of a component.'
+      }
+    ]
+  },
+  {
+    id: 'tricky',
+    title: '2. Output-Based & Tricky',
+    questions: [
+      {
+        q: 'Output: Multiple setState calls in one event handler.',
+        a: 'Output: Clicking the button shows 1, not 2.\n\nReact automatically batches state updates inside event handlers. It waits until all updates in the handler are done, then re-renders once with the final state. Both `setCount(count + 1)` use the same initial `count` value.\n\n💡 Memory hook: React puts state updates in a bucket and pours them out all at once.',
+        code: `function Counter() {\n  const [count, setCount] = useState(0);\n  const handleClick = () => {\n    setCount(count + 1);\n    setCount(count + 1);\n  };\n  return <button onClick={handleClick}>{count}</button>;\n}`
+      },
+      {
+        q: 'Output: Stale closure in useEffect with setInterval.',
+        a: 'Output: The timer shows 1 and stops updating.\n\nThe `count` inside `setInterval` is trapped in the closure of the initial render (where count is 0). It never sees the updated count. Fix: use the functional update form `setCount(prev => prev + 1)`.\n\n💡 Memory hook: Stale closure is like reading yesterday\'s newspaper and thinking it\'s today\'s news.',
+        code: `function Timer() {\n  const [count, setCount] = useState(0);\n  useEffect(() => {\n    const id = setInterval(() => {\n      setCount(count + 1);\n    }, 1000);\n    return () => clearInterval(id);\n  }, []);\n  return <h1>{count}</h1>;\n}`
+      },
+      {
+        q: 'Output: Conditional rendering with && and falsy values.',
+        a: 'Output: If `items` is empty, it renders the number `0` on the screen.\n\nThe expression `0 && <Component />` evaluates to `0`. React renders numbers, so it shows 0. Fix: use `items.length > 0 && ...` or a ternary operator.\n\n💡 Memory hook: Zero is a number, and React will happily paint it on the screen.',
+        code: `function List({ items }) {\n  return (\n    <div>\n      {items.length && items.map(i => <span key={i}>{i}</span>)}\n    </div>\n  );\n}`
+      },
+      {
+        q: 'What is the render order of Parent and Child components?',
+        a: 'Render phase: Parent renders -> Child renders.\nCommit phase (Effects): Child useEffect runs -> Parent useEffect runs.\n\nReact builds the tree from top to bottom, but runs effects from bottom to top so children are ready before parents.\n\n💡 Memory hook: Parents build the house, kids move in, kids unpack, then parents unpack.'
+      },
+      {
+        q: 'Output: useRef vs useState when updating and reading immediately.',
+        a: 'Output: Clicking logs `0, 1`.\n\nState updates are asynchronous and batched. The `state` variable in the current render scope remains 0 until the next render. `ref.current` updates synchronously and is immediately available.\n\n💡 Memory hook: State is a scheduled flight; Ref is a teleport.',
+        code: `function Test() {\n  const [state, setState] = useState(0);\n  const ref = useRef(0);\n  const update = () => {\n    setState(1);\n    ref.current = 1;\n    console.log(state, ref.current);\n  };\n  return <button onClick={update}>Click</button>;\n}`
+      },
+      {
+        q: 'Why does my component render twice in development mode?',
+        a: 'React StrictMode intentionally double-invokes components, effects, and state initializers in development to help find impure functions and side effects. It does not happen in production builds.\n\n💡 Memory hook: StrictMode is a stress test for your components.'
+      },
+      {
+        q: 'Output: Object in useEffect dependency array.',
+        a: 'Output: The effect runs on every render, causing an infinite loop if the effect updates state.\n\nReact compares dependencies by reference. A new object `{}` created on every render has a different reference, so React thinks the dependency changed. Fix: move the object outside, use `useMemo`, or list specific primitive properties.\n\n💡 Memory hook: React checks object IDs, not their contents.'
+      },
+      {
+        q: 'Output: useEffect cleanup timing with async operations.',
+        a: 'The cleanup function runs before the next effect execution and on unmount. If you have an async operation (like fetching), the cleanup should cancel it to prevent updating state on an unmounted component.\n\n💡 Memory hook: Cleanup is the "undo" button that runs before the next "do" or when the component dies.',
+        code: `useEffect(() => {\n  const controller = new AbortController();\n  fetch('/api/data', { signal: controller.signal })\n    .then(res => res.json())\n    .then(data => setData(data));\n  \n  return () => controller.abort();\n}, []);`
+      },
+      {
+        q: 'Output: State update inside setTimeout.',
+        a: 'Output: Shows 1, not 3.\n\nEven though setTimeout is async, React 18 automatically batches state updates inside timeouts, promises, and native event handlers. All three `setCount` calls are batched into one re-render with the final value.\n\n💡 Memory hook: React 18 batches everything; the old "only in event handlers" rule is gone.',
+        code: `function Counter() {\n  const [count, setCount] = useState(0);\n  const handleClick = () => {\n    setTimeout(() => {\n      setCount(c => c + 1);\n      setCount(c => c + 1);\n      setCount(c => c + 1);\n    }, 0);\n  };\n  return <button onClick={handleClick}>{count}</button>;\n}`
+      },
+      {
+        q: 'What happens if you put a function in the useEffect dependency array?',
+        a: 'The effect runs on every render because a new function reference is created each time. React sees it as a changed dependency.\n\nFix: wrap the function in `useCallback` to memoize it, or move the function inside the effect.\n\n💡 Memory hook: Functions are like snowflakes; every render creates a new one.',
+        code: `// Bad: runs every render\nconst fetchData = () => { /* ... */ };\nuseEffect(() => {\n  fetchData();\n}, [fetchData]);\n\n// Good: stable reference\nconst fetchData = useCallback(() => { /* ... */ }, []);\nuseEffect(() => {\n  fetchData();\n}, [fetchData]);`
+      },
+      {
+        q: 'Why can\'t you call hooks inside conditions or loops?',
+        a: 'Hooks must be called in the same order on every render. React relies on the call order to track which state belongs to which `useState` or `useEffect`. If you call hooks conditionally, the order changes between renders, breaking React\'s internal tracking.\n\n💡 Memory hook: Hooks are like seats in a theater; you must sit in the same seat every time.'
+      }
+    ]
+  },
+  {
+    id: 'practical',
+    title: '3. Practical Problems',
+    questions: [
+      {
+        q: 'Write a custom useDebounce hook.',
+        a: 'A debounce hook delays updating a value until the user stops changing it for a specified time. Useful for search inputs to avoid firing API calls on every keystroke.',
+        code: `function useDebounce(value, delay) {\n  const [debouncedValue, setDebouncedValue] = useState(value);\n  useEffect(() => {\n    const handler = setTimeout(() => {\n      setDebouncedValue(value);\n    }, delay);\n    return () => clearTimeout(handler);\n  }, [value, delay]);\n  return debouncedValue;\n}`
+      },
+      {
+        q: 'Fix the memory leak in this useEffect.',
+        a: 'The original code sets an interval but never clears it, causing a memory leak when the component unmounts. The fix is to return a cleanup function that clears the interval.\n\n💡 Memory hook: Every setup needs a teardown.',
+        code: `// Broken\nuseEffect(() => {\n  setInterval(() => console.log('tick'), 1000);\n}, []);\n\n// Fixed\nuseEffect(() => {\n  const id = setInterval(() => console.log('tick'), 1000);\n  return () => clearInterval(id);\n}, []);`
+      },
+      {
+        q: 'Implement a useLocalStorage hook.',
+        a: 'This hook syncs state with localStorage. It initializes state from storage, and updates storage whenever the state changes.',
+        code: `function useLocalStorage(key, initialValue) {\n  const [value, setValue] = useState(() => {\n    const stored = localStorage.getItem(key);\n    return stored ? JSON.parse(stored) : initialValue;\n  });\n  useEffect(() => {\n    localStorage.setItem(key, JSON.stringify(value));\n  }, [key, value]);\n  return [value, setValue];\n}`
+      },
+      {
+        q: 'How to implement a Protected Route in React Router?',
+        a: 'Create a wrapper component that checks authentication status. If authenticated, render the child route; if not, redirect to a login page using `Navigate`.\n\n💡 Memory hook: A bouncer checking IDs at the door.',
+        code: `function ProtectedRoute({ children }) {\n  const isAuthenticated = useAuth();\n  if (!isAuthenticated) {\n    return <Navigate to="/login" replace />;\n  }\n  return children;\n}\n\n// Usage\n<Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />`
+      },
+      {
+        q: 'Build a dynamic form where users can add/remove fields.',
+        a: 'Store an array of field objects in state. Map over the array to render inputs. Use the index or a unique ID to update or remove specific items.\n\n💡 Memory hook: The state array is the source of truth for the form structure.',
+        code: `function DynamicForm() {\n  const [fields, setFields] = useState([{ id: 1, value: '' }]);\n  const addField = () => setFields([...fields, { id: Date.now(), value: '' }]);\n  const removeField = (id) => setFields(fields.filter(f => f.id !== id));\n  const updateField = (id, val) => {\n    setFields(fields.map(f => f.id === id ? { ...f, value: val } : f));\n  };\n  return (\n    <div>\n      {fields.map(f => (\n        <div key={f.id}>\n          <input value={f.value} onChange={e => updateField(f.id, e.target.value)} />\n          <button onClick={() => removeField(f.id)}>Remove</button>\n        </div>\n      ))}\n      <button onClick={addField}>Add Field</button>\n    </div>\n  );\n}`
+      },
+      {
+        q: 'How to prevent unnecessary re-renders in a heavy component?',
+        a: 'Use `React.memo` to wrap the component. This tells React to skip re-rendering the component if its props have not changed (shallow comparison). For expensive calculations inside the component, use `useMemo` to cache the result.\n\n💡 Memory hook: React.memo is a "do not disturb" sign for unchanged props.'
+      },
+      {
+        q: 'Implement code splitting with React.lazy and Suspense.',
+        a: '`React.lazy` lets you dynamically import components. `Suspense` shows a fallback UI while the lazy component loads. This reduces the initial bundle size.\n\n💡 Memory hook: Lazy loading is like ordering food; you only cook what you need, when you need it.',
+        code: `const LazyComponent = React.lazy(() => import('./HeavyComponent'));\n\nfunction App() {\n  return (\n    <Suspense fallback={<div>Loading...</div>}>\n      <LazyComponent />\n    </Suspense>\n  );\n}`
+      },
+      {
+        q: 'Build a modal component using Portal.',
+        a: 'Use `createPortal` to render the modal outside the component hierarchy (usually in a dedicated DOM node like `#modal-root`). This avoids CSS stacking context issues.\n\n💡 Memory hook: Portal is the escape hatch from CSS prison.',
+        code: `import { createPortal } from 'react-dom';\n\nfunction Modal({ isOpen, onClose, children }) {\n  if (!isOpen) return null;\n  \n  return createPortal(\n    <div className="modal-overlay" onClick={onClose}>\n      <div className="modal-content" onClick={e => e.stopPropagation()}>\n        {children}\n        <button onClick={onClose}>Close</button>\n      </div>\n    </div>,\n    document.getElementById('modal-root')\n  );\n}`
+      },
+      {
+        q: 'Write a custom useOnClickOutside hook.',
+        a: 'This hook detects clicks outside a referenced element and calls a handler. Useful for closing dropdowns or modals.\n\n💡 Memory hook: It\'s like a security guard watching the perimeter.',
+        code: `function useOnClickOutside(ref, handler) {\n  useEffect(() => {\n    const listener = (event) => {\n      if (!ref.current || ref.current.contains(event.target)) {\n        return;\n      }\n      handler(event);\n    };\n    \n    document.addEventListener('mousedown', listener);\n    document.addEventListener('touchstart', listener);\n    \n    return () => {\n      document.removeEventListener('mousedown', listener);\n      document.removeEventListener('touchstart', listener);\n    };\n  }, [ref, handler]);\n}`
+      },
+      {
+        q: 'How do you handle form validation in React?',
+        a: 'Track validation errors in state. On form submission or input blur, validate the fields and update the error state. Display errors conditionally. For complex forms, use libraries like React Hook Form or Formik.\n\n💡 Memory hook: Validation is the gatekeeper before data enters your state.',
+        code: `function Form() {\n  const [email, setEmail] = useState('');\n  const [error, setError] = useState('');\n  \n  const validate = () => {\n    if (!email.includes('@')) {\n      setError('Invalid email');\n      return false;\n    }\n    setError('');\n    return true;\n  };\n  \n  const handleSubmit = (e) => {\n    e.preventDefault();\n    if (validate()) {\n      console.log('Submit', email);\n    }\n  };\n  \n  return (\n    <form onSubmit={handleSubmit}>\n      <input value={email} onChange={e => setEmail(e.target.value)} />\n      {error && <span style={{color: 'red'}}>{error}</span>}\n      <button type="submit">Submit</button>\n    </form>\n  );\n}`
+      }
+    ]
+  },
+  {
+    id: 'advanced',
+    title: '4. More Advanced Questions',
+    questions: [
+      {
+        q: 'How does React Fiber work and what problems does it solve?',
+        a: 'Fiber is React\'s reconciliation engine introduced in React 16. It breaks rendering work into small units called "fibers". This allows React to pause, abort, or prioritize rendering work. It solves the problem of long, blocking renders that cause dropped frames and unresponsive UIs by enabling concurrent rendering.\n\n💡 Memory hook: Fiber is like a chef who can pause chopping onions to check the boiling soup.'
+      },
+      {
+        q: 'useMemo vs useCallback: When to use and when NOT to use?',
+        a: '`useMemo` caches a computed value. `useCallback` caches a function definition.\n\nUse them when: passing callbacks to memoized child components (to prevent child re-renders), or when a calculation is genuinely expensive.\n\nDo NOT use them everywhere: the overhead of checking dependencies and storing values can be slower than just recalculating. Only use them when you have measured a performance issue.\n\n💡 Memory hook: useMemo saves the result; useCallback saves the recipe.'
+      },
+      {
+        q: 'What are Error Boundaries and how do you implement them?',
+        a: 'Error boundaries are React components that catch JavaScript errors anywhere in their child component tree, log those errors, and display a fallback UI. They must be implemented as class components using `componentDidCatch` or `static getDerivedStateFromError`.\n\n💡 Memory hook: Error boundaries are the safety nets under the trapeze artists.',
+        code: `class ErrorBoundary extends React.Component {\n  state = { hasError: false };\n  static getDerivedStateFromError() {\n    return { hasError: true };\n  }\n  componentDidCatch(error, info) {\n    console.error(error, info);\n  }\n  render() {\n    if (this.state.hasError) return <h1>Something went wrong.</h1>;\n    return this.props.children;\n  }\n}`
+      },
+      {
+        q: 'useEffect vs useLayoutEffect: When to use which?',
+        a: '`useEffect` runs asynchronously after the browser paints the screen. It does not block visual updates.\n`useLayoutEffect` runs synchronously after DOM mutations but before the browser paints. It blocks visual updates.\n\nUse `useLayoutEffect` only when you need to measure the DOM (like getting element dimensions) or mutate the DOM before the user sees it, to avoid visual flickering.\n\n💡 Memory hook: useLayoutEffect happens backstage before the curtain opens; useEffect happens after the show starts.'
+      },
+      {
+        q: 'How do useTransition and useDeferredValue work?',
+        a: 'They are React 18 concurrency features that allow you to prioritize urgent updates (like typing in an input) over non-urgent updates (like filtering a large list).\n\n`useTransition` returns a boolean `isPending` and a `startTransition` function to wrap the non-urgent state update.\n`useDeferredValue` takes a value and returns a deferred version that updates after urgent updates are processed.\n\n💡 Memory hook: Concurrency is like a bouncer letting VIPs skip the line.'
+      },
+      {
+        q: 'How would you implement infinite scrolling or virtualization for a large list?',
+        a: 'For infinite scrolling, use the Intersection Observer API to detect when a sentinel element at the bottom of the list becomes visible, then fetch the next page of data.\n\nFor virtualization (rendering only visible items), use a library like `react-window` or `react-virtualized`. They calculate which items are in the viewport based on scroll position and only render those, drastically reducing DOM nodes.\n\n💡 Memory hook: Virtualization is like reading a book through a small window; you only see the page in front of you.'
+      },
+      {
+        q: 'Explain the concept of Compound Components with a real example.',
+        a: 'Compound components are a pattern where a group of components work together to share implicit state, providing a flexible API. Example: `<Select>` and `<Select.Option>`. The parent `<Select>` holds the state and provides it via Context, while children consume it. This allows users to compose the UI freely without passing props through every layer.\n\n💡 Memory hook: Compound components are like a band; they play different instruments but share the same stage and rhythm.'
+      },
+      {
+        q: 'What are React Server Components (RSC)?',
+        a: 'RSC are components that run only on the server. They can directly access databases, file systems, and other server-side resources. They send serialized JSX to the client, reducing bundle size. They cannot use hooks or browser APIs. RSC are different from SSR; they are a new component model, not just server-rendered HTML.\n\n💡 Memory hook: RSC are server-only actors; they never step on the client stage.'
+      },
+      {
+        q: 'What is hydration and what causes hydration mismatches?',
+        a: 'Hydration is the process where React attaches event listeners and makes server-rendered HTML interactive. A hydration mismatch occurs when the server-rendered HTML differs from what React expects to render on the client. Common causes: using browser-only APIs (like `window`) during render, date/time differences, or random values.\n\n💡 Memory hook: Hydration is like giving life to a statue; mismatch is when the statue looks different from the blueprint.'
+      },
+      {
+        q: 'How do you optimize Context API performance?',
+        a: 'Context causes all consuming components to re-render when the context value changes. To optimize:\n1. Split context into smaller pieces (e.g., separate auth context from theme context).\n2. Memoize the context value with `useMemo`.\n3. Use `React.memo` on consuming components.\n4. For high-frequency updates, consider state management libraries like Zustand or Redux.\n\n💡 Memory hook: Context is a broadcast; splitting it is like using walkie-talkies instead of a megaphone.'
+      },
+      {
+        q: 'How do you profile and debug performance issues in React?',
+        a: 'Use React DevTools Profiler to record interactions and see which components render, how long they take, and why they re-rendered. Look for unnecessary re-renders. Use `React.memo`, `useMemo`, and `useCallback` to fix them. For runtime performance, use browser Performance tab to check for long tasks and layout thrashing.\n\n💡 Memory hook: Profiler is the X-ray machine for your component tree.'
+      },
+      {
+        q: 'Render Props vs HOCs vs Hooks: When to use which?',
+        a: 'HOCs (Higher-Order Components): Wrap a component to add functionality. Good for cross-cutting concerns but can cause wrapper hell and prop collisions.\nRender Props: Pass a function as a prop to share logic. More flexible than HOCs but can lead to nested JSX.\nHooks: The modern approach. Share stateful logic without changing component hierarchy. Cleanest and most flexible.\n\nPrefer hooks for new code. Use HOCs/render props only when maintaining legacy code or for specific patterns like `withRouter`.\n\n💡 Memory hook: Hooks are the Swiss Army knife; HOCs and render props are specialized tools.'
+      }
+    ]
+  }
+];
+
+const tabsContainer = document.getElementById('tabs');
+const contentContainer = document.getElementById('content');
+let activeTabId = guideData[0].id;
+
+function renderTabs() {
+  tabsContainer.innerHTML = '';
+  guideData.forEach(section => {
+    const tab = document.createElement('div');
+    tab.className = `tab ${section.id === activeTabId ? 'active' : ''}`;
+    tab.textContent = section.title;
+    tab.onclick = () => {
+      activeTabId = section.id;
+      renderTabs();
+      renderContent();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    tabsContainer.appendChild(tab);
+  });
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function renderContent() {
+  const section = guideData.find(s => s.id === activeTabId);
+  contentContainer.innerHTML = '';
+  
+  const header = document.createElement('div');
+  header.className = 'section-header';
+  header.innerHTML = `<h2>${section.title}</h2><button class="show-all-btn" id="showAllBtn">Show All</button>`;
+  contentContainer.appendChild(header);
+  
+  section.questions.forEach((q, index) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    
+    const codeHtml = q.code ? `<pre><code>${escapeHtml(q.code)}</code></pre>` : '';
+    
+    card.innerHTML = `
+      <div class="question">${q.q}</div>
+      <button class="toggle-btn" data-index="${index}">Show Answer</button>
+      <div class="answer" id="answer-${index}">
+        ${codeHtml}
+        <div>${q.a.replace(/\n/g, '<br>')}</div>
+      </div>
+    `;
+    contentContainer.appendChild(card);
+  });
+  
+  document.querySelectorAll('.toggle-btn').forEach(btn => {
+    btn.onclick = () => {
+      const idx = btn.getAttribute('data-index');
+      const answer = document.getElementById(`answer-${idx}`);
+      const isVisible = answer.classList.contains('visible');
+      answer.classList.toggle('visible');
+      btn.textContent = isVisible ? 'Show Answer' : 'Hide Answer';
+    };
+  });
+  
+  document.getElementById('showAllBtn').onclick = () => {
+    const answers = contentContainer.querySelectorAll('.answer');
+    const buttons = contentContainer.querySelectorAll('.toggle-btn');
+    const allVisible = Array.from(answers).every(a => a.classList.contains('visible'));
+    
+    answers.forEach(a => {
+      if (allVisible) a.classList.remove('visible');
+      else a.classList.add('visible');
+    });
+    buttons.forEach(b => {
+      b.textContent = allVisible ? 'Show Answer' : 'Hide Answer';
+    });
+  };
+}
+
+const themeToggle = document.getElementById('themeToggle');
+const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+let currentTheme = localStorage.getItem('theme') || (prefersDark ? 'dark' : 'light');
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', currentTheme);
+  themeToggle.textContent = currentTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
+}
+
+themeToggle.onclick = () => {
+  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('theme', currentTheme);
+  applyTheme();
+};
+
+applyTheme();
+renderTabs();
+renderContent();
+</script>
+</body>
+</html>

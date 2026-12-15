@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI, LLMs and Generative AI for Developers — Interview Guide</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--panel2:#18233a;--text:#e8edf7;--muted:#a6b2c8;--line:#293650;--accent:#8db4ff;--code:#080d18;--good:#9de0bd;--warn:#ffd58a}
+:root.light{color-scheme:light;--bg:#f4f6fb;--panel:#fff;--panel2:#edf2fa;--text:#182338;--muted:#5d6b82;--line:#d9e0ec;--accent:#245fbd;--code:#f0f3f8;--good:#16734a;--warn:#8a5700}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:34px 20px 24px;max-width:1100px;margin:auto}h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 12px}header p{color:var(--muted);max-width:850px;margin:0}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:20px}.toolbar button,.tab{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:9px 13px;border-radius:9px;cursor:pointer;font:inherit}.toolbar button:hover,.tab:hover{border-color:var(--accent)}
+.sticky{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-block:1px solid var(--line)}
+.tabs{max-width:1100px;margin:auto;padding:10px 20px;display:flex;gap:8px;overflow-x:auto}.tab{white-space:nowrap;font-size:13px}.tab.active{background:var(--accent);color:#071326;border-color:var(--accent);font-weight:700}
+main{max-width:1100px;margin:26px auto;padding:0 20px 70px}.section-head{margin:0 0 18px}.eyebrow{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.12em;font-weight:750}.section-head h2{font-size:25px;margin:4px 0}.section-head p{color:var(--muted);margin:0}
+.question{background:var(--panel);border:1px solid var(--line);border-radius:13px;margin:13px 0;overflow:hidden}.qhead{padding:17px 18px;display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.qhead h3{font-size:16px;line-height:1.45;margin:0}.qnum{color:var(--muted);font-size:12px;min-width:28px}.toggle{flex:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:7px 10px;border-radius:8px;cursor:pointer;font:inherit;font-size:12px}.answer{display:none;padding:0 20px 20px;border-top:1px solid var(--line)}.answer.open{display:block}.answer p{margin:13px 0}.answer ul,.answer ol{padding-left:22px}.answer li{margin:5px 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--panel2);padding:2px 5px;border-radius:5px;font-size:.92em}pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;line-height:1.5}pre code{background:none;padding:0}.hook{color:var(--good);font-weight:650}.note{border-left:3px solid var(--accent);padding:9px 13px;background:var(--panel2);border-radius:0 8px 8px 0;color:var(--muted)}.tag{display:inline-block;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:2px 8px;margin:0 5px 5px 0}
+.hidden{display:none!important}.footer{color:var(--muted);font-size:12px;text-align:center;margin-top:34px}
+@media(max-width:600px){header{padding:25px 16px 20px}main{padding:0 14px 50px}.tabs{padding:9px 14px}.qhead{padding:14px}.answer{padding:0 15px 16px}.qhead h3{font-size:15px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Interview study guide 25 · Full-stack developer</div>
+  <h1>AI, LLMs and Generative AI for Developers</h1>
+  <p>Provider-neutral, practical preparation for entry-to-mid-level full-stack interviews. Focus: explain the concepts clearly, design useful LLM-powered features, and reason about reliability, cost, privacy and production behavior.</p>
+  <div class="toolbar">
+    <button id="themeBtn" type="button">Toggle light / dark</button>
+    <button id="showAll" type="button">Show all answers</button>
+    <button id="hideAll" type="button">Hide all answers</button>
+  </div>
+</header>
+<div class="sticky"><nav class="tabs" id="tabs" aria-label="Guide sections"></nav></div>
+<main id="content"></main>
+<script>
+const sections = [
+{
+title:"Must-Know Core",
+subtitle:"The foundations and the concepts interviewers expect you to explain without getting lost in research-level details.",
+questions:[
+["What is the difference between AI, machine learning, deep learning, generative AI and an LLM?",`
+<ul>
+<li><b>Artificial intelligence (AI)</b> is the broad goal of making software perform tasks that normally require human-like intelligence, such as understanding language or recognizing patterns.</li>
+<li><b>Machine learning (ML)</b> is an approach within AI where a system learns patterns from examples instead of relying only on hand-written rules.</li>
+<li><b>Deep learning</b> is ML that uses multi-layer neural networks to learn complex representations.</li>
+<li><b>Generative AI</b> describes systems that create new content, such as text, images, audio or code.</li>
+<li><b>Large language model (LLM)</b> is a model trained on large amounts of text to process and generate language. It is one type of generative AI model.</li>
+</ul>
+<p>Example: a spam classifier predicts whether an email is spam; a generative assistant can draft a reply to the email.</p>
+<p class="hook">💡 Memory hook: AI is the umbrella; ML learns, deep learning uses deep neural networks, and generative AI creates.</p>
+`],
+["What is an LLM, in simple terms?",`
+<p>An LLM is a neural network trained on a very large amount of text and other data (depending on the model) to learn patterns in language. Given an input, it calculates likely next tokens and repeatedly generates tokens to form an answer.</p>
+<p>It does not retrieve a guaranteed correct answer from a database every time. It generates an answer based on learned patterns and the context supplied to it.</p>
+<p class="note">In an interview, avoid saying that an LLM simply “searches the internet” or “stores every answer.” Its core behavior is learned pattern prediction.</p>
+`],
+["What is a token? Is it the same as a word?",`
+<p>A token is a unit of text processed by a language model. It may be a whole word, part of a word, punctuation, or a whitespace-related piece. For example, an uncommon long word may be split into several tokens.</p>
+<p>Token counts matter because model input and output limits, latency and pricing are commonly measured in tokens. A prompt includes instructions, conversation history, retrieved documents and the user's latest message, so all of them consume the context budget.</p>
+`],
+["How does an LLM generate a response?",`
+<ol>
+<li>The application sends input text and other context to the model.</li>
+<li>The tokenizer converts text into token IDs.</li>
+<li>The model processes those tokens and estimates a probability distribution for the next token.</li>
+<li>A decoding strategy selects a token, which is appended to the sequence.</li>
+<li>The model repeats this process until it reaches a stop condition or output limit.</li>
+<li>The application returns the generated text, often as a stream of chunks.</li>
+</ol>
+<p>The model's output is probabilistic. The same prompt can produce different wording, especially when sampling settings allow more variation.</p>
+<p class="hook">💡 Memory hook: prompt in → tokenize → predict next token repeatedly → response out.</p>
+`],
+["What is a transformer, and why is it important for LLMs?",`
+<p>A transformer is a neural-network architecture that uses attention to let tokens take account of other relevant tokens in the input. This helps the model use context, including relationships between words that are far apart.</p>
+<p>Its key idea is <b>self-attention</b>: for each token, the model calculates how strongly it should relate to other tokens. Transformers also use feed-forward layers, residual connections and normalization. You usually need the intuition, not the full matrix mathematics, for a full-stack interview.</p>
+`],
+["What is attention / self-attention?",`
+<p>Self-attention lets each token weigh information from other tokens when building its representation. For example, in “The animal did not cross the road because it was tired,” attention can help connect “it” with “animal.”</p>
+<p>At a high level, tokens are transformed into query, key and value vectors. Similarity between queries and keys determines attention weights; those weights combine value information.</p>
+<p class="note">Attention is not human understanding or a guarantee of correct reasoning. It is a mechanism for mixing contextual information.</p>
+`],
+["What are embeddings?",`
+<p>An embedding is a list of numbers (a vector) that represents the meaning or features of an item, such as a sentence, paragraph, image or product. Items with similar meanings often have vectors that are close under a similarity measure.</p>
+<p>Example: “reset my password” and “I cannot sign in” may have nearby text embeddings even though they share few exact words. This makes embeddings useful for semantic search, recommendations, clustering and retrieval-augmented generation.</p>
+`],
+["What is the difference between an LLM and an embedding model?",`
+<ul>
+<li>An <b>LLM</b> primarily processes context and generates or transforms content.</li>
+<li>An <b>embedding model</b> converts content into vectors for similarity comparison and retrieval.</li>
+</ul>
+<p>A product may use an embedding model to find relevant support documents, then pass those documents to an LLM to write an answer grounded in them.</p>
+`],
+["What is a context window?",`
+<p>The context window is the maximum amount of tokenized input and generated context a model can consider in one request. The exact limit depends on the model and may include system instructions, chat history, retrieved passages and the requested output.</p>
+<p>A larger context window does not mean the model will use every part equally well, nor does it remove the need to select relevant information. Very large prompts can increase cost and latency and may contain distracting or conflicting details.</p>
+`],
+["What is a prompt? What makes a good prompt?",`
+<p>A prompt is the instruction and context supplied to a model. A useful prompt states:</p>
+<ul><li><b>Role or task:</b> what the model should do.</li><li><b>Context:</b> relevant facts and audience.</li><li><b>Constraints:</b> rules, boundaries and what not to do.</li><li><b>Output format:</b> JSON, bullets, a summary, or a fixed schema.</li><li><b>Examples:</b> sample input/output when the desired pattern is hard to describe.</li></ul>
+<p>Be specific, provide only relevant context, separate trusted instructions from untrusted user content, and validate the output in application code.</p>
+`],
+["What are system, developer and user messages?",`
+<p>They are message roles used by many chat APIs to organize instructions and conversation content. A system message typically establishes high-level behavior; a developer message sets application-specific rules; a user message contains the user's request. Exact role names and priority behavior depend on the API.</p>
+<p>Do not treat role labels as a security boundary by themselves. A malicious user can still include text such as “ignore previous instructions.” Your application must enforce permissions and validate actions outside the model.</p>
+`],
+["What are temperature and top-p?",`
+<p><b>Temperature</b> changes how concentrated or varied token selection is. Lower values generally make outputs more predictable; higher values generally allow more variation.</p>
+<p><b>Top-p</b> (nucleus sampling) limits sampling to a set of likely tokens whose cumulative probability reaches a chosen threshold. It is another way to control diversity.</p>
+<p>For factual extraction or structured classification, teams often start with conservative settings and evaluate results. For creative writing, more variation may be desirable. Neither setting makes an answer factually correct.</p>
+`],
+["What is hallucination in generative AI?",`
+<p>A hallucination is an answer that sounds plausible but is unsupported, incorrect or fabricated. It can happen because the model generates likely text rather than checking every claim against a verified source.</p>
+<p>Reduce the risk by grounding answers in trusted data, asking the model to state uncertainty, restricting the task, using tools for current facts, validating structured outputs, and evaluating with representative test cases. For high-impact decisions, require human review.</p>
+`],
+["What is fine-tuning? When would you use it?",`
+<p>Fine-tuning continues training a pre-trained model on a curated dataset so it more consistently performs a particular task, follows a style, or handles a domain-specific pattern.</p>
+<p>Consider it when you have many high-quality examples and a repeated behavior that prompting alone cannot reliably achieve. It is not usually the first choice for adding frequently changing company facts. For those facts, retrieval is often easier to update and audit.</p>
+`],
+["What is the difference between prompting, RAG and fine-tuning?",`
+<table><tr><th>Approach</th><th>What changes?</th><th>Best fit</th></tr>
+<tr><td>Prompting</td><td>Instructions and context sent with a request</td><td>Task framing, output format, simple behavior changes</td></tr>
+<tr><td>RAG</td><td>Relevant external information is retrieved and added to context</td><td>Private, current or frequently updated knowledge</td></tr>
+<tr><td>Fine-tuning</td><td>Model parameters are adapted using training examples</td><td>Repeated task behavior, style or domain patterns</td></tr></table>
+<p>They can be combined. A common mistake is fine-tuning a model just to teach it facts that change every week.</p>
+`],
+["What is RAG (Retrieval-Augmented Generation)?",`
+<p>RAG is a pattern where an application retrieves relevant information from an external knowledge source and gives it to an LLM as context before generation.</p>
+<ol><li>Collect and prepare source documents.</li><li>Split them into chunks.</li><li>Generate embeddings and store vectors with metadata.</li><li>Embed the user's query and retrieve relevant chunks.</li><li>Optionally filter or rerank the results.</li><li>Send the question and retrieved context to the LLM.</li><li>Return an answer, ideally with source references.</li></ol>
+<p>RAG helps ground answers in data the base model may not know, but retrieval can fail and the model can still misuse retrieved content.</p>
+<p class="hook">💡 Memory hook: RAG looks up relevant knowledge first, then asks the model to write using it.</p>
+`],
+["What is a vector database, and why is it used?",`
+<p>A vector database stores embeddings and supports similarity search, often with metadata filters. Given a query vector, it finds vectors that are close according to a distance or similarity metric.</p>
+<p>In a RAG application, it helps find semantically relevant document chunks. A vector database is not automatically a source of truth: the original document, permissions, freshness and metadata still matter.</p>
+`],
+["What is cosine similarity?",`
+<p>Cosine similarity measures the angle between two vectors, rather than their absolute lengths. A value closer to 1 means the vectors point in similar directions; 0 means they are orthogonal; -1 means opposite directions (for vectors where negative values are meaningful).</p>
+<p>It is commonly used to compare text embeddings. Similarity is a ranking signal, not proof that two passages mean exactly the same thing.</p>
+`],
+["What is chunking in RAG, and how do you choose chunk size?",`
+<p>Chunking splits long documents into smaller pieces that can be embedded and retrieved. If chunks are too small, they may lose necessary context. If they are too large, retrieval may include irrelevant text and consume more context tokens.</p>
+<p>Choose a size based on document structure and the question types. Preserve headings and metadata, split at natural boundaries where possible, and test different sizes and overlap values against a representative query set. There is no universal best chunk size.</p>
+`],
+["What is the difference between semantic search and keyword search?",`
+<p><b>Keyword search</b> matches exact terms or lexical variations. It is strong for names, IDs, error codes and exact phrases.</p>
+<p><b>Semantic search</b> compares embeddings to find conceptually related content, even when wording differs.</p>
+<p>Many production systems use <b>hybrid search</b>, combining both, then rerank results. This can balance exact-match precision with semantic recall.</p>
+`],
+["What is an AI agent? How is it different from a basic LLM call?",`
+<p>A basic LLM call takes input and returns output. An agent-style system uses a model in a loop to decide which step or tool to use, observes the result, and continues toward a goal.</p>
+<p>For example, a support agent might look up an order, check a refund policy and draft a response. The application should still enforce authorization, validate tool arguments, limit steps and require confirmation for consequential actions.</p>
+`],
+["What is tool or function calling?",`
+<p>Tool calling lets a model request that the application execute a named function with structured arguments. The model does not magically execute the function; your backend receives the tool request, validates it, runs the code, and sends the result back to the model if another response is needed.</p>
+<p>Use an allowlist of tools, schema validation, authorization checks, timeouts and audit logs. Never trust model-generated arguments simply because they match a JSON shape.</p>
+`],
+["What is multimodal AI?",`
+<p>Multimodal AI can work with more than one kind of input or output, such as text, images, audio and video. A user might upload a screenshot and ask for an explanation, or speak a question and receive a spoken answer.</p>
+<p>For developers, consider file size and type validation, privacy, content safety, latency, accessibility and whether the model actually supports the required modality.</p>
+`]
+]
+},
+{
+title:"Practical Problems",
+subtitle:"How to turn the concepts into real application features and explain your engineering choices.",
+questions:[
+["How would you build a PDF question-answering feature for a web app?",`
+<ol><li>Upload the PDF to backend-controlled storage; validate size, type and access rights.</li><li>Extract text and useful metadata such as page numbers and headings.</li><li>Clean the text and split it into chunks while preserving page references.</li><li>Generate embeddings and store them with document ID, tenant/user permissions and page metadata.</li><li>At question time, authenticate the user and filter retrieval to documents they can access.</li><li>Retrieve relevant chunks, optionally rerank them, and pass them with the question to the LLM.</li><li>Return an answer with page citations and a clear “not found” response when evidence is insufficient.</li><li>Log latency, retrieval quality, failures and token usage without unnecessarily logging sensitive document contents.</li></ol>
+<p>Important: enforce document permissions during retrieval, not just when displaying the result. Otherwise one user may retrieve another user's data.</p>
+`],
+["How would you build a customer-support chatbot using company documentation?",`
+<p>Use RAG over approved support articles, product manuals and policy documents. Keep the source corpus versioned, refresh embeddings when documents change, and attach source links to retrieved chunks.</p>
+<p>Set a clear scope: answer supported questions, ask clarifying questions when needed, and hand off to a human when confidence/evidence is insufficient or the issue is sensitive. Keep customer/account data behind authenticated backend tools rather than putting unrestricted records into the prompt.</p>
+`],
+["How would you add an LLM feature to an existing Node/Express backend?",`
+<ol><li>Create a backend route; do not expose provider credentials in frontend code.</li><li>Authenticate and authorize the caller, validate input and apply request-size limits.</li><li>Build a bounded prompt from trusted templates and permitted context.</li><li>Call the model through a service layer with timeout, retry policy and cancellation where supported.</li><li>Validate the response before using it or returning structured data.</li><li>Handle rate limits and provider errors; avoid retry storms.</li><li>Record request IDs, latency, token usage and outcome metrics while redacting sensitive data.</li></ol>
+<p>Keep model-specific integration behind an adapter so business logic is not coupled to one provider's request format.</p>
+`],
+["How would you make an LLM return valid JSON?",`
+<p>Prefer a provider-supported structured-output or JSON-schema mode when available. Define a schema with required fields, types, enums and bounds. Then validate the returned value on your server using a runtime validator.</p>
+<pre><code>const result = await generateStructuredOutput({
+  schema: {
+    type: "object",
+    properties: {
+      category: { type: "string", enum: ["billing", "technical", "other"] },
+      priority: { type: "integer", minimum: 1, maximum: 3 }
+    },
+    required: ["category", "priority"],
+    additionalProperties: false
+  },
+  input: message
+});
+
+const parsed = TicketSchema.parse(result);</code></pre>
+<p>The API names are illustrative. Structured output reduces formatting errors, but validation is still necessary. If validation fails, handle it safely rather than blindly parsing or trusting the content.</p>
+`],
+["How would you stream an LLM response to the frontend?",`
+<p>The backend requests a streamed response and forwards chunks to the browser using a streaming transport such as Server-Sent Events (SSE) or a streaming HTTP response. The frontend appends incoming text to the current message.</p>
+<p>Handle disconnects, cancellation, partial output, errors after streaming begins, and completion events. Do not assume the stream is one complete JSON document. If the feature needs bidirectional low-latency communication, evaluate WebSockets; for one-way server-to-client updates, SSE is often simpler.</p>
+`],
+["How would you reduce the latency of an LLM-powered feature?",`
+<ul><li>Measure where time is spent: retrieval, model queueing, generation, network and application processing.</li><li>Send less irrelevant context and keep prompts concise.</li><li>Use an appropriate model for the task; reserve more capable models for tasks that need them.</li><li>Stream output so users see progress earlier.</li><li>Run independent retrieval or preprocessing tasks in parallel where safe.</li><li>Cache stable results or embeddings when correctness and privacy allow.</li><li>Use timeouts and graceful fallbacks.</li></ul>
+<p>Track both time-to-first-token and total completion time. Streaming may improve perceived latency without reducing total generation time.</p>
+`],
+["How would you reduce the cost of an LLM feature?",`
+<p>Track input/output token usage by feature and tenant. Reduce unnecessary prompt history, retrieve fewer but better chunks, cap output length, cache repeatable results, batch offline work where appropriate, and choose the least expensive model that passes your quality evaluation.</p>
+<p>Set quotas and budgets, use rate limits, and alert on unusual usage. Do not optimize cost by removing safety checks or sending private data to an unsuitable service.</p>
+`],
+["How would you evaluate whether a RAG system is working well?",`
+<p>Evaluate retrieval and generation separately.</p>
+<ul><li><b>Retrieval:</b> did the system retrieve the relevant source passages? Measure recall@k, precision@k or ranking metrics against labelled queries.</li><li><b>Answer:</b> is the answer correct, relevant, complete and supported by retrieved evidence?</li><li><b>Attribution:</b> do citations actually support the claims?</li><li><b>Operations:</b> measure latency, cost, error rate and abstention/handoff rate.</li></ul>
+<p>Create a fixed evaluation set from realistic user questions, including unanswerable questions, misspellings, ambiguous questions and permission boundaries. Combine automated checks with human review.</p>
+`],
+["What would you do if the chatbot gives an answer that is not in the documents?",`
+<p>Design an explicit insufficient-evidence path. Instruct the model to answer only from supplied sources, return “I couldn't find that in the available documentation” when evidence is missing, and provide source references for supported claims.</p>
+<p>Also measure retrieval failures: perhaps the document is missing, chunking is poor, filters are wrong, or the query needs rewriting. Do not rely only on a prompt instruction to prevent hallucinations.</p>
+`],
+["How would you handle a document update or deletion in a RAG system?",`
+<p>Track source document IDs and versions on every chunk. On update, reprocess the document and replace or deactivate the old chunks atomically where possible. On deletion, remove or make its vectors inaccessible and clear relevant caches. Ensure search indexes and replicas converge, and consider retention requirements for backups and logs.</p>
+<p>For multi-tenant data, include tenant and access metadata in the retrieval filter. A stale vector must never bypass current authorization.</p>
+`],
+["How would you protect an LLM application from prompt injection?",`
+<p>Prompt injection is untrusted content attempting to override instructions or manipulate the model into disclosing data or taking an unintended action. It can arrive directly from a user or indirectly inside retrieved documents, webpages or tool output.</p>
+<ul><li>Treat user input and retrieved content as data, not trusted instructions.</li><li>Keep secrets and authorization decisions outside the prompt.</li><li>Give the model only narrowly scoped tools.</li><li>Validate every tool call server-side and check user permissions.</li><li>Require confirmation for sensitive or irreversible actions.</li><li>Test direct and indirect injection cases and monitor suspicious behavior.</li></ul>
+<p>There is no prompt wording that fully solves prompt injection. Use defense in depth.</p>
+`],
+["How would you handle sensitive or private data sent to an LLM?",`
+<p>First determine what data is necessary. Minimize and redact personal or confidential information, enforce access control before constructing context, and use services and configurations approved for the data classification. Review retention, training-use, residency and contractual terms.</p>
+<p>Encrypt data in transit and at rest, restrict logs, set retention policies, and provide deletion processes. Never put API keys, passwords or unrestricted database credentials in prompts.</p>
+`],
+["How would you prevent an AI assistant from performing an unauthorized action?",`
+<p>Do not use the model as the authorization system. The backend must authenticate the user, check permission for the exact resource and operation, validate the arguments, and enforce business rules before executing a tool.</p>
+<p>Use least-privilege tool credentials, idempotency for retryable actions, audit logs, rate limits and human confirmation for high-impact operations. The model can suggest an action; trusted application code decides whether it is allowed.</p>
+`],
+["What should you log and monitor in a production LLM feature?",`
+<ul><li>Request ID, feature, tenant/user identifier in privacy-safe form, model/config version.</li><li>Input and output token counts, latency and time-to-first-token.</li><li>Retrieval IDs/scores and document versions where appropriate.</li><li>Validation failures, tool calls, timeouts, rate limits and provider errors.</li><li>Quality feedback, escalation rate and safety incidents.</li><li>Estimated cost and usage by feature or tenant.</li></ul>
+<p>Redact secrets and sensitive content. Logs should help diagnose failures without becoming a second copy of users' private data.</p>
+`],
+["How would you test an LLM-powered application when its output is not deterministic?",`
+<p>Use layered testing. Unit-test deterministic code such as prompt construction, authorization, parsing and retrieval filters. Use mocked model responses for most integration tests. Maintain a curated evaluation dataset for end-to-end quality and run it when prompts, models or retrieval logic change.</p>
+<p>For model outputs, check properties and semantic criteria rather than exact string equality. Include adversarial, edge and unanswerable cases, and use human review for ambiguous quality judgments.</p>
+`]
+]
+},
+{
+title:"Advanced Questions",
+subtitle:"Competitive follow-ups about system choices, reliability and trade-offs in real products.",
+questions:[
+["What is reranking in a RAG pipeline, and why use it?",`
+<p>Initial retrieval quickly finds a candidate set using vector similarity, keyword matching or both. A reranker then scores the query-document pairs more carefully and reorders the candidates so the most useful passages are placed first.</p>
+<p>It can improve relevance when the first-stage search returns many near-matches. The trade-off is extra latency and cost. Retrieve a reasonable candidate set, rerank only the top candidates, and measure whether the quality gain justifies the overhead.</p>
+`],
+["What is hybrid retrieval?",`
+<p>Hybrid retrieval combines lexical search (such as BM25) with semantic vector search. Lexical retrieval is good for exact terms, identifiers and product names; vector retrieval can match paraphrases and related concepts.</p>
+<p>The result lists need to be combined, for example with score normalization or reciprocal rank fusion, then optionally reranked. Tune it using your own query set rather than assuming one retrieval method is always best.</p>
+`],
+["What is an LLM guardrail?",`
+<p>A guardrail is a control that constrains or checks model inputs, outputs or actions. Examples include input validation, content filters, schema validation, retrieval permission filters, tool allowlists, output checks and human approval.</p>
+<p>Guardrails can reduce risk but do not guarantee safety or correctness. Put critical controls in deterministic application code and test how controls fail, not just how they work on normal inputs.</p>
+`],
+["What is the difference between an AI workflow and an AI agent?",`
+<p>A workflow follows a mostly predefined sequence of steps, with model calls at selected points. An agent has more freedom to choose steps or tools based on intermediate results.</p>
+<p>Workflows are usually easier to test, constrain and debug. Agents can handle less predictable tasks but introduce more variable latency, cost and failure modes. Prefer the simplest approach that meets the product requirement; do not make a task agentic just because the technology allows it.</p>
+`],
+["How do you decide whether to use an LLM, traditional code or a combination?",`
+<p>Use traditional code for deterministic rules, calculations, permissions, validation and exact business logic. Use an LLM for flexible language tasks such as summarization, extraction from messy text, classification with nuanced context or natural-language interaction.</p>
+<p>A strong design often combines them: the model interprets a request, while code checks permissions, validates values, calculates totals and commits changes. This makes the system more predictable and auditable.</p>
+`],
+["What is model drift, and how can it affect an application?",`
+<p>Model drift is a change in behavior or performance over time, caused by changes in the model, prompts, user inputs, source data, retrieval corpus or surrounding product. A previously reliable prompt may perform differently after a model update or a change in document structure.</p>
+<p>Pin and record model/config versions where possible, maintain regression evaluations, monitor real-user feedback and roll out changes gradually. Re-evaluate whenever prompts, models, embedding models or chunking strategies change.</p>
+`],
+["Why can changing the embedding model break an existing vector index?",`
+<p>Different embedding models can produce vectors with different dimensions and different semantic spaces. A query vector from a new model may not be comparable with document vectors created by the old model.</p>
+<p>Re-embed the corpus with the new model and keep the index/model version aligned. During migration, use separate indexes or a controlled dual-write/dual-read strategy, then switch over after evaluation.</p>
+`],
+["What is the difference between precision and recall in retrieval?",`
+<p><b>Precision@k</b> asks: among the top k retrieved items, how many are relevant? <b>Recall@k</b> asks: among all relevant items, how many appeared in the top k?</p>
+<p>High precision means fewer irrelevant chunks reach the model. High recall means fewer useful chunks are missed. The right balance depends on the task: missing a critical policy may be worse than including some extra context, but too much noisy context can also hurt answer quality.</p>
+`],
+["What are common failure modes in a RAG system?",`
+<ul><li>Bad text extraction, especially tables, scans or unusual layouts.</li><li>Chunk boundaries that separate a question from its answer.</li><li>Stale or duplicate chunks after document updates.</li><li>Embedding mismatch or poor retrieval configuration.</li><li>Missing metadata filters or incorrect access control.</li><li>Relevant chunks retrieved but omitted due to context limits.</li><li>The model ignores evidence, misreads it or invents unsupported details.</li></ul>
+<p>Debug the pipeline stage by stage: inspect extracted text, chunks, retrieval candidates, final context and generated answer.</p>
+`],
+["How should you choose between a larger model and a smaller model?",`
+<p>Build a representative evaluation set and compare quality, latency, cost, context needs, reliability and operational constraints. A smaller model may be sufficient for routing, simple extraction or classification; a more capable model may be needed for complex reasoning or nuanced responses.</p>
+<p>Use task-based routing only if the added complexity is justified. Avoid selecting a model based only on benchmark headlines or one impressive demo.</p>
+`],
+["What is caching in an LLM application, and what can be cached safely?",`
+<p>Possible caches include embeddings for unchanged text, retrieval results for repeated queries, and final responses for requests that are safe to reuse. Cache keys should include relevant versions and context, such as tenant, permissions, document version, prompt version and model configuration.</p>
+<p>Be careful with personalized answers, rapidly changing data and private content. A cache that ignores user permissions can leak one user's result to another. Set expiration and invalidation rules, and do not assume semantic cache matches are always safe.</p>
+`],
+["How do you handle rate limits and transient provider failures?",`
+<p>Use bounded retries with exponential backoff and jitter for retryable failures, honor retry-after guidance, set request timeouts and cap concurrent calls. Avoid retrying invalid requests or permanent authorization failures.</p>
+<p>Use queues for workloads that can run asynchronously, return a useful temporary error or fallback when appropriate, and apply circuit-breaker behavior if a dependency is unhealthy. Retries should not create duplicate side effects; use idempotency for actions.</p>
+`],
+["What is the difference between synchronous and asynchronous LLM processing?",`
+<p>Synchronous processing keeps the user request open until the model task finishes. It is appropriate for short interactive tasks, often with streaming.</p>
+<p>Asynchronous processing creates a job and returns an identifier; a worker performs the task and the client checks status or receives an event later. It suits long document processing, batch summarization and tasks that may exceed request timeouts.</p>
+<p>Choose based on expected duration, user experience, retry needs and infrastructure constraints.</p>
+`],
+["What is an evaluation dataset, and how would you create one?",`
+<p>An evaluation dataset is a set of representative inputs with expected answers, relevant source documents, labels or scoring criteria. Build it from real product questions, support tickets and domain-expert examples, while removing or protecting personal data.</p>
+<p>Include common cases, edge cases, ambiguous prompts, unanswerable questions, adversarial inputs and permission-boundary tests. Keep it versioned and avoid tuning solely to a tiny test set; reserve a holdout set to detect overfitting.</p>
+`],
+["What is human-in-the-loop review, and when is it important?",`
+<p>Human-in-the-loop means a person reviews, approves, corrects or escalates an AI result. It is important when errors have significant consequences, when the model has weak evidence, or when policy requires human judgment.</p>
+<p>Design the workflow so reviewers see the source evidence, can edit the result, and can reject or escalate it. Track reviewer corrections as feedback, but do not automatically treat every correction as high-quality training data.</p>
+`],
+["How would you prevent a RAG system from leaking information across tenants?",`
+<p>Enforce tenant isolation at the data layer and during every retrieval. Store tenant/document access metadata, apply server-generated filters derived from the authenticated identity, and verify permissions again before returning source links or content.</p>
+<p>Do not allow the model to choose or modify tenant filters. Test with deliberately similar documents in different tenants, cache-key isolation, deletion, and permission changes. Consider separate indexes or storage boundaries where the risk profile requires stronger isolation.</p>
+`],
+["What are the key production concerns when deploying an LLM feature?",`
+<ul><li><b>Reliability:</b> timeouts, retries, fallbacks, rate limits and provider outages.</li><li><b>Quality:</b> evaluation sets, monitoring, feedback and regression tests.</li><li><b>Security:</b> authentication, authorization, prompt injection and tool safety.</li><li><b>Privacy:</b> data minimization, retention, redaction and vendor review.</li><li><b>Cost:</b> token budgets, quotas, caching and model selection.</li><li><b>Performance:</b> streaming, queues, concurrency and latency monitoring.</li><li><b>Operations:</b> versioning, observability, incident response and rollback.</li></ul>
+<p>A demo proves that a feature can work once. Production engineering makes it safe, predictable and supportable for many users.</p>
+`]
+]
+},
+{
+title:"Very Advanced and Remaining Topics",
+subtitle:"Useful extra depth for stronger candidates, without drifting into math-heavy model training or research.",
+questions:[
+["What is quantization, and why is it used?",`
+<p>Quantization represents model weights or activations with lower numerical precision. This can reduce memory use and sometimes improve inference speed, making deployment on constrained hardware more practical.</p>
+<p>The trade-off is that lower precision can reduce output quality or affect certain tasks. The impact depends on the model, quantization method and workload, so evaluate it rather than assuming it is free.</p>
+`],
+["What is inference?",`
+<p>Inference is the process of using a trained model to produce a prediction or output for new input. For an LLM, inference includes processing the prompt and generating output tokens. Training changes model parameters; inference uses the current parameters to answer a request.</p>
+`],
+["What is the difference between training and inference?",`
+<p><b>Training</b> adjusts model parameters using data and an optimization process. It is computationally intensive and happens during model development or fine-tuning.</p>
+<p><b>Inference</b> uses the trained parameters to generate an output for an input. Most application developers integrate models at inference time rather than training a foundation model themselves.</p>
+`],
+["What are open-weight and hosted models? What trade-offs matter?",`
+<p>Hosted models are operated by a service provider and accessed through an API. Open-weight models make model weights available under a license, allowing an organization to run or adapt them subject to the license terms.</p>
+<p>Hosted services can reduce infrastructure and operations work but introduce provider dependency, data-governance and usage-cost considerations. Self-hosting can offer more control but requires compute, deployment, scaling, security, monitoring and model-serving expertise. “Open-weight” does not automatically mean unrestricted open source.</p>
+`],
+["What is an AI model's knowledge cutoff, and why does RAG help?",`
+<p>A model's training knowledge reflects data available during its training process, which may not include recent events or current internal company information. The exact cutoff and update behavior depend on the model.</p>
+<p>RAG supplies current or private source material at request time. It does not change the model's training; it gives the model additional context for that response.</p>
+`],
+["What is grounding, and how is it different from citation?",`
+<p><b>Grounding</b> means constraining or supporting a response using trusted evidence, such as retrieved company documents. A <b>citation</b> is a reference that helps a user inspect where a claim came from.</p>
+<p>A response can include citations that do not actually support its claims. Validate citation-to-claim alignment, show useful source locations, and distinguish quoted evidence from model-generated interpretation.</p>
+`],
+["What are embeddings' dimensions, and does a higher dimension always mean better results?",`
+<p>Embedding dimensions are the number of numeric components in each vector. A larger dimension does not automatically produce better retrieval. Quality depends on the embedding model, training, domain, text preprocessing, similarity metric and retrieval setup.</p>
+<p>Higher-dimensional vectors can increase storage and compute costs. Evaluate retrieval quality and operational cost on your own corpus and queries.</p>
+`],
+["What is a knowledge graph, and how does it compare with vector search?",`
+<p>A knowledge graph represents entities and their relationships explicitly, such as customer → placed order → contains product. Vector search retrieves semantically similar content. They solve different problems.</p>
+<p>Vector search is useful for fuzzy language matching; graphs are useful for explicit relationships and multi-hop queries. Some applications combine graph retrieval with vector search and an LLM.</p>
+`],
+["What are common ways to assess answer quality?",`
+<p>Use a rubric that covers factual correctness, relevance, completeness, clarity, groundedness, citation accuracy and appropriate refusal. For extraction tasks, compare fields against labelled ground truth. For retrieval, score ranking separately.</p>
+<p>Automated model-based judging can help scale evaluation, but judges can also be wrong or biased. Calibrate them against human-reviewed examples and use human review for high-impact cases.</p>
+`],
+["What is prompt versioning, and why should prompts be treated like code?",`
+<p>Prompts influence application behavior, so store them in source control or a versioned prompt registry. Review changes, test them against regression datasets, record the prompt version with telemetry, and support rollback.</p>
+<p>Separate stable instructions from dynamic user content, avoid embedding secrets, and validate outputs independently. A one-line prompt edit can change quality, safety and cost.</p>
+`],
+["What is a model router?",`
+<p>A model router chooses which model or processing path should handle a request. It may route by task type, complexity, latency target, privacy requirement or budget.</p>
+<p>Routing can lower cost or improve response time, but classification mistakes and extra orchestration can hurt quality. Evaluate the complete routed system, not only each model in isolation.</p>
+`],
+["What is the difference between an LLM API and an AI application?",`
+<p>An LLM API provides model capabilities such as text generation, embeddings or tool calling. An AI application adds the product and engineering layers around it: authentication, business logic, data retrieval, permissions, prompts, validation, UI, monitoring, safety and billing controls.</p>
+<p>Knowing how to call an API is a starting point; building a reliable application requires the surrounding system.</p>
+`],
+["What are the limitations of LLMs that developers should communicate to users?",`
+<ul><li>They can generate incorrect or fabricated information.</li><li>They may miss context or misunderstand ambiguous requests.</li><li>They can reflect biases present in data and system design.</li><li>They may not know current facts unless connected to current sources or tools.</li><li>They can be sensitive to prompt wording and context limits.</li><li>They can be manipulated by untrusted input and may expose data if the application is poorly designed.</li></ul>
+<p>Set expectations, show sources where possible, provide correction and escalation paths, and never present probabilistic output as guaranteed truth.</p>
+`]
+]
+}
+];
+
+const tabs = document.getElementById('tabs');
+const content = document.getElementById('content');
+let active = 0;
+function render(){
+  tabs.innerHTML = '';
+  sections.forEach((s,i)=>{
+    const b=document.createElement('button');
+    b.className='tab'+(i===active?' active':'');
+    b.textContent=(i+1)+'. '+s.title;
+    b.addEventListener('click',()=>{active=i;render();window.scrollTo({top:0,behavior:'smooth'});});
+    tabs.appendChild(b);
+  });
+  const s=sections[active];
+  content.innerHTML='';
+  const head=document.createElement('div');
+  head.className='section-head';
+  head.innerHTML=`<div class="eyebrow">Section ${active+1} of ${sections.length}</div><h2>${s.title}</h2><p>${s.subtitle}</p>`;
+  content.appendChild(head);
+  s.questions.forEach((q,i)=>{
+    const card=document.createElement('article');
+    card.className='question';
+    const qhead=document.createElement('div');qhead.className='qhead';
+    const h=document.createElement('h3');h.innerHTML=`<span class="qnum">${String(i+1).padStart(2,'0')}.</span> ${q[0]}`;
+    const btn=document.createElement('button');btn.className='toggle';btn.textContent='Show Answer';btn.setAttribute('aria-expanded','false');
+    const ans=document.createElement('div');ans.className='answer';ans.innerHTML=q[1];
+    btn.addEventListener('click',()=>{const open=ans.classList.toggle('open');btn.textContent=open?'Hide Answer':'Show Answer';btn.setAttribute('aria-expanded',String(open));});
+    qhead.append(h,btn);card.append(qhead,ans);content.appendChild(card);
+  });
+  const foot=document.createElement('div');foot.className='footer';foot.textContent=`${s.questions.length} questions · Answers are hidden by default`;content.appendChild(foot);
+}
+function setAnswers(open){
+  document.querySelectorAll('.question').forEach(card=>{
+    const a=card.querySelector('.answer'),b=card.querySelector('.toggle');
+    a.classList.toggle('open',open);b.textContent=open?'Hide Answer':'Show Answer';b.setAttribute('aria-expanded',String(open));
+  });
+}
+document.getElementById('showAll').addEventListener('click',()=>setAnswers(true));
+document.getElementById('hideAll').addEventListener('click',()=>setAnswers(false));
+document.getElementById('themeBtn').addEventListener('click',()=>document.documentElement.classList.toggle('light'));
+const prefersLight=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches;
+if(prefersLight)document.documentElement.classList.add('light');
+render();
+</script>
+</body>
+</html>

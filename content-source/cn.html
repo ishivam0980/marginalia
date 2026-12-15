@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>21. Computer Networks</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1a1a1a;
+    --muted: #555;
+    --card: #f7f7f9;
+    --border: #e3e3e8;
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --code-bg: #f1f3f5;
+    --hook-bg: #fff8e1;
+    --hook-border: #f5c518;
+    --warn: #b45309;
+  }
+  [data-theme="dark"] {
+    --bg: #0f1115;
+    --fg: #e7e7ea;
+    --muted: #a0a0a8;
+    --card: #171a21;
+    --border: #262a33;
+    --accent: #60a5fa;
+    --accent-soft: #1e3a5f;
+    --code-bg: #11141b;
+    --hook-bg: #2a2416;
+    --hook-border: #d4a017;
+    --warn: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.55;
+  }
+  header {
+    padding: 28px 20px 12px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  header h1 { margin: 0 0 6px; font-size: 1.6rem; }
+  header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .tabs {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto;
+    padding: 12px 16px;
+    cursor: pointer;
+    font-size: 0.92rem;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+  }
+  .toolbar {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .btn {
+    background: var(--card);
+    color: var(--fg);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  main { max-width: 960px; margin: 0 auto; padding: 8px 20px 60px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .section h2 {
+    font-size: 1.15rem;
+    margin: 24px 0 14px;
+    color: var(--accent);
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .q-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .q-title { font-weight: 600; font-size: 1rem; }
+  .q-toggle {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    flex: 0 0 auto;
+  }
+  .q-answer {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    font-size: 0.95rem;
+  }
+  .q-answer.open { display: block; }
+  .q-answer p { margin: 8px 0; }
+  .q-answer ul, .q-answer ol { margin: 6px 0 6px 20px; padding: 0; }
+  .q-answer li { margin: 4px 0; }
+  .hook {
+    background: var(--hook-bg);
+    border-left: 3px solid var(--hook-border);
+    padding: 6px 10px;
+    margin: 10px 0;
+    font-size: 0.9rem;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    padding: 10px 12px;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    margin: 8px 0;
+  }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  pre code { background: transparent; padding: 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+    font-size: 0.9rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    text-align: left;
+  }
+  th { background: var(--code-bg); }
+  .warn { color: var(--warn); font-weight: 600; }
+  .diagram {
+    background: var(--code-bg);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.85rem;
+    overflow-x: auto;
+    white-space: pre;
+    margin: 8px 0;
+  }
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.3rem; }
+    .tab { padding: 10px 12px; font-size: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>21. Computer Networks</h1>
+  <p>Network models, TCP/UDP, IP & subnetting, DNS, HTTP/HTTPS/TLS, and the full web communication flow. Entry to mid-level, with numerical problems worked out step-by-step.</p>
+</header>
+
+<div class="tabs" id="tabs"></div>
+<div class="toolbar">
+  <button class="btn primary" id="showAllBtn">Show all answers</button>
+  <button class="btn" id="hideAllBtn">Hide all answers</button>
+  <button class="btn" id="themeBtn" style="margin-left:auto;">Toggle theme</button>
+</div>
+
+<main id="main"></main>
+
+<script>
+const DATA = [
+  {
+    id: "core",
+    name: "1. Must-Know Core",
+    items: [
+      {
+        q: "What are the 7 layers of the OSI model and what does each do?",
+        a: `<p>The OSI model is a reference framework that splits network communication into 7 layers. Each layer has a clear job and talks only to the layer above and below it.</p>
+<table>
+<tr><th>Layer</th><th>Name</th><th>Job</th><th>Example</th></tr>
+<tr><td>7</td><td>Application</td><td>Where user-facing apps talk to the network</td><td>HTTP, SMTP, DNS</td></tr>
+<tr><td>6</td><td>Presentation</td><td>Translate, encrypt, compress data</td><td>SSL/TLS, JPEG, ASCII</td></tr>
+<tr><td>5</td><td>Session</td><td>Start, manage and end sessions</td><td>NetBIOS, RPC</td></tr>
+<tr><td>4</td><td>Transport</td><td>End-to-end delivery, reliability, flow control</td><td>TCP, UDP</td></tr>
+<tr><td>3</td><td>Network</td><td>Logical addressing and routing between networks</td><td>IP, ICMP</td></tr>
+<tr><td>2</td><td>Data Link</td><td>Framing, physical addressing, error detection on a link</td><td>Ethernet, Wi-Fi</td></tr>
+<tr><td>1</td><td>Physical</td><td>Raw bits over cables, radio,光纤</td><td>Cables, NICs</td></tr>
+</table>
+<div class="hook">💡 Remember: <b>All People Seem To Need Data Processing</b> (top-down: Application → Physical).</div>`
+      },
+      {
+        q: "How is the TCP/IP model different from the OSI model?",
+        a: `<p>TCP/IP is the <b>real</b> model the internet uses. OSI is a <b>teaching</b> model. TCP/IP has 4 layers:</p>
+<ol>
+<li><b>Application</b> — combines OSI layers 5, 6, 7.</li>
+<li><b>Transport</b> — same as OSI layer 4 (TCP/UDP).</li>
+<li><b>Internet</b> — same as OSI layer 3 (IP).</li>
+<li><b>Network Access</b> — combines OSI layers 1 and 2.</li>
+</ol>
+<p>Key differences:</p>
+<ul>
+<li>TCP/IP was built from real protocols; OSI was designed on paper first.</li>
+<li>TCP/IP supports both connectionless (UDP) and connection-oriented (TCP) at transport. OSI originally only supported connection-oriented at network layer.</li>
+<li>In practice, interviewers accept either model, but know the mapping.</li>
+</ul>
+<div class="hook">💡 OSI = textbook 7 layers. TCP/IP = what actually runs on the internet (4 layers).</div>`
+      },
+      {
+        q: "TCP vs UDP — when would you use each?",
+        a: `<p>Both sit at the Transport layer (layer 4). They move data between two apps on two machines.</p>
+<table>
+<tr><th>Feature</th><th>TCP</th><th>UDP</th></tr>
+<tr><td>Connection</td><td>Connection-oriented (handshake)</td><td>Connectionless (fire and forget)</td></tr>
+<tr><td>Reliability</td><td>Guaranteed delivery, ordered, retransmits</td><td>No guarantee, no ordering</td></tr>
+<tr><td>Speed</td><td>Slower (overhead of handshake, ACKs)</td><td>Faster (minimal overhead)</td></tr>
+<tr><td>Flow/congestion control</td><td>Yes</td><td>No</td></tr>
+<tr><td>Header size</td><td>20 bytes</td><td>8 bytes</td></tr>
+<tr><td>Use cases</td><td>Web (HTTP), email, file transfer, DB queries</td><td>Video calls, DNS, gaming, live streaming</td></tr>
+</table>
+<p><b>Rule of thumb:</b> Use TCP when you cannot lose data. Use UDP when you cannot afford delay.</p>
+<div class="hook">💡 TCP = reliable post. UDP = shouting across a room.</div>`
+      },
+      {
+        q: "Explain the TCP 3-way handshake.",
+        a: `<p>Before two apps can exchange data over TCP, they must agree to talk. This is the 3-way handshake:</p>
+<div class="diagram">Client                  Server
+  |--- SYN (seq=x) -------->|
+  |<-- SYN+ACK (seq=y,      |
+  |     ack=x+1) ------------|
+  |--- ACK (ack=y+1) ------>|
+  |===== connection open ====|</div>
+<ol>
+<li><b>SYN</b> — client picks a random initial sequence number <code>x</code> and sends SYN.</li>
+<li><b>SYN+ACK</b> — server acknowledges with <code>ack = x+1</code>, picks its own sequence <code>y</code>, sends SYN+ACK.</li>
+<li><b>ACK</b> — client acknowledges with <code>ack = y+1</code>. Connection established.</li>
+</ol>
+<p><b>Why 3 and not 2?</b> A 2-way handshake cannot confirm both sides received each other's initial sequence number. A stale/delayed SYN from an old connection could open a ghost connection. 3-way ensures both sides are live and in sync.</p>
+<div class="hook">💡 SYN → SYN-ACK → ACK. Like "hello?" → "hi, you?" → "yes, me!"</div>`
+      },
+      {
+        q: "How does a TCP connection close?",
+        a: `<p>TCP uses a <b>4-way teardown</b> because each direction must close independently (half-duplex).</p>
+<div class="diagram">Client                  Server
+  |--- FIN (seq=u) -------->|
+  |<-- ACK (ack=u+1) -------|   (server ACKs, may still send data)
+  |<-- FIN (seq=w) ---------|   (server ready to close)
+  |--- ACK (ack=w+1) ------>|
+  |      TIME_WAIT (2*MSL)  |</div>
+<ol>
+<li>Side A sends FIN (no more data from A).</li>
+<li>Side B ACKs. B can still send data (half-close).</li>
+<li>B sends its own FIN.</li>
+<li>A ACKs. A enters <code>TIME_WAIT</code> for <b>2 × MSL</b> (max segment lifetime, typically 60s → 2 min) to catch any stray packets.</li>
+</ol>
+<div class="hook">💡 FIN-ACK-FIN-ACK. Each side hangs up separately, like two people ending a phone call.</div>`
+      },
+      {
+        q: "What is an IP address? Public vs private, and IPv4 classes.",
+        a: `<p>An IP address is a logical address that identifies a device on a network. IPv4 is 32 bits, written as 4 octets (e.g. <code>192.168.1.10</code>).</p>
+<p><b>Public IPs</b> are globally routable on the internet. <b>Private IPs</b> are reserved for internal networks and never appear on the public internet.</p>
+<p>Private IP ranges (RFC 1918):</p>
+<ul>
+<li><code>10.0.0.0 – 10.255.255.255</code> (10.0.0.0/8)</li>
+<li><code>172.16.0.0 – 172.31.255.255</code> (172.16.0.0/12)</li>
+<li><code>192.168.0.0 – 192.168.255.255</code> (192.168.0.0/16)</li>
+</ul>
+<p>Classful addressing (mostly historical, but asked):</p>
+<table>
+<tr><th>Class</th><th>First octet</th><th>Default mask</th><th>Use</th></tr>
+<tr><td>A</td><td>1–126</td><td>255.0.0.0 (/8)</td><td>Huge networks</td></tr>
+<tr><td>B</td><td>128–191</td><td>255.255.0.0 (/16)</td><td>Medium networks</td></tr>
+<tr><td>C</td><td>192–223</td><td>255.255.255.0 (/24)</td><td>Small networks</td></tr>
+<tr><td>D</td><td>224–239</td><td>—</td><td>Multicast</td></tr>
+<tr><td>E</td><td>240–255</td><td>—</td><td>Reserved</td></tr>
+</table>
+<p>Today we use <b>CIDR</b> (classless) instead of classes — see subnetting section.</p>
+<div class="hook">💡 Public = street address. Private = room number inside a house.</div>`
+      },
+      {
+        q: "IPv4 vs IPv6 — why do we need IPv6?",
+        a: `<p>IPv4 has only ~4.3 billion addresses and we ran out. IPv6 fixes that and more.</p>
+<table>
+<tr><th>Feature</th><th>IPv4</th><th>IPv6</th></tr>
+<tr><td>Address size</td><td>32 bits</td><td>128 bits (~3.4×10³⁸ addresses)</td></tr>
+<tr><td>Notation</td><td>192.168.1.1</td><td>2001:0db8:85a3::8a2e:0370:7334</td></tr>
+<tr><td>Header</td><td>20–60 bytes, variable</td><td>Fixed 40 bytes, simpler</td></tr>
+<tr><td>Checksum</td><td>Yes</td><td>Removed (done at lower/upper layers)</td></tr>
+<tr><td>Fragmentation</td><td>Routers can fragment</td><td>Only source host fragments</td></tr>
+<tr><td>Config</td><td>DHCP or manual</td><td>SLAAC (auto) + DHCPv6</td></tr>
+<tr><td>IPSec</td><td>Optional</td><td>Built-in support</td></tr>
+</table>
+<div class="hook">💡 IPv4 ran out of room. IPv6 has enough addresses for every grain of sand on Earth.</div>`
+      },
+      {
+        q: "MAC address vs IP address — what's the difference?",
+        a: `<table>
+<tr><th>Aspect</th><th>MAC Address</th><th>IP Address</th></tr>
+<tr><td>Layer</td><td>Data Link (L2)</td><td>Network (L3)</td></tr>
+<tr><td>Scope</td><td>Local network only</td><td>Global (across networks)</td></tr>
+<tr><td>Assigned by</td><td>Burned into NIC at factory</td><td>Assigned by network (DHCP/manual)</td></tr>
+<tr><td>Length</td><td>48 bits (6 bytes), e.g. <code>00:1A:2B:3C:4D:5E</code></td><td>32 bits (IPv4) or 128 bits (IPv6)</td></tr>
+<tr><td>Changes?</td><td>Rarely (unless spoofed)</td><td>Every time you switch networks</td></tr>
+<tr><td>Used by</td><td>Switches to deliver on LAN</td><td>Routers to deliver across networks</td></tr>
+</table>
+<p>Analogy: MAC is like your <b>national ID</b> (stays with you). IP is like your <b>current mailing address</b> (changes when you move).</p>
+<div class="hook">💡 MAC = who you are. IP = where you are right now.</div>`
+      },
+      {
+        q: "What is ARP and how does it work?",
+        a: `<p><b>ARP (Address Resolution Protocol)</b> maps an IP address to a MAC address on the same local network. It's needed because at layer 2, frames are delivered using MAC, not IP.</p>
+<p><b>Flow:</b></p>
+<ol>
+<li>Host A wants to send to IP <code>192.168.1.20</code> on the same LAN.</li>
+<li>A checks its <b>ARP cache</b>. If no entry, it broadcasts an <b>ARP Request</b>: "Who has 192.168.1.20? Tell 192.168.1.10."</li>
+<li>All hosts see the broadcast. Only the host with that IP replies with an <b>ARP Reply</b> (unicast): "I am 192.168.1.20, my MAC is AA:BB:CC:DD:EE:FF."</li>
+<li>A caches the mapping and sends the frame.</li>
+</ol>
+<p><b>ARP for a different subnet?</b> You ARP for the <b>gateway's</b> MAC, not the final destination. The router then forwards.</p>
+<p><b>Security:</b> ARP has no authentication → <b>ARP spoofing</b> is a common LAN attack.</p>
+<div class="hook">💡 ARP = phone book that maps "IP name" to "MAC number" on your local network.</div>`
+      },
+      {
+        q: "Explain DNS resolution — what happens when you type a domain?",
+        a: `<p>DNS turns human names (<code>google.com</code>) into IP addresses. It's a distributed, hierarchical database.</p>
+<p><b>Step-by-step (recursive resolver does the work for you):</b></p>
+<ol>
+<li><b>Browser cache</b> → <b>OS cache</b> → <b>hosts file</b> — check locally first.</li>
+<li>Query your <b>recursive resolver</b> (usually your ISP's or 8.8.8.8).</li>
+<li>Resolver asks a <b>root server</b> (13 root hints): "Where is <code>.com</code>?" → gets <code>.com</code> TLD server IPs.</li>
+<li>Resolver asks the <b>.com TLD server</b>: "Where is <code>google.com</code>?" → gets Google's authoritative name server IPs.</li>
+<li>Resolver asks <b>Google's authoritative server</b>: "What is the A record for <code>google.com</code>?" → gets the IP.</li>
+<li>Resolver returns the IP to your browser and caches it (per TTL).</li>
+</ol>
+<p><b>Recursive vs iterative:</b> In recursive, the resolver does all the legwork. In iterative, each server just returns "go ask this other server" and the client keeps going. Real-world DNS is usually recursive from client's view.</p>
+<div class="hook">💡 DNS = the internet's phone book. Root → TLD → Authoritative, like asking a librarian → section desk → specific shelf.</div>`
+      },
+      {
+        q: "Common DNS record types — what does each do?",
+        a: `<table>
+<tr><th>Record</th><th>Purpose</th><th>Example</th></tr>
+<tr><td>A</td><td>Maps name → IPv4 address</td><td><code>example.com → 93.184.216.34</code></td></tr>
+<tr><td>AAAA</td><td>Maps name → IPv6 address</td><td><code>example.com → 2606:2800:...</code></td></tr>
+<tr><td>CNAME</td><td>Alias: name → another name</td><td><code>www.example.com → example.com</code></td></tr>
+<tr><td>MX</td><td>Mail server + priority</td><td><code>example.com → mail.example.com (pri 10)</code></td></tr>
+<tr><td>TXT</td><td>Arbitrary text (SPF, DKIM, verification)</td><td><code>"v=spf1 include:_spf.google.com ~all"</code></td></tr>
+<tr><td>NS</td><td>Authoritative name server for the zone</td><td><code>example.com → ns1.example.com</code></td></tr>
+<tr><td>PTR</td><td>Reverse DNS: IP → name</td><td>Used in email verification</td></tr>
+<tr><td>SRV</td><td>Service location (host + port)</td><td>Used by SIP, XMPP</td></tr>
+</table>
+<div class="hook">💡 A/AAAA = phone number. CNAME = nickname. MX = post office. TXT = note on the door.</div>`
+      },
+      {
+        q: "HTTP methods — what does each one do?",
+        a: `<table>
+<tr><th>Method</th><th>Purpose</th><th>Safe?</th><th>Idempotent?</th></tr>
+<tr><td>GET</td><td>Retrieve a resource</td><td>✅</td><td>✅</td></tr>
+<tr><td>HEAD</td><td>Like GET but only headers (no body)</td><td>✅</td><td>✅</td></tr>
+<tr><td>POST</td><td>Submit data, create a resource</td><td>❌</td><td>❌</td></tr>
+<tr><td>PUT</td><td>Replace a resource entirely</td><td>❌</td><td>✅</td></tr>
+<tr><td>PATCH</td><td>Partial update</td><td>❌</td><td>Not guaranteed</td></tr>
+<tr><td>DELETE</td><td>Remove a resource</td><td>❌</td><td>✅</td></tr>
+<tr><td>OPTIONS</td><td>Ask what methods are allowed (CORS preflight)</td><td>✅</td><td>✅</td></tr>
+</table>
+<p><b>Safe</b> = does not change server state. <b>Idempotent</b> = calling it N times has the same effect as calling it once.</p>
+<div class="hook">💡 GET reads. POST creates. PUT replaces. PATCH edits. DELETE removes.</div>`
+      },
+      {
+        q: "HTTP status codes — what are the categories and common codes?",
+        a: `<table>
+<tr><th>Range</th><th>Meaning</th><th>Common codes</th></tr>
+<tr><td>1xx</td><td>Informational</td><td>100 Continue, 101 Switching Protocols</td></tr>
+<tr><td>2xx</td><td>Success</td><td>200 OK, 201 Created, 204 No Content</td></tr>
+<tr><td>3xx</td><td>Redirection</td><td>301 Moved Permanently, 302 Found, 304 Not Modified</td></tr>
+<tr><td>4xx</td><td>Client error</td><td>400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 405 Method Not Allowed, 429 Too Many Requests</td></tr>
+<tr><td>5xx</td><td>Server error</td><td>500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable, 504 Gateway Timeout</td></tr>
+</table>
+<p><b>Tricky ones interviewers love:</b></p>
+<ul>
+<li><b>301 vs 302:</b> 301 is permanent (cacheable, SEO passes). 302 is temporary.</li>
+<li><b>401 vs 403:</b> 401 = "who are you?" (authenticate). 403 = "I know who you are, but no."</li>
+<li><b>502 vs 503 vs 504:</b> 502 = upstream sent garbage. 503 = server overloaded/maintenance. 504 = upstream timed out.</li>
+</ul>
+<div class="hook">💡 2xx good, 3xx go elsewhere, 4xx your fault, 5xx my fault.</div>`
+      },
+      {
+        q: "HTTP vs HTTPS — what does HTTPS add?",
+        a: `<p>HTTPS is HTTP running inside a <b>TLS</b> (Transport Layer Security) tunnel.</p>
+<table>
+<tr><th>Aspect</th><th>HTTP</th><th>HTTPS</th></tr>
+<tr><td>Port</td><td>80</td><td>443</td></tr>
+<tr><td>Encryption</td><td>None (plaintext)</td><td>TLS encrypts everything</td></tr>
+<tr><td>Integrity</td><td>None</td><td>TLS MAC prevents tampering</td></tr>
+<tr><td>Authentication</td><td>None</td><td>Server (and optionally client) verified via certificates</td></tr>
+<tr><td>Certificate</td><td>Not needed</td><td>Required (from a CA)</td></tr>
+<tr><td>Performance</td><td>Faster (no crypto overhead)</td><td>Slight overhead, but HTTP/2+ and TLS 1.3 close the gap</td></tr>
+</table>
+<p><b>Why HTTPS everywhere?</b> Without it, anyone on the path (Wi-Fi, ISP, café router) can read passwords, cookies, and inject content. Browsers now mark HTTP as "Not Secure".</p>
+<div class="hook">💡 HTTP = postcard (anyone can read). HTTPS = sealed envelope with a tamper-proof lock.</div>`
+      },
+      {
+        q: "Cookies vs Sessions vs Tokens — how do they handle state?",
+        a: `<p>HTTP is <b>stateless</b> — each request is independent. To remember users, we add state.</p>
+<p><b>Session (server-side):</b></p>
+<ul>
+<li>Server stores user data in memory/DB/Redis, keyed by a <b>session ID</b>.</li>
+<li>Session ID is sent to client in a cookie.</li>
+<li>Each request carries the cookie; server looks up the session.</li>
+<li>✅ Easy to revoke (delete server-side). ❌ Doesn't scale across servers without shared store.</li>
+</ul>
+<p><b>Token (client-side, e.g. JWT):</b></p>
+<ul>
+<li>Server signs a JSON payload (user ID, expiry, roles) → token.</li>
+<li>Client stores it (cookie or localStorage) and sends it with each request.</li>
+<li>Server verifies signature, no DB lookup needed.</li>
+<li>✅ Scales easily, stateless. ❌ Hard to revoke before expiry (need blocklist).</li>
+</ul>
+<p><b>Cookies</b> are just the transport mechanism — they can carry session IDs <i>or</i> tokens. They have flags: <code>HttpOnly</code> (no JS access), <code>Secure</code> (HTTPS only), <code>SameSite</code> (CSRF protection).</p>
+<div class="hook">💡 Session = server keeps the diary. Token = client carries a signed ID card.</div>`
+      }
+    ]
+  },
+  {
+    id: "numerical",
+    name: "2. Numerical & Output-Based",
+    items: [
+      {
+        q: "Given IP 192.168.1.130/26, find the network address, broadcast address, and usable host range.",
+        a: `<p><b>Step 1 — Understand /26.</b> The first 26 bits are the network part. That means the subnet mask has 26 ones:</p>
+<pre><code>11111111.11111111.11111111.11 000000
+= 255.255.255.192</code></pre>
+<p><b>Step 2 — Block size.</b> The last 6 bits are for hosts → 2⁶ = 64 addresses per subnet. Subnets start at multiples of 64 in the 4th octet: 0, 64, 128, 192.</p>
+<p><b>Step 3 — Which subnet does 130 fall into?</b> 128 ≤ 130 &lt; 192, so this subnet starts at 192.168.1.128.</p>
+<p><b>Step 4 — Compute directly with AND.</b></p>
+<pre><code>IP:    192.168.1.130  = 11000000.10101000.00000001.10 000010
+Mask:  255.255.255.192= 11111111.11111111.11111111.11 000000
+AND:                    11000000.10101000.00000001.10 000000
+                      = 192.168.1.128   ← network address</code></pre>
+<p><b>Step 5 — Broadcast.</b> Set all host bits to 1:</p>
+<pre><code>11000000.10101000.00000001.10 111111 = 192.168.1.191</code></pre>
+<p><b>Step 6 — Usable hosts.</b> Everything between network+1 and broadcast−1:</p>
+<ul>
+<li>Network: <code>192.168.1.128</code></li>
+<li>First host: <code>192.168.1.129</code></li>
+<li>Last host: <code>192.168.1.190</code></li>
+<li>Broadcast: <code>192.168.1.191</code></li>
+<li>Total hosts: 64, usable hosts: 62</li>
+</ul>
+<div class="hook">💡 Network = AND with mask. Broadcast = network + (block size − 1). Usable = skip those two.</div>`
+      },
+      {
+        q: "How many usable hosts in a /24, /20, /28, and /30?",
+        a: `<p>Formula: usable hosts = 2^(32 − prefix) − 2 (subtract network and broadcast).</p>
+<table>
+<tr><th>CIDR</th><th>Host bits</th><th>Total addresses</th><th>Usable hosts</th><th>Subnet mask</th></tr>
+<tr><td>/24</td><td>8</td><td>256</td><td>254</td><td>255.255.255.0</td></tr>
+<tr><td>/20</td><td>12</td><td>4096</td><td>4094</td><td>255.255.240.0</td></tr>
+<tr><td>/28</td><td>4</td><td>16</td><td>14</td><td>255.255.255.240</td></tr>
+<tr><td>/30</td><td>2</td><td>4</td><td>2</td><td>255.255.255.252</td></tr>
+<tr><td>/31</td><td>1</td><td>2</td><td>2* (point-to-point)</td><td>255.255.255.254</td></tr>
+<tr><td>/32</td><td>0</td><td>1</td><td>1 (single host route)</td><td>255.255.255.255</td></tr>
+</table>
+<p>* /31 is special-cased for point-to-point links (RFC 3021) — no network/broadcast reserved.</p>
+<div class="hook">💡 Memorize: /24=254, /20≈4K, /28=14, /30=2 (common WAN link).</div>`
+      },
+      {
+        q: "Convert CIDR to subnet mask and back. Examples: /22, /25, 255.255.255.224.",
+        a: `<p><b>Method:</b> write out 32 bits, fill 1s for the prefix, convert each octet to decimal.</p>
+<p><b>/22 → mask:</b></p>
+<pre><code>11111111.11111111.111111 00.00000000
+= 255.255.252.0</code></pre>
+<p><b>/25 → mask:</b></p>
+<pre><code>11111111.11111111.11111111.1 0000000
+= 255.255.255.128</code></pre>
+<p><b>255.255.255.224 → CIDR:</b></p>
+<pre><code>255.255.255.224 = 11111111.11111111.11111111.111 00000
+Count the 1s: 24 + 3 = 27  →  /27</code></pre>
+<p><b>Quick trick for the "interesting" octet:</b> mask value = 256 − block size. So 224 means block size 32 (subnets at 0, 32, 64, ...).</p>
+<div class="hook">💡 /N means N ones. The "magic" octet = 256 − mask value = block size.</div>`
+      },
+      {
+        q: "You need a subnet that fits 500 hosts. What CIDR do you pick?",
+        a: `<p>We need at least 500 usable addresses. Solve 2^h − 2 ≥ 500.</p>
+<ul>
+<li>h = 8 → 254 (too small)</li>
+<li>h = 9 → 510 ✅</li>
+</ul>
+<p>So we need 9 host bits → prefix = 32 − 9 = <b>/23</b>.</p>
+<p>Check: /23 gives 2⁹ = 512 total addresses, 510 usable. Enough for 500 hosts.</p>
+<p>Subnet mask: <code>255.255.254.0</code>.</p>
+<div class="hook">💡 Round up host bits until 2^h − 2 fits. Then prefix = 32 − h.</div>`
+      },
+      {
+        q: "What is the IP range of 10.0.0.0/22?",
+        a: `<p>/22 means first 22 bits are network. The interesting octet is the 3rd (bits 17–24). Mask in 3rd octet: 11111100 = 252. Block size = 256 − 252 = 4.</p>
+<p>Subnets in the 3rd octet: 0, 4, 8, 12, ...</p>
+<p>10.0.0.0 is the first subnet. So:</p>
+<ul>
+<li>Network: <code>10.0.0.0</code></li>
+<li>Broadcast: <code>10.0.3.255</code> (next subnet would be 10.0.4.0, minus 1)</li>
+<li>First host: <code>10.0.0.1</code></li>
+<li>Last host: <code>10.0.3.254</code></li>
+<li>Total addresses: 1024, usable: 1022</li>
+</ul>
+<div class="hook">💡 /22 = block of 4 in the 3rd octet. Network is the multiple-of-4; broadcast is next-multiple minus 1.</div>`
+      },
+      {
+        q: "Are 192.168.1.65/26 and 192.168.1.130/26 on the same subnet?",
+        a: `<p>/26 → mask 255.255.255.192, block size 64 in the 4th octet. Subnets: 0, 64, 128, 192.</p>
+<ul>
+<li>192.168.1.65 → falls in the 64 subnet (range 64–127).</li>
+<li>192.168.1.130 → falls in the 128 subnet (range 128–191).</li>
+</ul>
+<p><b>Different subnets.</b> They cannot talk directly; traffic must go through a router.</p>
+<p><b>Quick check:</b> AND each IP with the mask. If results differ, different subnets.</p>
+<pre><code>65  AND 192 = 64   (01000001 AND 11000000 = 01000000)
+130 AND 192 = 128  (10000010 AND 11000000 = 10000000)</code></pre>
+<div class="hook">💡 Same subnet = same network address after AND with mask.</div>`
+      },
+      {
+        q: "You have 10.0.0.0/16 and need to split it into /24 subnets. How many subnets do you get?",
+        a: `<p>Borrowed bits = 24 − 16 = 8 bits.</p>
+<p>Number of subnets = 2^8 = <b>256 subnets</b>.</p>
+<p>Each /24 has 256 addresses (254 usable). The subnets are:</p>
+<pre><code>10.0.0.0/24, 10.0.1.0/24, 10.0.2.0/24, ... , 10.0.255.0/24</code></pre>
+<div class="hook">💡 Subnets = 2^(new prefix − old prefix).</div>`
+      },
+      {
+        q: "A TCP connection has a receive window of 64 KB and an RTT of 50 ms. What is the maximum throughput?",
+        a: `<p>Throughput is limited by the <b>bandwidth-delay product</b> idea: in one RTT, the sender can have at most <code>window</code> bytes "in flight".</p>
+<pre><code>Throughput = Window / RTT
+           = 64 KB / 50 ms
+           = 65536 bytes / 0.05 s
+           = 1,310,720 bytes/s
+           ≈ 10.5 Mbps</code></pre>
+<p>So even if the link can do 1 Gbps, the sender is capped at ~10.5 Mbps by the window size.</p>
+<p><b>Fix:</b> increase the window (TCP window scaling option) or reduce RTT.</p>
+<div class="hook">💡 Throughput ≈ Window ÷ RTT. Big window + small RTT = fast pipe.</div>`
+      },
+      {
+        q: "A link has 100 Mbps bandwidth and 40 ms RTT. What TCP window size do you need to fully utilize it?",
+        a: `<p>To fill the pipe, window must equal the bandwidth-delay product:</p>
+<pre><code>Window = Bandwidth × RTT
+       = 100 Mbps × 40 ms
+       = (100 × 10⁶ bits/s) × 0.04 s
+       = 4 × 10⁶ bits
+       = 500,000 bytes
+       ≈ 488 KB</code></pre>
+<p>So you need a TCP receive window of at least ~488 KB. Classic TCP had a 64 KB window cap — that's why <b>window scaling</b> (RFC 1323) was added.</p>
+<div class="hook">💡 To fill a pipe: Window = bandwidth × RTT. Long fat networks need big windows.</div>`
+      },
+      {
+        q: "A sender uses a sliding window of size 4. It sends frames of 1 KB over a 10 ms one-way delay link. How long to send 8 KB?",
+        a: `<p>Assume ACKs are instant and transmission time is negligible (pure propagation-delay problem).</p>
+<ul>
+<li>RTT = 20 ms (10 ms each way).</li>
+<li>Window = 4 frames = 4 KB.</li>
+<li>Total data = 8 KB = 2 window-loads.</li>
+</ul>
+<p><b>Timeline:</b></p>
+<ul>
+<li>t = 0: send frames 1, 2, 3, 4 (4 KB). They arrive at t = 10 ms.</li>
+<li>t = 10: ACKs start returning. By t = 20, all 4 ACKs received → window slides, send frames 5, 6, 7, 8.</li>
+<li>t = 30: last frames arrive at receiver.</li>
+</ul>
+<p>Total time ≈ <b>30 ms</b>.</p>
+<p>General formula: time = RTT + (total frames / window) × one-way delay, rounded up by window.</p>
+<div class="hook">💡 Sliding window: first batch takes RTT to ACK; then pipeline keeps flowing.</div>`
+      }
+    ]
+  },
+  {
+    id: "practical",
+    name: "3. Practical Scenarios",
+    items: [
+      {
+        q: "Walk me through what happens when you type google.com and press Enter.",
+        a: `<p>This is the single most-asked networks question. Go step by step:</p>
+<ol>
+<li><b>URL parse:</b> browser extracts scheme (https), host (google.com), path (/).</li>
+<li><b>HSTS check:</b> browser checks if it has a cached "always use HTTPS" rule for this domain.</li>
+<li><b>DNS resolution:</b>
+  <ul>
+    <li>Browser cache → OS cache → <code>/etc/hosts</code> → recursive resolver.</li>
+    <li>Resolver: root → .com TLD → google.com authoritative → returns IPs.</li>
+  </ul>
+</li>
+<li><b>ARP (if on same LAN as gateway):</b> find MAC of the default gateway.</li>
+<li><b>TCP handshake:</b> 3-way handshake with the server on port 443.</li>
+<li><b>TLS handshake:</b> negotiate cipher, verify certificate, exchange keys (TLS 1.3 does this in 1 RTT).</li>
+<li><b>HTTP request:</b> browser sends <code>GET / HTTP/2</code> with headers (Host, Cookie, Accept, User-Agent).</li>
+<li><b>Server processing:</b> load balancer → web server → app server → DB → response built.</li>
+<li><b>HTTP response:</b> 200 OK + HTML body, possibly compressed (gzip/brotli).</li>
+<li><b>Browser rendering:</b> parse HTML → build DOM → parse CSS → build CSSOM → render tree → layout → paint.</li>
+<li><b>Subresources:</b> browser repeats DNS/TCP/TLS/HTTP for JS, CSS, images (often in parallel, reused connections).</li>
+<li><b>Connection close:</b> keep-alive keeps TCP open for a while; later, 4-way teardown.</li>
+</ol>
+<div class="hook">💡 DNS → TCP → TLS → HTTP → Render. Five big phases, each with substeps.</div>`
+      },
+      {
+        q: "What's the difference between ping and traceroute?",
+        a: `<p><b>ping</b> — uses ICMP Echo Request/Reply. Tells you <i>if</i> a host is reachable and <i>how long</i> a round trip takes.</p>
+<pre><code>$ ping google.com
+64 bytes from 142.250.193.46: icmp_seq=1 ttl=116 time=12.3 ms</code></pre>
+<p><b>traceroute</b> — discovers the <i>path</i> (every router) to a destination. It exploits TTL:</p>
+<ol>
+<li>Send packet with TTL=1. First router decrements to 0, drops it, sends back "ICMP Time Exceeded" → you learn router #1.</li>
+<li>Send with TTL=2 → learn router #2.</li>
+<li>Keep increasing TTL until you reach the destination (which replies with Echo Reply or Port Unreachable).</li>
+</ol>
+<p>By default on Linux, traceroute uses UDP; on Windows, <code>tracert</code> uses ICMP. You can also use TCP (<code>tcptraceroute</code>) to bypass ICMP-blocking firewalls.</p>
+<div class="hook">💡 ping = "are you there?". traceroute = "which roads did my packet take?".</div>`
+      },
+      {
+        q: "Router vs Switch vs Hub — what's the difference?",
+        a: `<table>
+<tr><th>Device</th><th>Layer</th><th>Uses</th><th>Forwards based on</th><th>Behavior</th></tr>
+<tr><td>Hub</td><td>L1 (Physical)</td><td>Obsolete</td><td>Nothing — just repeats bits</td><td>Floods to all ports. Collisions.</td></tr>
+<tr><td>Switch</td><td>L2 (Data Link)</td><td>Within a LAN</td><td>MAC address</td><td>Learns MAC→port, forwards only to the right port.</td></tr>
+<tr><td>Router</td><td>L3 (Network)</td><td>Between networks</td><td>IP address</td><td>Uses routing table to pick next hop. Connects different subnets/Internet.</td></tr>
+</table>
+<p><b>Layer 3 switch</b> = a switch that can also route (hardware-speed routing, used inside data centers).</p>
+<div class="hook">💡 Hub = dumb megaphone. Switch = smart mailroom for a building. Router = post office between cities.</div>`
+      },
+      {
+        q: "What is NAT and why do we need it?",
+        a: `<p><b>NAT (Network Address Translation)</b> lets many devices on a private network share one (or a few) public IPs.</p>
+<p><b>Why needed?</b></p>
+<ul>
+<li>IPv4 address shortage — private IPs (10.x, 192.168.x, 172.16.x) are not routable on the internet.</li>
+<li>Security — hides internal topology.</li>
+</ul>
+<p><b>Types:</b></p>
+<ul>
+<li><b>Static NAT:</b> 1 private IP ↔ 1 public IP (used for servers that must be reachable).</li>
+<li><b>Dynamic NAT:</b> pool of public IPs, assigned on demand.</li>
+<li><b>PAT (Port Address Translation) / NAPT:</b> many private IPs share ONE public IP, distinguished by source port. This is what home routers do.</li>
+</ul>
+<p><b>How PAT works:</b></p>
+<pre><code>Inside: 192.168.1.10:40000 → outside:80
+Router rewrites to: 203.0.113.5:60001 → outside:80
+Router remembers: (192.168.1.10:40000) ↔ (203.0.113.5:60001)
+Reply comes back to 203.0.113.5:60001 → router translates back.</code></pre>
+<p><b>SNAT</b> (source NAT) = outgoing traffic. <b>DNAT</b> (destination NAT) = incoming traffic (port forwarding).</p>
+<div class="hook">💡 NAT = apartment building's front desk. Outsiders see one address; desk routes to the right unit by extension (port).</div>`
+      },
+      {
+        q: "Explain DHCP and the DORA process.",
+        a: `<p><b>DHCP (Dynamic Host Configuration Protocol)</b> automatically assigns IP addresses and config to clients.</p>
+<p><b>DORA — 4 steps:</b></p>
+<ol>
+<li><b>D</b>iscover — client broadcasts "I need an IP" (DHCPDISCOVER, UDP 67/68).</li>
+<li><b>O</b>ffer — one or more servers reply "I can give you X" (DHCPOFFER).</li>
+<li><b>R</b>equest — client picks one and broadcasts "I'll take that offer" (DHCPREQUEST).</li>
+<li><b>A</b>cknowledge — server confirms and leases the IP (DHCPACK).</li>
+</ol>
+<p>Client gets: IP address, subnet mask, default gateway, DNS servers, lease time.</p>
+<p><b>Later:</b> at half the lease, client tries to renew (unicast to server). If that fails, at 7/8 it broadcasts.</p>
+<div class="hook">💡 DORA = Discover, Offer, Request, Acknowledge. Like ordering at a restaurant.</div>`
+      },
+      {
+        q: "How does email work? SMTP, IMAP, POP3.",
+        a: `<p>Email uses three protocols for three jobs:</p>
+<ul>
+<li><b>SMTP (port 25, 587, 465)</b> — <i>pushes</i> mail from sender → sender's server → receiver's server. "Mail relay".</li>
+<li><b>IMAP (port 143, 993)</b> — receiver's mail client reads mail <i>on the server</i>. Folders stay synced across devices.</li>
+<li><b>POP3 (port 110, 995)</b> — downloads mail to one device and (usually) deletes from server. Old-school.</li>
+</ul>
+<p><b>Flow:</b></p>
+<ol>
+<li>Alice writes mail → her client uses SMTP to send to <code>smtp.gmail.com</code>.</li>
+<li>Gmail's SMTP looks up MX record for <code>bob@outlook.com</code> → finds Outlook's mail server.</li>
+<li>Gmail's SMTP delivers to Outlook's SMTP (server-to-server, still SMTP).</li>
+<li>Bob's phone uses IMAP to fetch mail from Outlook's IMAP server.</li>
+</ol>
+<div class="hook">💡 SMTP = postal truck between post offices. IMAP = looking in your mailbox. POP3 = taking all the mail home.</div>`
+      },
+      {
+        q: "How does a CDN work?",
+        a: `<p>A <b>CDN (Content Delivery Network)</b> is a globally distributed set of edge servers that cache content close to users.</p>
+<p><b>How it works:</b></p>
+<ol>
+<li>DNS for <code>cdn.example.com</code> returns the IP of the <b>nearest edge server</b> (using Anycast or geo-DNS).</li>
+<li>User request hits the edge.</li>
+<li>If edge has the object cached → serves it directly (fast, no origin load).</li>
+<li>If not → edge fetches from the <b>origin server</b>, caches, and serves.</li>
+</ol>
+<p><b>Benefits:</b> lower latency, reduced origin load, DDoS absorption, TLS termination at edge.</p>
+<p><b>Cache invalidation:</b> TTL headers, purge APIs, cache tags.</p>
+<p><b>Examples:</b> Cloudflare, Akamai, AWS CloudFront, Fastly.</p>
+<div class="hook">💡 CDN = local branch of a library. You borrow from the branch, not fly to the central archive.</div>`
+      },
+      {
+        q: "Load balancer — L4 vs L7, and common algorithms.",
+        a: `<p>A load balancer distributes traffic across multiple backend servers.</p>
+<p><b>L4 (Transport layer):</b></p>
+<ul>
+<li>Routes based on IP + port (TCP/UDP).</li>
+<li>Doesn't look inside the packet. Very fast.</li>
+<li>Examples: AWS CLB (classic), LVS, HAProxy in TCP mode.</li>
+</ul>
+<p><b>L7 (Application layer):</b></p>
+<ul>
+<li>Reads HTTP headers, URL path, cookies.</li>
+<li>Can route <code>/api</code> to one pool and <code>/static</code> to another.</li>
+<li>Can terminate TLS. Slower but much more flexible.</li>
+<li>Examples: NGINX, HAProxy in HTTP mode, AWS ALB.</li>
+</ul>
+<p><b>Algorithms:</b></p>
+<ul>
+<li><b>Round robin:</b> simple rotation.</li>
+<li><b>Weighted round robin:</b> stronger servers get more traffic.</li>
+<li><b>Least connections:</b> send to server with fewest active connections.</li>
+<li><b>IP hash:</b> same client → same server (session persistence without sticky cookies).</li>
+<li><b>Consistent hashing:</b> adding/removing servers moves minimal keys. Used in caches (DynamoDB, Memcached).</li>
+</ul>
+<p><b>Health checks:</b> LB pings backends; unhealthy ones are removed from rotation.</p>
+<div class="hook">💡 L4 = traffic cop at an intersection. L7 = receptionist who reads your appointment card.</div>`
+      },
+      {
+        q: "Reverse proxy vs Forward proxy — what's the difference?",
+        a: `<table>
+<tr><th>Aspect</th><th>Forward Proxy</th><th>Reverse Proxy</th></tr>
+<tr><td>Sits with</td><td>Clients</td><td>Servers</td></tr>
+<tr><td>Client knows?</td><td>Yes (configured in browser/OS)</td><td>No (looks like the real server)</td></tr>
+<tr><td>Purpose</td><td>Bypass restrictions, cache, anonymity, content filtering</td><td>Load balance, TLS termination, caching, hide origins, DDoS protection</td></tr>
+<tr><td>Example</td><td>Corporate proxy, Tor</td><td>NGINX in front of your app, Cloudflare</td></tr>
+</table>
+<p><b>Forward proxy flow:</b> Client → Proxy → Internet. "I want to reach the internet through you."</p>
+<p><b>Reverse proxy flow:</b> Internet → Proxy → Backend server. "I am the server, let me fetch from my team."</p>
+<div class="hook">💡 Forward proxy = client's agent. Reverse proxy = server's agent.</div>`
+      },
+      {
+        q: "A user says 'the website is not loading'. How do you debug it?",
+        a: `<p>Work from the user outward, layer by layer:</p>
+<ol>
+<li><b>Is it just them?</b> Check status page, other users, different device/network.</li>
+<li><b>DNS:</b> <code>nslookup example.com</code> or <code>dig</code>. Does it resolve? To the right IP?</li>
+<li><b>Connectivity:</b> <code>ping example.com</code>. Is the IP reachable? What's the latency?</li>
+<li><b>Path:</b> <code>traceroute example.com</code>. Where does it die? ISP issue? BGP?</li>
+<li><b>Port/TLS:</b> <code>curl -v https://example.com</code>. Does TCP connect? Does TLS handshake succeed? Certificate valid?</li>
+<li><b>HTTP:</b> What status code? 5xx → server-side. 4xx → client/config. Timeout → backend slow.</li>
+<li><b>Server-side:</b> check load balancer health, backend logs, DB latency, CPU/memory, recent deploys.</li>
+<li><b>Client-side:</b> browser devtools → Network tab. Is it DNS, TTFB, or slow download? Any mixed content or CORS errors?</li>
+</ol>
+<p><b>Useful commands:</b> <code>dig</code>, <code>ping</code>, <code>traceroute</code>, <code>curl -v</code>, <code>telnet host port</code>, <code>openssl s_client</code>, <code>tcpdump</code>, <code>wireshark</code>.</p>
+<div class="hook">💡 Debug in layers: DNS → TCP → TLS → HTTP → App. Narrow down by eliminating.</div>`
+      },
+      {
+        q: "What is a socket? How do IP, port, and socket relate?",
+        a: `<p>A <b>socket</b> is one endpoint of a two-way communication link between two programs over a network. It's defined by a <b>tuple</b>:</p>
+<pre><code>(protocol, source IP, source port, destination IP, destination port)</code></pre>
+<p>For TCP, a connection is uniquely identified by this 5-tuple. Two connections can share the same source port if the destination differs.</p>
+<p><b>IP address</b> = which machine. <b>Port</b> = which app on that machine (0–65535). <b>Socket</b> = the full address of one end of a conversation.</p>
+<p><b>Well-known ports:</b> 0–1023 (80=HTTP, 443=HTTPS, 22=SSH, 53=DNS). Registered: 1024–49151. Dynamic/ephemeral: 49152–65535 (used by clients).</p>
+<div class="hook">💡 IP = building. Port = apartment number. Socket = full address of one person in the conversation.</div>`
+      },
+      {
+        q: "What does a firewall do, and what are the main types?",
+        a: `<p>A <b>firewall</b> filters network traffic based on rules. It can allow, deny, or log packets.</p>
+<p><b>Types:</b></p>
+<ul>
+<li><b>Packet-filtering (stateless):</b> looks at individual packets — IP, port, protocol. Fast but dumb.</li>
+<li><b>Stateful firewall:</b> tracks connections. Allows return traffic for an outbound connection automatically. Most common.</li>
+<li><b>Application-layer (L7) firewall / WAF:</b> inspects HTTP content. Can block SQL injection, XSS.</li>
+<li><b>Next-gen firewall (NGFW):</b> combines stateful + deep packet inspection + IDS/IPS + app awareness.</li>
+</ul>
+<p><b>Default policy:</b> "default deny" (allowlist) is much safer than "default allow" (blocklist).</p>
+<p><b>Direction:</b> ingress (incoming) vs egress (outgoing). Good security controls both.</p>
+<div class="hook">💡 Firewall = bouncer at the club with a guest list. Stateful = remembers who came in so their friends can leave.</div>`
+      }
+    ]
+  },
+  {
+    id: "advanced",
+    name: "4. Advanced Topics",
+    items: [
+      {
+        q: "Walk me through a TLS 1.3 handshake.",
+        a: `<p>TLS 1.3 is faster and safer than 1.2. It completes in <b>1-RTT</b> (or 0-RTT for resumption).</p>
+<p><b>1-RTT handshake (simplified):</b></p>
+<ol>
+<li><b>ClientHello</b> — client sends:
+  <ul>
+    <li>TLS version, list of supported cipher suites (TLS 1.3 only allows a few AEAD ciphers).</li>
+    <li>List of supported groups (key exchange).</li>
+    <li><b>Key share</b> — client's ECDHE public key (sent upfront, this is the big change).</li>
+    <li>Supported extensions (SNI, ALPN, etc.).</li>
+  </ul>
+</li>
+<li><b>ServerHello + EncryptedExtensions + Certificate + CertificateVerify + Finished</b> — server replies in one flight:
+  <ul>
+    <li>Picks cipher suite and key exchange group.</li>
+    <li>Sends its own key share.</li>
+    <li>Now both sides can compute the shared secret (ECDHE) → derive handshake keys.</li>
+    <li>Rest of the flight is encrypted with those keys.</li>
+    <li>Server sends its certificate and a signature over the handshake (CertificateVerify).</li>
+  </ul>
+</li>
+<li><b>Client sends Finished</b> — encrypted. Client verifies server's cert and signature.</li>
+<li><b>Application data flows.</b></li>
+</ol>
+<p><b>What TLS 1.3 removed vs 1.2:</b> RSA key exchange (no forward secrecy), static DH, RC4, 3DES, CBC cipher suites, renegotiation, compression, DSA certs. Only AEAD ciphers (AES-GCM, ChaCha20-Poly1305) remain.</p>
+<p><b>Forward secrecy:</b> every session uses a fresh ECDHE key. Even if the server's long-term private key is later stolen, past sessions can't be decrypted.</p>
+<div class="hook">💡 TLS 1.3 = 1-RTT, forward secrecy by default, only modern ciphers. 1.2 took 2-RTT and allowed weak stuff.</div>`
+      },
+      {
+        q: "Symmetric vs Asymmetric encryption — how are they used together in TLS?",
+        a: `<table>
+<tr><th>Aspect</th><th>Symmetric</th><th>Asymmetric</th></tr>
+<tr><td>Keys</td><td>Same key for encrypt and decrypt</td><td>Key pair: public encrypts, private decrypts (or sign/verify)</td></tr>
+<tr><td>Speed</td><td>Fast (100–1000× faster)</td><td>Slow</td></tr>
+<tr><td>Key distribution</td><td>Hard — both sides need the same secret</td><td>Easy — public key can be shared openly</td></tr>
+<tr><td>Examples</td><td>AES, ChaCha20</td><td>RSA, ECDSA, Ed25519</td></tr>
+<tr><td>Use</td><td>Bulk data encryption</td><td>Key exchange, digital signatures, authentication</td></tr>
+</table>
+<p><b>In TLS:</b></p>
+<ol>
+<li>Asymmetric (ECDHE) is used to <b>agree on a shared secret</b> and to <b>authenticate</b> the server via its certificate.</li>
+<li>From that shared secret, both sides derive a <b>symmetric session key</b>.</li>
+<li>All the actual HTTP data is encrypted with the symmetric key (fast).</li>
+</ol>
+<p>This hybrid approach gets the best of both: secure key exchange + fast bulk encryption.</p>
+<div class="hook">💡 Asymmetric = securely agree on a password. Symmetric = use that password to encrypt the conversation.</div>`
+      },
+      {
+        q: "How do digital signatures work?",
+        a: `<p>A digital signature proves <b>authenticity</b> (who sent it), <b>integrity</b> (not tampered), and <b>non-repudiation</b> (sender can't deny).</p>
+<p><b>Steps:</b></p>
+<ol>
+<li>Sender computes a <b>hash</b> of the message (e.g., SHA-256).</li>
+<li>Sender encrypts the hash with their <b>private key</b> → this is the signature.</li>
+<li>Sender sends message + signature.</li>
+<li>Receiver decrypts the signature with sender's <b>public key</b> → gets the original hash.</li>
+<li>Receiver independently hashes the received message.</li>
+<li>If the two hashes match → signature is valid.</li>
+</ol>
+<p><b>Why hash first?</b> Signing the whole message with RSA is slow. Hashing gives a fixed-size small digest that's fast to sign.</p>
+<div class="hook">💡 Sign = hash + encrypt hash with private key. Verify = decrypt with public key + compare hash.</div>`
+      },
+      {
+        q: "What is a digital certificate, a CA, and a certificate chain?",
+        a: `<p>A <b>digital certificate</b> binds a public key to an identity (domain, org). It contains:</p>
+<ul>
+<li>Subject (who the cert is for, e.g. <code>google.com</code>).</li>
+<li>Subject's public key.</li>
+<li>Issuer (who vouches for it).</li>
+<li>Validity period.</li>
+<li>Signature of the issuer over all the above.</li>
+</ul>
+<p><b>CA (Certificate Authority)</b> is a trusted entity that signs certificates. Browsers/OSes ship with a list of trusted root CAs (e.g., DigiCert, Let's Encrypt, Google Trust).</p>
+<p><b>Certificate chain:</b></p>
+<pre><code>Root CA (self-signed, in browser trust store)
+   └── Intermediate CA (signed by Root)
+         └── Your server cert (signed by Intermediate)</code></pre>
+<p>When you visit <code>https://example.com</code>, the server sends its cert + intermediates. Browser:</p>
+<ol>
+<li>Verifies each signature up the chain.</li>
+<li>Checks the root is in its trust store.</li>
+<li>Checks validity dates, domain name match (SAN), revocation (OCSP/CRL).</li>
+</ol>
+<p>If any step fails → "Your connection is not private" error.</p>
+<div class="hook">💡 Certificate = ID card. CA = government that issues it. Chain = vouching from known authority down to you.</div>`
+      },
+      {
+        q: "What are the main features of HTTP/2?",
+        a: `<p>HTTP/2 (RFC 7540) is a binary, multiplexed replacement for HTTP/1.1. Same semantics, better performance.</p>
+<ul>
+<li><b>Binary framing:</b> data split into small frames (HEADERS, DATA, etc.) instead of text lines. Easier to parse, less error-prone.</li>
+<li><b>Multiplexing:</b> many requests/responses flow in parallel over a <b>single TCP connection</b>. No more head-of-line blocking at HTTP level (no more "6 connections per domain" limit hacks).</li>
+<li><b>Header compression (HPACK):</b> headers are compressed and deduplicated — big win since cookies and auth headers are repetitive.</li>
+<li><b>Server push:</b> server can proactively send resources it knows the client will need (e.g., CSS with HTML). Rarely used today.</li>
+<li><b>Stream prioritization:</b> client can tell server which streams matter more.</li>
+</ul>
+<p><b>Still has TCP-level head-of-line blocking:</b> if one TCP packet is lost, ALL streams wait for retransmission. This is solved by HTTP/3 (QUIC over UDP).</p>
+<div class="hook">💡 HTTP/2 = one TCP pipe, many conversations in parallel. Headers compressed. No more connection limit hacks.</div>`
+      },
+      {
+        q: "What is HTTP/3 and why does it use QUIC over UDP?",
+        a: `<p>HTTP/3 (RFC 9114) runs over <b>QUIC</b>, which is a transport layer built on top of <b>UDP</b>.</p>
+<p><b>Why not TCP?</b> HTTP/2 over TCP suffers from <b>TCP head-of-line blocking</b> — one lost packet stalls all streams. Fixing this in TCP is impossible without breaking the protocol.</p>
+<p><b>QUIC benefits:</b></p>
+<ul>
+<li><b>No HoL blocking:</b> each stream is independent; loss on one doesn't block others.</li>
+<li><b>0-RTT connection setup:</b> combines transport + TLS handshake. Resuming a connection sends data immediately.</li>
+<li><b>Connection migration:</b> connections are identified by a token, not IP+port. Switch Wi-Fi → cellular without dropping the connection.</li>
+<li><b>Built-in encryption:</b> even QUIC headers are encrypted (except the first byte). Middleboxes can't mess with it.</li>
+<li><b>Faster congestion control evolution:</b> QUIC is in user space, so new algorithms can be deployed without OS updates.</li>
+</ul>
+<p><b>Trade-off:</b> UDP means you implement reliability in user space (more CPU), and some firewalls block UDP. But for modern web, the wins are big.</p>
+<div class="hook">💡 HTTP/3 = HTTP/2's ideas, but on QUIC/UDP so TCP can't bottleneck you.</div>`
+      },
+      {
+        q: "Explain TCP congestion control in simple terms.",
+        a: `<p>TCP doesn't know the network's capacity — it has to <b>probe</b> for it. Congestion control is how it does that without overwhelming the network.</p>
+<p><b>Classic phases (Reno/Tahoe):</b></p>
+<ol>
+<li><b>Slow start:</b> start with a small congestion window (cwnd = 1 MSS). Every ACK doubles cwnd (exponential growth). Continues until a loss or until cwnd hits <b>ssthresh</b>.</li>
+<li><b>Congestion avoidance:</b> once past ssthresh, grow cwnd linearly (1 MSS per RTT). Careful probing.</li>
+<li><b>On loss:</b>
+  <ul>
+    <li><b>3 duplicate ACKs</b> → <b>fast retransmit</b> the lost segment, cut cwnd in half (multiplicative decrease), enter fast recovery.</li>
+    <li><b>Timeout</b> → more serious. Reset cwnd to 1, restart slow start, raise ssthresh to half of previous cwnd.</li>
+  </ul>
+</li>
+</ol>
+<p>This is <b>AIMD</b>: Additive Increase, Multiplicative Decrease. Gentle up, sharp down.</p>
+<p><b>Modern variants:</b> CUBIC (Linux default), BBR (Google, models the pipe instead of reacting to loss), BBRv2.</p>
+<div class="hook">💡 TCP congestion control = driver easing on the gas, braking hard when they see brake lights ahead.</div>`
+      },
+      {
+        q: "What is MTU and what happens when a packet is bigger than the MTU?",
+        a: `<p><b>MTU (Maximum Transmission Unit)</b> is the largest packet size a link layer can carry. Ethernet MTU = 1500 bytes (payload, not counting Ethernet header).</p>
+<p>If an IP packet is bigger than the next hop's MTU:</p>
+<ul>
+<li><b>IPv4:</b> the router can <b>fragment</b> it into smaller pieces (each with its own IP header, offset, and "more fragments" flag). The destination host reassembles. Fragments can arrive out of order.</li>
+<li><b>Exception:</b> if the <b>DF (Don't Fragment)</b> bit is set, the router drops the packet and sends back an ICMP "Fragmentation Needed" with the next-hop MTU. This is how <b>Path MTU Discovery</b> works — the sender learns the smallest MTU on the path and sends packets that fit.</li>
+<li><b>IPv6:</b> routers <b>never</b> fragment. Only the source host can fragment, and it uses Path MTU Discovery.</li>
+</ul>
+<p><b>TCP MSS</b> (Max Segment Size) is negotiated during the handshake and is typically MTU − 40 (20 IP + 20 TCP). So on Ethernet, MSS = 1460.</p>
+<div class="hook">💡 MTU = max envelope size. Too big? Either chop it up (fragment) or find a smaller envelope (PMTUD).</div>`
+      },
+      {
+        q: "What is BGP in simple terms?",
+        a: `<p><b>BGP (Border Gateway Protocol)</b> is the protocol that glues the internet together. It's how <b>autonomous systems</b> (ASes — big networks like ISPs, cloud providers, large companies) tell each other which IP prefixes they can reach.</p>
+<p><b>Key ideas:</b></p>
+<ul>
+<li>Each AS has a unique <b>ASN</b> (e.g., Google = AS15169).</li>
+<li>ASes exchange <b>reachability information</b>: "I can reach prefix 8.8.8.0/24, via this path of ASes."</li>
+<li>Path vector protocol: each route carries the full AS path, so loops can be detected.</li>
+<li>Routing decisions are <b>policy-based</b>, not just shortest. An ISP might prefer a cheaper peer over a shorter path.</li>
+</ul>
+<p><b>Two flavors:</b></p>
+<ul>
+<li><b>eBGP</b> — between different ASes (the public internet).</li>
+<li><b>iBGP</b> — within the same AS (to spread BGP routes internally).</li>
+</ul>
+<p><b>Why it matters to developers:</b> BGP misconfigurations cause major outages (e.g., Facebook's 2021 outage). BGP hijacks can redirect traffic. Anycast (used by CDNs, DNS roots) relies on BGP.</p>
+<div class="hook">💡 BGP = the internet's GPS. Each AS says "I know how to get to these places" and they share directions.</div>`
+      },
+      {
+        q: "What are VLANs and why use them?",
+        a: `<p>A <b>VLAN (Virtual LAN)</b> splits a single physical switch into multiple logical switches. Each VLAN is its own broadcast domain.</p>
+<p><b>Why:</b></p>
+<ul>
+<li><b>Segmentation:</b> keep departments (engineering, finance, guests) isolated even on the same hardware.</li>
+<li><b>Security:</b> broadcast traffic stays inside the VLAN.</li>
+<li><b>Flexibility:</b> move a user to a different logical network without rewiring.</li>
+</ul>
+<p><b>How:</b></p>
+<ul>
+<li>Switch ports are assigned to a VLAN (access port) or carry tagged traffic for multiple VLANs (trunk port, using <b>802.1Q</b> tagging).</li>
+<li>Inter-VLAN routing needs a router or L3 switch ("router on a stick").</li>
+</ul>
+<p><b>Example:</b> VLAN 10 = engineering, VLAN 20 = sales. A server in VLAN 10 cannot talk directly to a PC in VLAN 20 — traffic must go through the router, which can apply ACLs.</p>
+<div class="hook">💡 VLAN = virtual walls inside one physical switch. Same hardware, separate rooms.</div>`
+      },
+      {
+        q: "What is ICMP and what is it used for?",
+        a: `<p><b>ICMP (Internet Control Message Protocol)</b> is a helper protocol at the network layer. It's used for <b>error reporting</b> and <b>diagnostics</b>, not for sending user data.</p>
+<p><b>Common ICMP messages:</b></p>
+<ul>
+<li><b>Echo Request / Echo Reply</b> — used by <code>ping</code>.</li>
+<li><b>Destination Unreachable</b> — "no route to host" or "port unreachable".</li>
+<li><b>Time Exceeded</b> — TTL hit zero (used by <code>traceroute</code>).</li>
+<li><b>Redirect</b> — "use this better router".</li>
+<li><b>Fragmentation Needed</b> — used by Path MTU Discovery.</li>
+</ul>
+<p><b>Security note:</b> ICMP can be abused (ping floods, smurf attacks). Many firewalls block inbound ICMP but allow outbound + related replies. Don't block all ICMP — you'll break PMTUD and traceroute.</p>
+<div class="hook">💡 ICMP = the network's walkie-talkie for status messages. Not for talking to apps.</div>`
+      },
+      {
+        q: "What's the difference between SNAT, DNAT, and PAT?",
+        a: `<p>These are all forms of NAT, used in different situations.</p>
+<table>
+<tr><th>Type</th><th>Full name</th><th>Direction</th><th>What changes</th><th>Use case</th></tr>
+<tr><td>SNAT</td><td>Source NAT</td><td>Outbound</td><td>Source IP (and often source port)</td><td>Internal hosts going to internet. Router rewrites source to its public IP.</td></tr>
+<tr><td>DNAT</td><td>Destination NAT</td><td>Inbound</td><td>Destination IP (and port)</td><td>Public IP → internal server. Load balancers, port forwarding.</td></tr>
+<tr><td>PAT</td><td>Port Address Translation (NAPT)</td><td>Outbound</td><td>Source IP + source port</td><td>Many internal hosts share one public IP. Distinguished by port. What home routers do.</td></tr>
+</table>
+<p><b>Example of PAT:</b></p>
+<pre><code>Host A (192.168.1.10:40000) ─┐
+                              ├─ Router (203.0.113.5) ── Internet
+Host B (192.168.1.11:40000) ─┘
+Router maps:
+  192.168.1.10:40000 → 203.0.113.5:60001
+  192.168.1.11:40000 → 203.0.113.5:60002</code></pre>
+<div class="hook">💡 SNAT = rewrite return address on outgoing mail. DNAT = forward incoming mail to the right desk. PAT = many people, one return address, different extensions.</div>`
+      }
+    ]
+  }
+];
+
+  // ---------- Rendering ----------
+  const tabsEl = document.getElementById("tabs");
+  const mainEl = document.getElementById("main");
+
+  DATA.forEach((sec, i) => {
+    const tab = document.createElement("div");
+    tab.className = "tab" + (i === 0 ? " active" : "");
+    tab.textContent = sec.name;
+    tab.dataset.target = sec.id;
+    tabsEl.appendChild(tab);
+
+    const section = document.createElement("section");
+    section.className = "section" + (i === 0 ? " active" : "");
+    section.id = sec.id;
+    section.innerHTML = `<h2>${sec.name}</h2>`;
+    sec.items.forEach((item, idx) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="q-head">
+          <div class="q-title">Q${idx + 1}. ${item.q}</div>
+          <button class="q-toggle" data-state="hidden">Show Answer</button>
+        </div>
+        <div class="q-answer">${item.a}</div>
+      `;
+      section.appendChild(card);
+    });
+    mainEl.appendChild(section);
+  });
+
+  // ---------- Interactions ----------
+  tabsEl.addEventListener("click", (e) => {
+    if (!e.target.classList.contains("tab")) return;
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    e.target.classList.add("active");
+    const target = document.getElementById(e.target.dataset.target);
+    target.classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  mainEl.addEventListener("click", (e) => {
+    if (!e.target.classList.contains("q-toggle")) return;
+    const card = e.target.closest(".card");
+    const ans = card.querySelector(".q-answer");
+    const hidden = e.target.dataset.state === "hidden";
+    ans.classList.toggle("open", hidden);
+    e.target.textContent = hidden ? "Hide Answer" : "Show Answer";
+    e.target.dataset.state = hidden ? "shown" : "hidden";
+  });
+
+  document.getElementById("showAllBtn").addEventListener("click", () => {
+    const active = document.querySelector(".section.active");
+    active.querySelectorAll(".q-answer").forEach(a => a.classList.add("open"));
+    active.querySelectorAll(".q-toggle").forEach(b => {
+      b.textContent = "Hide Answer";
+      b.dataset.state = "shown";
+    });
+  });
+  document.getElementById("hideAllBtn").addEventListener("click", () => {
+    const active = document.querySelector(".section.active");
+    active.querySelectorAll(".q-answer").forEach(a => a.classList.remove("open"));
+    active.querySelectorAll(".q-toggle").forEach(b => {
+      b.textContent = "Show Answer";
+      b.dataset.state = "hidden";
+    });
+  });
+
+  // ---------- Theme ----------
+  const themeBtn = document.getElementById("themeBtn");
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    themeBtn.textContent = t === "dark" ? "Light mode" : "Dark mode";
+  }
+  const saved = localStorage.getItem("cn-theme");
+  if (saved) applyTheme(saved);
+  else applyTheme(window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  themeBtn.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    localStorage.setItem("cn-theme", next);
+    applyTheme(next);
+  });
+</script>
+</body>
+</html>

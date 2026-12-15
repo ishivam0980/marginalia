@@ -1,0 +1,904 @@
+{
+  "generatedAt": "2026-12-15T14:19:29.029Z",
+  "fileCount": 19,
+  "totalQuestions": 567,
+  "results": [
+    {
+      "filename": "ai-llms-genai.html",
+      "titleText": "AI, LLMs and Generative AI for Developers — Interview Guide",
+      "matchedGuide": {
+        "number": 25,
+        "slug": "ai-llms-and-generative-ai-for-developers",
+        "title": "AI LLMs and Generative AI for Developers",
+        "confidence": "high"
+      },
+      "variableName": "sections",
+      "sectionCount": 4,
+      "sections": [
+        {
+          "key": "0",
+          "title": "Must-Know Core",
+          "questionCount": 23
+        },
+        {
+          "key": "1",
+          "title": "Practical Problems",
+          "questionCount": 15
+        },
+        {
+          "key": "2",
+          "title": "Advanced Questions",
+          "questionCount": 17
+        },
+        {
+          "key": "3",
+          "title": "Very Advanced and Remaining Topics",
+          "questionCount": 13
+        }
+      ],
+      "totalQuestions": 68,
+      "analysis": {
+        "tagHistogram": {},
+        "hookCount": 0,
+        "preCodeCount": 0,
+        "tableCount": 0,
+        "imageCount": 0,
+        "linkCount": 0,
+        "inlineStyleCount": 0,
+        "inlineEventCount": 0,
+        "nestedListCount": 0,
+        "htmlEntityCount": 0,
+        "avgAnswerLength": 0,
+        "maxAnswerLength": 0,
+        "emptyQuestions": 68,
+        "emptyAnswers": 68,
+        "emptySections": 0,
+        "duplicateQuestions": []
+      },
+      "anomalies": [
+        "Root data is an Array of sections (instead of keyed Object)",
+        "Non-standard section keys: questions,subtitle,title",
+        "Non-standard question keys: 0,1",
+        "68 empty/missing question(s)",
+        "68 empty/missing answer(s)"
+      ]
+    },
+    {
+      "filename": "aws.html",
+      "titleText": "17. AWS for Developers (Final Complete Guide)",
+      "matchedGuide": {
+        "number": 17,
+        "slug": "aws-for-developers",
+        "title": "AWS for Developers",
+        "confidence": "high"
+      },
+      "variableName": null,
+      "sectionCount": 0,
+      "sections": [],
+      "totalQuestions": 0,
+      "analysis": null,
+      "anomalies": [
+        "Could not locate guide data object in inline scripts"
+      ]
+    },
+    {
+      "filename": "backend 1.html",
+      "titleText": "10. Node.js, Express and Backend Engineering",
+      "matchedGuide": {
+        "number": 10,
+        "slug": "node-js-express-and-backend-engineering",
+        "title": "Node.js Express and Backend Engineering",
+        "confidence": "uncertain"
+      },
+      "variableName": "sections",
+      "sectionCount": 5,
+      "sections": [
+        {
+          "key": "0",
+          "title": "1. Must-Know Core",
+          "questionCount": 12
+        },
+        {
+          "key": "1",
+          "title": "2. Output-Based Runtime",
+          "questionCount": 6
+        },
+        {
+          "key": "2",
+          "title": "3. Practical Coding",
+          "questionCount": 6
+        },
+        {
+          "key": "3",
+          "title": "4. Advanced",
+          "questionCount": 6
+        },
+        {
+          "key": "4",
+          "title": "5. Very Advanced and Remaining Topics",
+          "questionCount": 6
+        }
+      ],
+      "totalQuestions": 36,
+      "analysis": {
+        "tagHistogram": {
+          "strong": 94,
+          "span": 35,
+          "pre": 46,
+          "code": 44,
+          "h1": 2,
+          "p": 2,
+          "a": 1
+        },
+        "hookCount": 0,
+        "preCodeCount": 33,
+        "tableCount": 0,
+        "imageCount": 0,
+        "linkCount": 1,
+        "inlineStyleCount": 0,
+        "inlineEventCount": 0,
+        "nestedListCount": 0,
+        "htmlEntityCount": 0,
+        "avgAnswerLength": 1489,
+        "maxAnswerLength": 3376,
+        "emptyQuestions": 0,
+        "emptyAnswers": 0,
+        "emptySections": 0,
+        "duplicateQuestions": [
+          "What will be the output?",
+          "What will be the output?",
+          "What will be the output?",
+          "What will be the output?",
+          "What will be the output?"
+        ]
+      },
+      "anomalies": [
+        "Uncertain guide match for \"backend 1.html\" (guessed #10 Node.js Express and Backend Engineering)",
+        "Root data is an Array of sections (instead of keyed Object)",
+        "Section count is 5 (expected 4)",
+        "Non-standard question keys: a,q",
+        "5 duplicate question(s)"
+      ]
+    },
+    {
+      "filename": "backend2.html",
+      "titleText": "11. API Design, Authentication and Web Security",
+      "matchedGuide": {
+        "number": 11,
+        "slug": "api-design-authentication-and-web-security",
+        "title": "API Design Authentication and Web Security",
+        "confidence": "uncertain"
+      },
+      "variableName": "sections",
+      "sectionCount": 4,
+      "sections": [
+        {
+          "key": "0",
+          "title": "1. Must-Know Core",
+          "questionCount": 9
+        },
+        {
+          "key": "1",
+          "title": "2. Design Patterns and Best Practices",
+          "questionCount": 7
+        },
+        {
+          "key": "2",
+          "title": "3. Practical Implementation",
+          "questionCount": 4
+        },
+        {
+          "key": "3",
+          "title": "4. Advanced",
+          "questionCount": 4
+        }
+      ],
+      "totalQuestions": 24,
+      "analysis": {
+        "tagHistogram": {
+          "strong": 140,
+          "pre": 49,
+          "code": 41,
+          "span": 24,
+          "token": 1,
+          "https:": 1,
+          "a": 1
+        },
+        "hookCount": 0,
+        "preCodeCount": 23,
+        "tableCount": 0,
+        "imageCount": 0,
+        "linkCount": 1,
+        "inlineStyleCount": 0,
+        "inlineEventCount": 0,
+        "nestedListCount": 0,
+        "htmlEntityCount": 0,
+        "avgAnswerLength": 2070,
+        "maxAnswerLength": 4834,
+        "emptyQuestions": 0,
+        "emptyAnswers": 0,
+        "emptySections": 0,
+        "duplicateQuestions": []
+      },
+      "anomalies": [
+        "Uncertain guide match for \"backend2.html\" (guessed #11 API Design Authentication and Web Security)",
+        "Root data is an Array of sections (instead of keyed Object)",
+        "Non-standard question keys: a,q"
+      ]
+    },
+    {
+      "filename": "cn.html",
+      "titleText": "21. Computer Networks",
+      "matchedGuide": {
+        "number": 21,
+        "slug": "computer-networks",
+        "title": "Computer Networks",
+        "confidence": "high"
+      },
+      "variableName": "DATA",
+      "sectionCount": 4,
+      "sections": [
+        {
+          "key": "0",
+          "title": "1. Must-Know Core",
+          "questionCount": 15
+        },
+        {
+          "key": "1",
+          "title": "2. Numerical & Output-Based",
+          "questionCount": 10
+        },
+        {
+          "key": "2",
+          "title": "3. Practical Scenarios",
+          "questionCount": 12
+        },
+        {
+          "key": "3",
+          "title": "4. Advanced Topics",
+          "questionCount": 12
+        }
+      ],
+      "totalQuestions": 49,
+      "analysis": {
+        "tagHistogram": {
+          "p": 143,
+          "table": 14,
+          "tbody": 14,
+          "tr": 92,
+          "th": 51,
+          "td": 277,
+          "div": 51,
+          "b": 237,
+          "ol": 16,
+          "li": 183,
+          "ul": 31,
+          "code": 76,
+          "i": 6,
+          "pre": 15
+        },
+        "hookCount": 49,
+        "preCodeCount": 11,
+        "tableCount": 14,
+        "imageCount": 0,
+        "linkCount": 0,
+        "inlineStyleCount": 0,
+        "inlineEventCount": 0,
+        "nestedListCount": 3,
+        "htmlEntityCount": 1,
+        "avgAnswerLength": 971,
+        "maxAnswerLength": 1656,
+        "emptyQuestions": 0,
+        "emptyAnswers": 0,
+        "emptySections": 0,
+        "duplicateQuestions": []
+      },
+      "anomalies": [
+        "Root data is an Array of sections (instead of keyed Object)",
+        "Non-standard section keys: id,items,name",
+        "Non-standard question keys: a,q"
+      ]
+    },
+    {
+      "filename": "dbms.html",
+      "titleText": "DBMS — Complete Interview Guide",
+      "matchedGuide": {
+        "number": 22,
+        "slug": "dbms-theory",
+        "title": "DBMS Theory",
+        "confidence": "high"
+      },
+      "variableName": null,
+      "sectionCount": 0,
+      "sections": [],
+      "totalQuestions": 0,
+      "analysis": null,
+      "anomalies": [
+        "Could not locate guide data object in inline scripts"
+      ]
+    },
+    {
+      "filename": "docker,cloud basics, cicd basics.html",
+      "titleText": "Docker, Cloud Basics, and CI/CD Basics",
+      "matchedGuide": {
+        "number": 16,
+        "slug": "docker-cloud-basics-and-ci-cd",
+        "title": "Docker Cloud Basics and CI/CD",
+        "confidence": "high"
+      },
+      "variableName": null,
+      "sectionCount": 0,
+      "sections": [],
+      "totalQuestions": 0,
+      "analysis": null,
+      "anomalies": [
+        "Could not locate guide data object in inline scripts"
+      ]
+    },
+    {
+      "filename": "git.html",
+      "titleText": "15. Git and GitHub",
+      "matchedGuide": {
+        "number": 15,
+        "slug": "git-and-github",
+        "title": "Git and GitHub",
+        "confidence": "high"
+      },
+      "variableName": null,
+      "sectionCount": 0,
+      "sections": [],
+      "totalQuestions": 0,
+      "analysis": null,
+      "anomalies": [
+        "Could not locate guide data object in inline scripts"
+      ]
+    },
+    {
+      "filename": "hr.html",
+      "titleText": "Behavioral, HR & Amazon Leadership Principles — Interview Guide",
+      "matchedGuide": {
+        "number": 28,
+        "slug": "behavioral-and-hr-round",
+        "title": "Behavioral and HR Round",
+        "confidence": "high"
+      },
+      "variableName": null,
+      "sectionCount": 0,
+      "sections": [],
+      "totalQuestions": 0,
+      "analysis": null,
+      "anomalies": [
+        "Could not locate guide data object in inline scripts"
+      ]
+    },
+    {
+      "filename": "html-css-dom-browser-fundamentals.html",
+      "titleText": "HTML, CSS, DOM and Browser Fundamentals - Interview Guide",
+      "matchedGuide": {
+        "number": 3,
+        "slug": "html-css-dom-and-browser-fundamentals",
+        "title": "HTML CSS DOM and Browser Fundamentals",
+        "confidence": "high"
+      },
+      "variableName": "SECTIONS",
+      "sectionCount": 4,
+      "sections": [
+        {
+          "key": "0",
+          "title": "1. Must-Know Core",
+          "questionCount": 53
+        },
+        {
+          "key": "1",
+          "title": "2. Output-Based and Tricky",
+          "questionCount": 37
+        },
+        {
+          "key": "2",
+          "title": "3. Practical Problems",
+          "questionCount": 26
+        },
+        {
+          "key": "3",
+          "title": "4. More Advanced Questions",
+          "questionCount": 41
+        }
+      ],
+      "totalQuestions": 157,
+      "analysis": {
+        "tagHistogram": {},
+        "hookCount": 0,
+        "preCodeCount": 0,
+        "tableCount": 0,
+        "imageCount": 0,
+        "linkCount": 0,
+        "inlineStyleCount": 0,
+        "inlineEventCount": 0,
+        "nestedListCount": 0,
+        "htmlEntityCount": 0,
+        "avgAnswerLength": 0,
+        "maxAnswerLength": 0,
+        "emptyQuestions": 0,
+        "emptyAnswers": 157,
+        "emptySections": 0,
+        "duplicateQuestions": []
+      },
+      "anomalies": [
+        "Root data is an Array of sections (instead of keyed Object)",
+        "Non-standard section keys: desc,id,items,title",
+        "Non-standard question keys: a,q",
+        "157 empty/missing answer(s)"
+      ]
+    },
+    {
+      "filename": "js.html",
+      "titleText": "Guide 1: JavaScript Core",
+      "matchedGuide": {
+        "number": 1,
+        "slug": "javascript-core",
+        "title": "JavaScript Core",
+        "confidence": "high"
+      },
+      "variableName": "data",
+      "sectionCount": 4,
+      "sections": [
+        {
+          "key": "1",
+          "title": "1. Must-Know Core",
+          "questionCount": 19
+        },
+        {
+          "key": "2",
+          "title": "2. Output-Based & Tricky",
+          "questionCount": 10
+        },
+        {
+          "key": "3",
+          "title": "3. Practical Problems",
+          "questionCount": 13
+        },
+        {
+          "key": "4",
+          "title": "4. More Advanced Questions",
+          "questionCount": 14
+        }
+      ],
+      "totalQuestions": 56,
+      "analysis": {
+        "tagHistogram": {
+          "ul": 30,
+          "li": 119,
+          "strong": 154,
+          "div": 23,
+          "code": 287,
+          "p": 110,
+          "pre": 45,
+          "ol": 1,
+          "em": 4
+        },
+        "hookCount": 23,
+        "preCodeCount": 39,
+        "tableCount": 0,
+        "imageCount": 0,
+        "linkCount": 0,
+        "inlineStyleCount": 0,
+        "inlineEventCount": 0,
+        "nestedListCount": 0,
+        "htmlEntityCount": 0,
+        "avgAnswerLength": 852,
+        "maxAnswerLength": 1485,
+        "emptyQuestions": 0,
+        "emptyAnswers": 0,
+        "emptySections": 0,
+        "duplicateQuestions": []
+      },
+      "anomalies": []
+    },
+    {
+      "filename": "microservices, messaging, distributed services.html",
+      "titleText": "14. Microservices, Messaging and Distributed Systems Basics",
+      "matchedGuide": {
+        "number": 14,
+        "slug": "microservices-messaging-and-distributed-systems-basics",
+        "title": "Microservices Messaging and Distributed Systems Basics",
+        "confidence": "high"
+      },
+      "variableName": null,
+      "sectionCount": 0,
+      "sections": [],
+      "totalQuestions": 0,
+      "analysis": null,
+      "anomalies": [
+        "Could not locate guide data object in inline scripts"
+      ]
+    },
+    {
+      "filename": "mongodb.html",
+      "titleText": "13. MongoDB and Mongoose",
+      "matchedGuide": {
+        "number": 13,
+        "slug": "mongodb-and-mongoose",
+        "title": "MongoDB and Mongoose",
+        "confidence": "high"
+      },
+      "variableName": "sections",
+      "sectionCount": 4,
+      "sections": [
+        {
+          "key": "0",
+          "title": "1. Must-Know Core",
+          "questionCount": 14
+        },
+        {
+          "key": "1",
+          "title": "2. Output-Based/Tricky",
+          "questionCount": 9
+        },
+        {
+          "key": "2",
+          "title": "3. Practical Problems",
+          "questionCount": 10
+        },
+        {
+          "key": "3",
+          "title": "4. Advanced",
+          "questionCount": 9
+        }
+      ],
+      "totalQuestions": 42,
+      "analysis": {
+        "tagHistogram": {
+          "strong": 208,
+          "span": 42,
+          "pre": 138,
+          "code": 138
+        },
+        "hookCount": 0,
+        "preCodeCount": 41,
+        "tableCount": 0,
+        "imageCount": 0,
+        "linkCount": 0,
+        "inlineStyleCount": 0,
+        "inlineEventCount": 0,
+        "nestedListCount": 0,
+        "htmlEntityCount": 0,
+        "avgAnswerLength": 1414,
+        "maxAnswerLength": 2178,
+        "emptyQuestions": 0,
+        "emptyAnswers": 0,
+        "emptySections": 0,
+        "duplicateQuestions": [
+          "What will be the output?",
+          "What will be the output?",
+          "What will be the output?",
+          "What will be the output?",
+          "What will be the output?",
+          "What will be the output?",
+          "What will be the output?",
+          "What will be the output?"
+        ]
+      },
+      "anomalies": [
+        "Root data is an Array of sections (instead of keyed Object)",
+        "Non-standard question keys: a,q",
+        "8 duplicate question(s)"
+      ]
+    },
+    {
+      "filename": "nextjs and rendering strategies.html",
+      "titleText": "Next.js and Rendering Strategies",
+      "matchedGuide": {
+        "number": 5,
+        "slug": "next-js-and-rendering-strategies",
+        "title": "Next.js and Rendering Strategies",
+        "confidence": "high"
+      },
+      "variableName": null,
+      "sectionCount": 0,
+      "sections": [],
+      "totalQuestions": 0,
+      "analysis": null,
+      "anomalies": [
+        "Could not locate guide data object in inline scripts"
+      ]
+    },
+    {
+      "filename": "oops.html",
+      "titleText": "Build 19: Object-Oriented Programming (C++) — Interview Guide",
+      "matchedGuide": {
+        "number": 19,
+        "slug": "object-oriented-programming",
+        "title": "Object-Oriented Programming",
+        "confidence": "high"
+      },
+      "variableName": null,
+      "sectionCount": 0,
+      "sections": [],
+      "totalQuestions": 0,
+      "analysis": null,
+      "anomalies": [
+        "Could not locate guide data object in inline scripts"
+      ]
+    },
+    {
+      "filename": "os.html",
+      "titleText": "Guide 20: Operating Systems — Interview Prep",
+      "matchedGuide": {
+        "number": 20,
+        "slug": "operating-systems",
+        "title": "Operating Systems",
+        "confidence": "high"
+      },
+      "variableName": null,
+      "sectionCount": 0,
+      "sections": [],
+      "totalQuestions": 0,
+      "analysis": null,
+      "anomalies": [
+        "Could not locate guide data object in inline scripts"
+      ]
+    },
+    {
+      "filename": "postgresql.html",
+      "titleText": "12. SQL and PostgreSQL",
+      "matchedGuide": {
+        "number": 12,
+        "slug": "sql-and-postgresql",
+        "title": "SQL and PostgreSQL",
+        "confidence": "high"
+      },
+      "variableName": "sections",
+      "sectionCount": 4,
+      "sections": [
+        {
+          "key": "0",
+          "title": "1. Must-Know Core",
+          "questionCount": 11
+        },
+        {
+          "key": "1",
+          "title": "2. Output-Based/Tricky",
+          "questionCount": 9
+        },
+        {
+          "key": "2",
+          "title": "3. Practical Problems",
+          "questionCount": 9
+        },
+        {
+          "key": "3",
+          "title": "4. Advanced",
+          "questionCount": 15
+        }
+      ],
+      "totalQuestions": 44,
+      "analysis": {
+        "tagHistogram": {
+          "strong": 308,
+          "pre": 162,
+          "code": 162,
+          "span": 44,
+          "table": 23,
+          "tbody": 23,
+          "tr": 92,
+          "th": 71,
+          "td": 216
+        },
+        "hookCount": 0,
+        "preCodeCount": 43,
+        "tableCount": 11,
+        "imageCount": 0,
+        "linkCount": 0,
+        "inlineStyleCount": 0,
+        "inlineEventCount": 0,
+        "nestedListCount": 0,
+        "htmlEntityCount": 0,
+        "avgAnswerLength": 1487,
+        "maxAnswerLength": 2450,
+        "emptyQuestions": 0,
+        "emptyAnswers": 0,
+        "emptySections": 0,
+        "duplicateQuestions": [
+          "What will be the output?",
+          "What will be the output?",
+          "What will be the output?",
+          "What will be the output?",
+          "What will be the output?",
+          "What will be the output?",
+          "What will be the output?",
+          "What will be the output?"
+        ]
+      },
+      "anomalies": [
+        "Root data is an Array of sections (instead of keyed Object)",
+        "Non-standard question keys: a,q",
+        "8 duplicate question(s)"
+      ]
+    },
+    {
+      "filename": "react.html",
+      "titleText": "React Interview Guide",
+      "matchedGuide": {
+        "number": 4,
+        "slug": "react",
+        "title": "React",
+        "confidence": "high"
+      },
+      "variableName": "guideData",
+      "sectionCount": 4,
+      "sections": [
+        {
+          "key": "0",
+          "title": "1. Must-Know Core",
+          "questionCount": 16
+        },
+        {
+          "key": "1",
+          "title": "2. Output-Based & Tricky",
+          "questionCount": 11
+        },
+        {
+          "key": "2",
+          "title": "3. Practical Problems",
+          "questionCount": 10
+        },
+        {
+          "key": "3",
+          "title": "4. More Advanced Questions",
+          "questionCount": 12
+        }
+      ],
+      "totalQuestions": 49,
+      "analysis": {
+        "tagHistogram": {
+          "component": 1,
+          "select": 1
+        },
+        "hookCount": 0,
+        "preCodeCount": 0,
+        "tableCount": 0,
+        "imageCount": 0,
+        "linkCount": 0,
+        "inlineStyleCount": 0,
+        "inlineEventCount": 0,
+        "nestedListCount": 0,
+        "htmlEntityCount": 0,
+        "avgAnswerLength": 338,
+        "maxAnswerLength": 595,
+        "emptyQuestions": 0,
+        "emptyAnswers": 0,
+        "emptySections": 0,
+        "duplicateQuestions": []
+      },
+      "anomalies": [
+        "Root data is an Array of sections (instead of keyed Object)",
+        "Non-standard section keys: id,questions,title",
+        "Non-standard question keys: a,q | a,code,q"
+      ]
+    },
+    {
+      "filename": "typescript.html",
+      "titleText": "Guide 2: TypeScript",
+      "matchedGuide": {
+        "number": 2,
+        "slug": "typescript",
+        "title": "TypeScript",
+        "confidence": "high"
+      },
+      "variableName": "data",
+      "sectionCount": 4,
+      "sections": [
+        {
+          "key": "1",
+          "title": "1. Must-Know Core",
+          "questionCount": 12
+        },
+        {
+          "key": "2",
+          "title": "2. Output-Based & Tricky",
+          "questionCount": 10
+        },
+        {
+          "key": "3",
+          "title": "3. Practical Problems",
+          "questionCount": 10
+        },
+        {
+          "key": "4",
+          "title": "4. More Advanced Questions",
+          "questionCount": 10
+        }
+      ],
+      "totalQuestions": 42,
+      "analysis": {
+        "tagHistogram": {
+          "p": 87,
+          "strong": 128,
+          "ul": 24,
+          "li": 90,
+          "div": 22,
+          "pre": 54,
+          "code": 137
+        },
+        "hookCount": 22,
+        "preCodeCount": 40,
+        "tableCount": 0,
+        "imageCount": 0,
+        "linkCount": 0,
+        "inlineStyleCount": 0,
+        "inlineEventCount": 0,
+        "nestedListCount": 0,
+        "htmlEntityCount": 23,
+        "avgAnswerLength": 968,
+        "maxAnswerLength": 1511,
+        "emptyQuestions": 0,
+        "emptyAnswers": 0,
+        "emptySections": 0,
+        "duplicateQuestions": []
+      },
+      "anomalies": []
+    }
+  ],
+  "missingGuides": [
+    {
+      "number": 6,
+      "slug": "frontend-testing-and-state-management",
+      "title": "Frontend Testing and State Management",
+      "group": "JS and Frontend"
+    },
+    {
+      "number": 7,
+      "slug": "web-performance-and-frontend-security",
+      "title": "Web Performance and Frontend Security",
+      "group": "JS and Frontend"
+    },
+    {
+      "number": 8,
+      "slug": "accessibility",
+      "title": "Accessibility",
+      "group": "JS and Frontend"
+    },
+    {
+      "number": 9,
+      "slug": "build-tools-and-frontend-tooling",
+      "title": "Build Tools and Frontend Tooling",
+      "group": "JS and Frontend"
+    },
+    {
+      "number": 18,
+      "slug": "linux-and-shell-for-developers",
+      "title": "Linux and Shell for Developers",
+      "group": "DevOps, Cloud and Tools"
+    },
+    {
+      "number": 23,
+      "slug": "system-design-hld",
+      "title": "System Design (HLD)",
+      "group": "Core CS and System Design"
+    },
+    {
+      "number": 24,
+      "slug": "low-level-design",
+      "title": "Low-Level Design",
+      "group": "Core CS and System Design"
+    },
+    {
+      "number": 26,
+      "slug": "machine-coding-round",
+      "title": "Machine Coding Round",
+      "group": "Modern and Practice"
+    },
+    {
+      "number": 27,
+      "slug": "software-engineering-practices",
+      "title": "Software Engineering Practices",
+      "group": "Modern and Practice"
+    },
+    {
+      "number": 29,
+      "slug": "amazon-leadership-principles",
+      "title": "Amazon Leadership Principles",
+      "group": "Behavioral"
+    }
+  ]
+}

@@ -1,0 +1,2267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build 19: Object-Oriented Programming (C++) — Interview Guide</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f1f5f9;
+      --bg-header: rgba(255, 255, 255, 0.92);
+      --bg-code: #0f172a;
+      --text-code: #e2e8f0;
+      --border-code: #1e293b;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-text: #1e40af;
+      --hook-bg: #fefce8;
+      --hook-border: #eab308;
+      --hook-text: #713f12;
+      --warn-bg: #fff7ed;
+      --warn-border: #f97316;
+      --warn-text: #7c2d12;
+      --table-stripe: #f8fafc;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-surface: #111827;
+      --bg-surface-alt: #1e293b;
+      --bg-header: rgba(17, 24, 39, 0.92);
+      --bg-code: #020617;
+      --text-code: #e2e8f0;
+      --border-code: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #1f2937;
+      --border-strong: #334155;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-text: #93c5fd;
+      --hook-bg: rgba(234, 179, 8, 0.1);
+      --hook-border: #ca8a04;
+      --hook-text: #fef08a;
+      --warn-bg: rgba(249, 115, 22, 0.12);
+      --warn-border: #ea580c;
+      --warn-text: #fed7aa;
+      --table-stripe: #162032;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-header);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem 0.65rem;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--radius-sm);
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.825rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 0.1rem;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.45rem 0.8rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-surface-alt);
+    }
+
+    .tab-btn.active {
+      color: var(--accent-text);
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .main-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.15rem 1rem 3.5rem;
+    }
+
+    .preamble-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.55rem 0.9rem;
+      margin-bottom: 1rem;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .preamble-code {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      color: var(--text-primary);
+    }
+
+    .section-panel {
+      display: none;
+    }
+
+    .section-panel.active {
+      display: block;
+    }
+
+    .section-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1.1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .section-heading {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .count-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .section-toggle-btn {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.9rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .section-toggle-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .q-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.2rem;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .q-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .q-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .q-title-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-text);
+      background-color: var(--accent-soft);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 0.18rem 0.5rem;
+      flex-shrink: 0;
+      margin-top: 0.12rem;
+    }
+
+    .q-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 650;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .q-prompt-extra {
+      margin-top: 0.7rem;
+      padding-left: 0.1rem;
+      color: var(--text-secondary);
+      font-size: 0.93rem;
+    }
+
+    .q-prompt-extra p {
+      margin: 0.35rem 0;
+    }
+
+    .toggle-answer-btn {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-text);
+      background-color: var(--accent-soft);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 0.4rem 0.75rem;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-answer-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .toggle-answer-btn[aria-expanded="true"] {
+      color: var(--text-secondary);
+      background-color: var(--bg-surface-alt);
+      border-color: var(--border-strong);
+    }
+
+    .answer-box {
+      margin-top: 0.95rem;
+      padding-top: 0.95rem;
+      border-top: 1px dashed var(--border-strong);
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+    }
+
+    .answer-box[hidden] {
+      display: none;
+    }
+
+    .answer-box p {
+      margin: 0 0 0.6rem;
+    }
+
+    .answer-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .answer-box ul,
+    .answer-box ol {
+      margin: 0.35rem 0 0.7rem;
+      padding-left: 1.35rem;
+    }
+
+    .answer-box li {
+      margin-bottom: 0.3rem;
+    }
+
+    .code-wrapper {
+      margin: 0.65rem 0 0.75rem;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-code);
+      border: 1px solid var(--border-code);
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.35rem 0.8rem;
+      background-color: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid var(--border-code);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .copy-code-btn {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 4px;
+      padding: 0.15rem 0.5rem;
+      cursor: pointer;
+    }
+
+    .copy-code-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    pre.code-block {
+      margin: 0;
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--text-code);
+      background-color: var(--bg-code);
+      tab-size: 4;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 0.65rem 0 0.8rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: left;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+    }
+
+    table.data-table th:last-child,
+    table.data-table td:last-child {
+      border-right: none;
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table th {
+      background-color: var(--bg-surface-alt);
+      color: var(--text-primary);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    table.data-table tbody tr:nth-child(even) {
+      background-color: var(--table-stripe);
+    }
+
+    .memory-hook {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      background-color: var(--hook-bg);
+      border-left: 4px solid var(--hook-border);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      color: var(--hook-text);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .warn-note {
+      margin-top: 0.7rem;
+      padding: 0.6rem 0.85rem;
+      background-color: var(--warn-bg);
+      border-left: 4px solid var(--warn-border);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      color: var(--warn-text);
+      font-size: 0.89rem;
+      font-weight: 500;
+    }
+
+    @media (max-width: 640px) {
+      .q-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toggle-answer-btn {
+        align-self: flex-start;
+      }
+
+      .section-toolbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .section-toggle-btn {
+        width: 100%;
+        text-align: center;
+      }
+
+      .q-card {
+        padding: 0.95rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-wrap">
+          <span class="brand-tag">BUILD 19</span>
+          <h1 class="brand-title">Object-Oriented Programming (C++)</h1>
+        </div>
+        <button type="button" id="themeToggle" class="theme-btn" aria-label="Toggle color theme">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+      <nav class="nav-tabs" role="tablist" aria-label="OOP Guide Sections">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-section="1">1 Must-Know Core</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-section="2">2 Output-Based/Tricky</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-section="3">3 Practical Problems</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-section="4">4 More Advanced Questions</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="appRoot" class="main-container">
+    <div class="preamble-banner">
+      <span>Har C++ snippet ke upar ye assumed hai:</span>
+      <span><code class="preamble-code">#include &lt;bits/stdc++.h&gt;</code> &nbsp;<code class="preamble-code">using namespace std;</code></span>
+    </div>
+  </main>
+
+  <script>
+    const SECTIONS_META = [
+      { id: 1, title: "1 Must-Know Core" },
+      { id: 2, title: "2 Output-Based/Tricky" },
+      { id: 3, title: "3 Practical Problems" },
+      { id: 4, title: "4 More Advanced Questions" }
+    ];
+
+    const GUIDE_DATA = [
+      // ==================== SECTION 1: MUST-KNOW CORE ====================
+      {
+        id: "s1-q1",
+        section: 1,
+        badge: "Q1",
+        question: "OOP kya hai? 4 pillars?",
+        answerBlocks: [
+          { type: "p", text: "OOP me program ko objects (data + us data par kaam karne wale functions) ke around organize karte hain. Chaar pillars:" },
+          {
+            type: "ul",
+            items: [
+              "Encapsulation: data aur functions ko ek class me bandhna, aur data ko private rakhke sirf public functions (getter/setter) se access dena. Capsule jaisa.",
+              "Abstraction: sirf zaroori cheez dikhana, implementation chhupana. Car chalane ke liye steering aur pedal pata hona kaafi hai, engine andar kaise chalta hai nahi.",
+              "Inheritance: ek class doosri ke properties/functions reuse karti hai (\"is-a\": Dog is-a Animal).",
+              "Polymorphism: ek naam, kai roop. Compile-time (overloading, operator overloading, templates) aur runtime (virtual functions)."
+            ]
+          },
+          { type: "hook", text: "💡 E-A-I-P: Chhupao, Dikhao kam, Reuse karo, Roop badlo." }
+        ]
+      },
+      {
+        id: "s1-q2",
+        section: 1,
+        badge: "Q2",
+        question: "Encapsulation aur Abstraction me difference?",
+        answerBlocks: [
+          { type: "p", text: "Encapsulation = data ko kaise chhupana/bandhna (implementation level, access specifiers). Abstraction = user ko kya dikhana (design level, abstract class/interface). Encapsulation abstraction achieve karne ka ek tareeka hai." }
+        ]
+      },
+      {
+        id: "s1-q3",
+        section: 1,
+        badge: "Q3",
+        question: "Class aur Object me difference? Struct aur Class me?",
+        answerBlocks: [
+          { type: "p", text: "Class blueprint hai, object uska instance. Object banne par hi non-static members ki memory allocate hoti hai. Static members ki memory program start hote hi ban jaati hai." },
+          { type: "p", text: "struct aur class me default access ka hi farak hai: struct me public, class me private. Default inheritance bhi: struct D : B public inheritance, class D : B private inheritance." }
+        ]
+      },
+      {
+        id: "s1-q4",
+        section: 1,
+        badge: "Q4",
+        question: "Access specifiers?",
+        answerBlocks: [
+          { type: "p", text: "private (class default): sirf class ke andar. public: kahin se bhi. protected: class + child classes, bahar nahi." }
+        ]
+      },
+      {
+        id: "s1-q5",
+        section: 1,
+        badge: "Q5",
+        question: "Constructor kya hai? Types?",
+        answerBlocks: [
+          { type: "p", text: "Object bante hi auto call hone wala function. Naam class jaisa, return type nahi, overload ho sakta hai, virtual nahi ho sakta." },
+          {
+            type: "ul",
+            items: [
+              "Default: koi argument nahi",
+              "Parameterized: arguments ke saath",
+              "Copy: Car(const Car&)",
+              "Move (C++11): Car(Car&&)"
+            ]
+          },
+          { type: "warn", text: "⚠️ Jaise hi tu koi bhi constructor likhta hai, compiler ka default no-arg constructor gayab ho jaata hai. Wapas chahiye to Car() = default; likh." }
+        ]
+      },
+      {
+        id: "s1-q6",
+        section: 1,
+        badge: "Q6",
+        question: "Destructor kya hai?",
+        answerBlocks: [
+          { type: "p", text: "~Car(): object khatam hote waqt auto call. Koi argument nahi, overload nahi (ek hi class me ek hi), resources (heap memory, file, lock) release karne ke liye. Order constructor ka ulta." }
+        ]
+      },
+      {
+        id: "s1-q7",
+        section: 1,
+        badge: "Q7",
+        question: "Initializer list kyun use karte hain?",
+        answerBlocks: [
+          { type: "p", text: "Ye zaruri hai jab:" },
+          {
+            type: "ul",
+            items: [
+              "const ya reference (int&) members ho (body me x = a; compile error)",
+              "Member ya base class ka default constructor na ho",
+              "Base class ka parameterized constructor call karna ho"
+            ]
+          },
+          { type: "p", text: "Efficient bhi hai, kyunki seedha initialize hota hai, pehle default phir assign nahi. Members declaration order me initialize hote hain, initializer list ke order me nahi." }
+        ]
+      },
+      {
+        id: "s1-q8",
+        section: 1,
+        badge: "Q8",
+        question: "Constructor/Destructor ka order?",
+        answerBlocks: [
+          { type: "p", text: "Constructor: base pehle, phir members (declaration order me), phir apni body. Destructor bilkul ulta: apni body, members (reverse), base. Multiple inheritance me base ka order inheritance list (left→right) se decide hota hai, initializer list ke order se nahi. Virtual base sabse pehle construct hota hai." }
+        ]
+      },
+      {
+        id: "s1-q9",
+        section: 1,
+        badge: "Q9",
+        question: "this pointer kya hai? Uses?",
+        answerBlocks: [
+          { type: "p", text: "Har non-static member function ke andar hidden pointer jo current object ko point karta hai. Uses:" },
+          {
+            type: "ul",
+            items: [
+              "Name conflict: this->speed = speed;",
+              "Method chaining: return *this;",
+              "Apna address pass karna: m.add(this);",
+              "Self-assignment check: if(this == &other)"
+            ]
+          },
+          { type: "p", text: "Static function me this hota hi nahi. Type: normal function me Car* const, const function me const Car* const." }
+        ]
+      },
+      {
+        id: "s1-q10",
+        section: 1,
+        badge: "Q10",
+        question: ". aur -> kab?",
+        answerBlocks: [
+          { type: "p", text: "Object (aur reference) par ., pointer par ->. p->x bas (*p).x ka shorthand hai. Mixed cases me har step par pooch ki pointer hai ya object:" },
+          {
+            type: "code",
+            lang: "cpp",
+            code: "c.eng->hp = 200;\ncp->eng->hp = 200;"
+          },
+          { type: "p", text: "Pehle me c object hai (dot), eng pointer (arrow). Doosre me dono pointer hain. this hamesha pointer, to this->member." }
+        ]
+      },
+      {
+        id: "s1-q11",
+        section: 1,
+        badge: "Q11",
+        question: "const kahan-kahan aata hai?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "const int x = 10; badal nahi sakte (int const x same hai)",
+              "Pointer combos (trick: const jiske left me hai wahi fix): const int* p (value fix, address badal sakta hai), int* const p (address fix, value badal sakta hai), const int* const p (dono fix)",
+              "Member function: void show() const {} isme object ka koi member change nahi kar sakte",
+              "Const object: sirf const member functions call kar sakta hai"
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q12",
+        section: 1,
+        badge: "Q12",
+        question: "mutable kya hai?",
+        answerBlocks: [
+          { type: "p", text: "Const member function ke andar bhi ek specific member ko change karne deta hai. Use: cache, call counter, mutex jaisi cheezein jo logically object ki state nahi hain." }
+        ]
+      },
+      {
+        id: "s1-q13",
+        section: 1,
+        badge: "Q13",
+        question: "Static members aur static functions?",
+        answerBlocks: [
+          { type: "p", text: "Static data member class ka hota hai, objects ka nahi, sab objects share karte hain. Class ke bahar define karna zaruri hai: int A::count = 0;. Sirf declare karke use kiya to linker error, use hi nahi kiya to koi error nahi (C++17 me inline static int count = 0; likh sakte ho). Static function sirf static members access kar sakta hai, this nahi hota (this use kiya to error). Non-static function me this->staticVar valid hai, par A::staticVar likhna clear hai." }
+        ]
+      },
+      {
+        id: "s1-q14",
+        section: 1,
+        badge: "Q14",
+        question: "Copy constructor kab call hota hai? Shallow vs Deep copy?",
+        answerBlocks: [
+          { type: "p", text: "Teen jagah: Car b = a;, function ko object by value pass karna, aur by value return karna (compiler aksar elide kar deta hai). Parameter reference hona chahiye, warna infinite recursion." },
+          {
+            type: "ul",
+            items: [
+              "Shallow copy (default): pointer ki value copy hoti hai, to dono objects same heap memory point karte hain. Ek ka destructor delete kare to doosra dangling, aur double delete.",
+              "Deep copy: nayi memory allocate karke content copy karte ho."
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q15",
+        section: 1,
+        badge: "Q15",
+        question: "Rule of 3 / 5 / 0?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Rule of 3: destructor, copy constructor, copy assignment me se koi ek likha to teeno likho",
+              "Rule of 5: C++11 me move constructor aur move assignment bhi add karo",
+              "Rule of 0: raw resources khud manage mat karo, vector, string, unique_ptr use karo, to kuch likhna hi nahi padta"
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q16",
+        section: 1,
+        badge: "Q16",
+        question: "Stack vs Heap? new/delete?",
+        answerBlocks: [
+          { type: "p", text: "Stack: scope khatam = auto destroy, fast, size chhota. Heap: manual delete, bada, slow." },
+          { type: "p", text: "new memory allocate karta hai aur constructor call karta hai. delete destructor call karke memory free karta hai. Array ke liye new[] ke saath delete[] zaruri hai, warna undefined behavior. delete p; p = nullptr; double delete se bachata hai. delete nullptr safe hai." }
+        ]
+      },
+      {
+        id: "s1-q17",
+        section: 1,
+        badge: "Q17",
+        question: "new vs malloc?",
+        answerBlocks: [
+          { type: "p", text: "new constructor call karta hai, correct type ka pointer deta hai, fail hone par bad_alloc throw karta hai. malloc sirf raw bytes deta hai, void* return karta hai, fail par NULL. new ke saath delete, malloc ke saath free, dono mix mat karo." }
+        ]
+      },
+      {
+        id: "s1-q18",
+        section: 1,
+        badge: "Q18",
+        question: "Dangling pointer, memory leak, double delete?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Dangling: pointer us memory ko point kar raha hai jo free ho chuki hai. Local variable ka address return karna isi ka classic example.",
+              "Memory leak: new kiya par delete kabhi nahi.",
+              "Double delete: same memory do baar free, UB."
+            ]
+          },
+          { type: "p", text: "Fix: delete ke baad nullptr, ya smart pointers." }
+        ]
+      },
+      {
+        id: "s1-q19",
+        section: 1,
+        badge: "Q19",
+        question: "Smart pointers?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "unique_ptr: single owner, copy nahi, sirf move. Scope khatam = auto delete.",
+              "shared_ptr: multiple owners, reference count 0 hone par delete.",
+              "weak_ptr: non-owning, shared_ptr ke cycle todta hai."
+            ]
+          },
+          { type: "p", text: "make_unique / make_shared use karo." }
+        ]
+      },
+      {
+        id: "s1-q20",
+        section: 1,
+        badge: "Q20",
+        question: "Pointer ke traps?",
+        answerBlocks: [
+          { type: "p", text: "int* a, b; me sirf a pointer hai, b normal int. Sahi: int *a, *b;. Pointer arithmetic p++ = sizeof(type) bytes aage, aur p + n == &arr[n]. Pointer hamesha initialize karo (nullptr). Local variable ka address return mat karo." }
+        ]
+      },
+      {
+        id: "s1-q21",
+        section: 1,
+        badge: "Q21",
+        question: "Inheritance ke types?",
+        answerBlocks: [
+          { type: "p", text: "Single (A→B), Multilevel (A→B→C), Multiple (C : A, B), Hierarchical (A→B, C, D), Hybrid (mix, yahin diamond problem aati hai)." }
+        ]
+      },
+      {
+        id: "s1-q22",
+        section: 1,
+        badge: "Q22",
+        question: "Inheritance me access specifiers ka table?",
+        answerBlocks: [
+          {
+            type: "table",
+            headers: ["Base member", "public inherit", "protected inherit", "private inherit"],
+            rows: [
+              ["public", "public", "protected", "private"],
+              ["protected", "protected", "protected", "private"],
+              ["private", "child ko accessible nahi", "—", "—"]
+            ]
+          },
+          { type: "p", text: "Private member child ke object me hota hai (sizeof me count hota hai), bas child se access nahi hota. Base ke apne members/friends access kar sakte hain. 99% jagah public hi use hota hai (\"is-a\")." }
+        ]
+      },
+      {
+        id: "s1-q23",
+        section: 1,
+        badge: "Q23",
+        question: "Diamond problem aur solution?",
+        answerBlocks: [
+          { type: "p", text: "D, B aur C se inherit kare aur dono A se, to A ki 2 copies aa jaati hain, obj.x ambiguous. Jugaad: obj.B::x. Asli fix: virtual inheritance:" },
+          {
+            type: "code",
+            lang: "cpp",
+            code: "class B : virtual public A {};\nclass C : virtual public A {};\nclass D : public B, public C {};"
+          },
+          { type: "p", text: "Ab A ki ek hi copy banti hai. Virtual base ka constructor sabse derived class (D) call karti hai." }
+        ]
+      },
+      {
+        id: "s1-q24",
+        section: 1,
+        badge: "Q24",
+        question: "Polymorphism ke types?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Compile-time (static/early binding): function overloading, operator overloading, templates. Compiler decide karta hai.",
+              "Runtime (dynamic/late binding): virtual functions. Actual object ke type se runtime par decide hota hai."
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q25",
+        section: 1,
+        badge: "Q25",
+        question: "Early binding vs Late binding?",
+        answerBlocks: [
+          { type: "p", text: "Early binding: function call compile time par resolve (normal functions, overloaded, non-virtual). Late binding: runtime par vptr → vtable se sahi function mila ke call (virtual functions, pointer/reference ke through)." }
+        ]
+      },
+      {
+        id: "s1-q26",
+        section: 1,
+        badge: "Q26",
+        question: "Function overloading ke rules? Ambiguity kab?",
+        answerBlocks: [
+          { type: "p", text: "Same naam, alag parameters (type, count ya order). Sirf return type alag = error. Top-level const se farak nahi padta (f(int) aur f(const int) same hain). Match ki priority: Exact > Promotion (char→int, float→double) > Standard conversion (int↔double) > User-defined > Ellipsis. Do overloads equal rank par hon to ambiguous error:" },
+          {
+            type: "ul",
+            items: [
+              "f(3.14) jab sirf f(int) aur f(float) ho (3.14 double hai)",
+              "f(nullptr) jab f(int*) aur f(double*) ho",
+              "f(a) jab f(int) aur f(const int&) ho"
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q27",
+        section: 1,
+        badge: "Q27",
+        question: "Default arguments ke rules?",
+        answerBlocks: [
+          {
+            type: "ol",
+            items: [
+              "Right se left shuru hone chahiye, beech me gap nahi",
+              "Default value sirf ek jagah likho (declaration ya definition)",
+              "Alag declarations me defaults accumulate ho sakte hain: f(int a, int b, int c=10); f(int a, int b=5, int c); = f(int a, int b=5, int c=10)"
+            ]
+          },
+          { type: "p", text: "Trap: show(int x, int y=0) aur show(int x) dono ho, to show(5) ambiguous. Par f(int,int=1) aur f(double) me f(5) pehla jeetta hai (exact match)." }
+        ]
+      },
+      {
+        id: "s1-q28",
+        section: 1,
+        badge: "Q28",
+        question: "Operator overloading kya hai? Restrictions?",
+        answerBlocks: [
+          { type: "p", text: "Existing operators ko user-defined types ke liye naya meaning dena." },
+          {
+            type: "code",
+            lang: "cpp",
+            code: "Complex operator+(const Complex& o) const;\nfriend ostream& operator<<(ostream& out, const Complex& c);"
+          },
+          { type: "p", text: "<< friend isliye banta hai ki left operand ostream hai, hamari class nahi (member hota to this left operand banta, jo galat order hai)." },
+          { type: "p", text: "Restrictions: ::, ., .*, ?:, sizeof overload nahi ho sakte. =, [], (), -> member hi hone chahiye. Naya operator nahi bana sakte, precedence/arity nahi badal sakte, aur kam se kam ek operand user-defined type ka hona chahiye. Prefix operator++() aur postfix operator++(int)." }
+        ]
+      },
+      {
+        id: "s1-q29",
+        section: 1,
+        badge: "Q29",
+        question: "Virtual function kya hai? Ultimate rule?",
+        answerBlocks: [
+          { type: "p", text: "Base ka function virtual ho aur derived me override ho, to base pointer/reference se actual object ka version chalta hai." },
+          { type: "p", text: "Rule: bina virtual, LHS (pointer ka type) decide karta hai kaunsa function chalega. Virtual ke saath, LHS decide karta hai kya visible hai, par actual object decide karta hai kaunsa version chalega. Virtual sirf pointer/reference par kaam karta hai, direct object (Dog d; d.sound();) par hamesha apna hi chalta hai." }
+        ]
+      },
+      {
+        id: "s1-q30",
+        section: 1,
+        badge: "Q30",
+        question: "Pure virtual function aur abstract class?",
+        answerBlocks: [
+          {
+            type: "code",
+            lang: "cpp",
+            code: "virtual double area() = 0;"
+          },
+          {
+            type: "ul",
+            items: [
+              "Ek bhi pure virtual ho to class abstract",
+              "Abstract class ka object nahi ban sakta, pointer/reference ban sakta hai",
+              "Derived ne sab implement kiye to concrete, ek bhi miss kiya to wo bhi abstract",
+              "Abstract class me normal functions, data aur constructor ho sakte hain"
+            ]
+          }
+        ]
+      },
+      {
+        id: "s1-q31",
+        section: 1,
+        badge: "Q31",
+        question: "Virtual destructor kyun?",
+        answerBlocks: [
+          { type: "p", text: "Base pointer se derived object delete karo aur base destructor virtual nahi, to undefined behavior hai (aksar sirf ~Base chalta hai aur derived ka resource leak). Virtual ho to order sahi: ~Derived phir ~Base. Rule: koi bhi virtual function hai to destructor virtual karo." }
+        ]
+      },
+      {
+        id: "s1-q32",
+        section: 1,
+        badge: "Q32",
+        question: "Overloading, Overriding aur Name Hiding me difference?",
+        answerBlocks: [
+          {
+            type: "table",
+            headers: ["Case", "Result"],
+            rows: [
+              ["Same class, same naam, alag parameters", "Overloading"],
+              ["Parent-child, same naam + same params + base me virtual", "Overriding (runtime polymorphism)"],
+              ["Parent-child, same naam + alag params", "Name Hiding (parent ke saare overloads chhup jaate hain)"],
+              ["Parent-child, same params, alag return type, base virtual", "Compile error (covariant pointer/reference ke alawa)"],
+              ["Parent-child, same params, alag return type, base non-virtual", "Compile hota hai, bas hiding"]
+            ]
+          },
+          { type: "p", text: "Hiding ka fix: child me using Parent::print;. Covariant return: override me return type Base* ki jagah Derived* ho sakta hai." }
+        ]
+      },
+      {
+        id: "s1-q33",
+        section: 1,
+        badge: "Q33",
+        question: "Friend function/class kya hai?",
+        answerBlocks: [
+          { type: "p", text: "Wo bahar ka function ya class jo private aur protected members access kar sakta hai. Declaration class ke andar friend, definition bahar, aur ye member nahi hota (printLength(b), b.printLength() nahi). Friendship mutual nahi, transitive nahi, inherited nahi. Public/private me likhne se farak nahi padta." }
+        ]
+      },
+      {
+        id: "s1-q34",
+        section: 1,
+        badge: "Q34",
+        question: "Upcasting aur Downcasting?",
+        answerBlocks: [
+          { type: "p", text: "Upcast (Animal* a = new Dog();) implicit aur safe. Downcast implicit nahi hota, dynamic_cast<Dog*>(a) se karte hain, galat type par nullptr (reference par bad_cast throw). dynamic_cast ke liye base me virtual function chahiye." }
+        ]
+      },
+      {
+        id: "s1-q35",
+        section: 1,
+        badge: "Q35",
+        question: "Object slicing kya hai?",
+        answerBlocks: [
+          {
+            type: "code",
+            lang: "cpp",
+            code: "Dog d;\nAnimal a = d;"
+          },
+          { type: "p", text: "Derived object base me value se copy hota hai to derived ka extra part cut ho jaata hai aur uska vptr bhi base wala ban jaata hai, isliye virtual function bhi base ka chalta hai. Runtime polymorphism chahiye to pointer ya reference use karo." }
+        ]
+      },
+      {
+        id: "s1-q36",
+        section: 1,
+        badge: "Q36",
+        question: "override aur final?",
+        answerBlocks: [
+          { type: "p", text: "override: compiler check karta hai ki base me exact match wala virtual function hai (typo ya signature mismatch pakad leta hai). final function par: aage override nahi ho sakta. final class par: inherit nahi ho sakti." }
+        ]
+      },
+      {
+        id: "s1-q37",
+        section: 1,
+        badge: "Q37",
+        question: "Forward declaration kab kaam aati hai?",
+        answerBlocks: [
+          { type: "p", text: "Circular dependency todne ke liye. class Engine; ke baad pointer, reference (param), aur function declaration chalte hain. Object banana, sizeof, member access ke liye poori definition chahiye (size pata hona zaruri)." }
+        ]
+      },
+      {
+        id: "s1-q38",
+        section: 1,
+        badge: "Q38",
+        question: "sizeof aur padding?",
+        answerBlocks: [
+          { type: "p", text: "Har member ka address uske size ka multiple hona chahiye, nahi to compiler padding daalta hai. Total size sabse bade member ke size ka multiple hota hai." },
+          {
+            type: "code",
+            lang: "cpp",
+            code: "class Foo {\n    char a;\n    double b;\n    int c;\n};"
+          },
+          { type: "p", text: "a(0), pad 7, b(8-15), c(16-19), end pad 4 = 24. Trick: bade se chhote order me rakho. Empty class = 1 byte. Static members size me count nahi hote. Virtual function hone par +8 bytes (vptr, 64-bit). Data pointer hamesha 8 bytes (64-bit)." }
+        ]
+      },
+      {
+        id: "s1-q39",
+        section: 1,
+        badge: "Q39",
+        question: "Composition, Aggregation aur Inheritance?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Inheritance (is-a): Dog is-a Animal",
+              "Composition (has-a, strong): Car has Engine, Car khatam to Engine khatam",
+              "Aggregation (has-a, weak): Department has Teachers, Teachers independent exist karte hain"
+            ]
+          },
+          { type: "p", text: "Aksar \"composition over inheritance\" prefer hota hai, kyunki loose coupling hoti hai." }
+        ]
+      },
+      {
+        id: "s1-q40",
+        section: 1,
+        badge: "Q40",
+        question: "OOP vs POP (Procedural)? C++ pure OOP hai?",
+        answerBlocks: [
+          { type: "p", text: "POP me function pehle aate hain aur data aksar global hota hai, to data exposed rehta hai. OOP me data aur functions ek object me bandhe hote hain, data hiding hoti hai, aur reuse aur maintenance asaan hota hai." },
+          { type: "p", text: "Advantages: reusability (inheritance), security (data hiding), real-world modeling, maintainability." },
+          { type: "p", text: "C++ pure OOP nahi hai, multi-paradigm hai: main() class ke bahar hai, global functions hain, primitives (int) objects nahi hain. (Java bhi primitives ki wajah se pure nahi.)" }
+        ]
+      },
+      {
+        id: "s1-q41",
+        section: 1,
+        badge: "Q41",
+        question: "Reference aur Pointer me difference?",
+        answerBlocks: [
+          {
+            type: "table",
+            headers: ["Reference", "Pointer"],
+            rows: [
+              ["Existing variable ka alias", "Address store karta hai"],
+              ["Declare karte hi initialize zaruri", "Bina initialize bhi ho sakta hai"],
+              ["Null nahi ho sakta", "nullptr ho sakta hai"],
+              ["Dobara kisi aur ko bind nahi hota", "Reassign ho sakta hai"],
+              ["Arithmetic nahi", "Arithmetic hota hai"],
+              [". se access", "-> se access"],
+              ["Reference ka array nahi bana sakte", "Pointer ka array banta hai"]
+            ]
+          },
+          { type: "p", text: "Function parameters, copy constructor aur operator overloading me reference zyada use hota hai. sizeof(ref) referred object ka size deta hai." }
+        ]
+      },
+      {
+        id: "s1-q42",
+        section: 1,
+        badge: "Q42",
+        question: "Nested class kya hai? Access rules?",
+        answerBlocks: [
+          { type: "p", text: "Class ke andar doosri class. Inner class Outer ke private members bina friend ke access kar sakti hai (kyunki wo Outer ka member hai), bas non-static members ke liye Outer ka object chahiye. Outer, Inner ke private members tab hi access karta hai jab Inner me friend class Outer; likha ho." },
+          {
+            type: "code",
+            lang: "cpp",
+            code: "class Car {\n    int speed = 120;\npublic:\n    class Engine {\n        int hp = 200;\n    public:\n        void show(Car& c) { cout << c.speed; }\n    };\n    int peek(Engine& e) { return e.hp; }\n};"
+          },
+          { type: "p", text: "show valid hai, peek error (Engine ka hp private hai). Fix: Engine me friend class Car;." }
+        ]
+      },
+      {
+        id: "s1-q43",
+        section: 1,
+        badge: "Q43",
+        question: "Array of objects banane ke do tareeke, farak?",
+        answerBlocks: [
+          {
+            type: "code",
+            lang: "cpp",
+            code: "Car* fleet = new Car[5];\ndelete[] fleet;\n\nCar* arr[5];\nfor (int i = 0; i < 5; i++)\n    arr[i] = new Car();\nfor (int i = 0; i < 5; i++)\n    delete arr[i];"
+          },
+          {
+            type: "ul",
+            items: [
+              "Pehla: contiguous memory, fleet[i] se access, default constructor zaruri, delete[] ek baar.",
+              "Doosra: array of pointers, objects heap me scattered, parameterized constructor bhi chal sakta hai, har ek ka alag delete loop me."
+            ]
+          },
+          { type: "p", text: "Modern C++ me vector<Car> ya vector<unique_ptr<Car>> use karo." }
+        ]
+      },
+      {
+        id: "s1-q44",
+        section: 1,
+        badge: "Q44",
+        question: "delete this kya hai? Kab safe hai?",
+        answerBlocks: [
+          { type: "p", text: "Object khud ko delete karta hai. Safe sirf tab jab object new se banaya ho (stack object par UB). delete this ke baad us object ka koi member ya function access mat karo, aur bahar jo pointers us object ko point kar rahe the wo dangling ho jaate hain. Destructor ke andar delete this mat likho, infinite recursion." }
+        ]
+      },
+      {
+        id: "s1-q45",
+        section: 1,
+        badge: "Q45",
+        question: "Delegating constructor (C++11)?",
+        answerBlocks: [
+          { type: "p", text: "Ek constructor doosre constructor ko call karke code duplication hatata hai." },
+          {
+            type: "code",
+            lang: "cpp",
+            code: "class Car {\n    int speed, gear;\npublic:\n    Car() : Car(0, 1) {}\n    Car(int s) : Car(s, 1) {}\n    Car(int s, int g) : speed(s), gear(g) {}\n};"
+          },
+          { type: "p", text: "Delegate kiya to wahi initializer list me members initialize nahi kar sakte. Delegated constructor pehle poora chalta hai, phir bulane wale ki body." }
+        ]
+      },
+      {
+        id: "s1-q46",
+        section: 1,
+        badge: "Q46",
+        question: "inline function kya hai? Macro se difference?",
+        answerBlocks: [
+          { type: "p", text: "inline compiler ko hint hai ki call ki jagah body paste kar de (call overhead bachta hai). Class ke andar define kiye gaye member functions implicitly inline hote hain. Macro se farak: inline type-checked hai, debug ho sakta hai, aur arguments do baar evaluate nahi hote (#define SQ(x) x*x ka SQ(a+1) bug). Compiler hint ignore bhi kar sakta hai. Header me define kiye inline functions multiple translation units me allowed hain." }
+        ]
+      },
+
+      // ==================== SECTION 2: OUTPUT-BASED / TRICKY ====================
+      {
+        id: "s2-t1",
+        section: 2,
+        badge: "T1",
+        question: "Output?",
+        questionCode: "class A {\npublic:\n    A() { cout << \"A\"; }\n    ~A() { cout << \"~A\"; }\n};\n\nclass B : public A {\npublic:\n    B() { cout << \"B\"; }\n    ~B() { cout << \"~B\"; }\n};\n\nclass C : public B {\npublic:\n    C() { cout << \"C\"; }\n    ~C() { cout << \"~C\"; }\n};\n\nint main() {\n    C obj;\n}",
+        answerBlocks: [
+          { type: "p", text: "ABC~C~B~A. Constructor upar se neeche, destructor ulta." }
+        ]
+      },
+      {
+        id: "s2-t2",
+        section: 2,
+        badge: "T2",
+        question: "Output?",
+        questionCode: "class M {\npublic:\n    M() { cout << \"M \"; }\n    ~M() { cout << \"~M \"; }\n};\n\nclass P {\npublic:\n    P() { cout << \"P \"; }\n    ~P() { cout << \"~P \"; }\n};\n\nclass Q : public P {\n    M m;\npublic:\n    Q() { cout << \"Q \"; }\n    ~Q() { cout << \"~Q \"; }\n};\n\nint main() {\n    Q q;\n}",
+        answerBlocks: [
+          { type: "p", text: "P M Q ~Q ~M ~P. Base, phir member, phir apni body. Destructor reverse." }
+        ]
+      },
+      {
+        id: "s2-t3",
+        section: 2,
+        badge: "T3",
+        question: "a ki value kya hogi?",
+        questionCode: "class Foo {\n    int a;\n    int b;\npublic:\n    Foo() : b(10), a(b) {}\n    void show() { cout << a << \" \" << b; }\n};",
+        answerBlocks: [
+          { type: "p", text: "a me garbage, b = 10. Members declaration order me initialize hote hain, to a pehle hota hai aur tab b abhi initialize hi nahi hua." }
+        ]
+      },
+      {
+        id: "s2-t4",
+        section: 2,
+        badge: "T4",
+        question: "Output?",
+        questionCode: "class Animal {\npublic:\n    void sound() { cout << \"Animal\\n\"; }\n    virtual void eat() { cout << \"Animal eats\\n\"; }\n};\n\nclass Dog : public Animal {\npublic:\n    void sound() { cout << \"Woof\\n\"; }\n    void eat() { cout << \"Dog eats\\n\"; }\n};\n\nint main() {\n    Dog d;\n    Animal* p = &d;\n    p->sound();\n    p->eat();\n}",
+        answerBlocks: [
+          { type: "p", text: "Animal phir Dog eats. sound virtual nahi, to pointer ka type (Animal*) decide karta hai. eat virtual hai, to actual object (Dog)." }
+        ]
+      },
+      {
+        id: "s2-t5",
+        section: 2,
+        badge: "T5",
+        question: "Kya hoga?",
+        questionCode: "class Parent {\npublic:\n    virtual void print(string s) { cout << \"Parent \" << s; }\n};\n\nclass Child : public Parent {\npublic:\n    void print(int x) { cout << \"Child \" << x; }\n};\n\nint main() {\n    Child c;\n    Parent* p = &c;\n    p->print(\"Hi\");\n    c.print(5);\n    c.print(\"Hi\");\n}",
+        answerBlocks: [
+          { type: "p", text: "p->print(\"Hi\") → Parent Hi (Child ne override nahi kiya, signature alag hai). c.print(5) → Child 5. c.print(\"Hi\") → compile error, Child ne Parent ka print hide kar diya. Fix: Child me using Parent::print;." }
+        ]
+      },
+      {
+        id: "s2-t6",
+        section: 2,
+        badge: "T6",
+        question: "Output?",
+        questionCode: "class A {\npublic:\n    virtual void f(int x = 1) { cout << \"A\" << x; }\n};\n\nclass B : public A {\npublic:\n    void f(int x = 2) { cout << \"B\" << x; }\n};\n\nint main() {\n    B b;\n    A* p = &b;\n    p->f();\n}",
+        answerBlocks: [
+          { type: "p", text: "B1. Function dynamic type se (B), par default argument static type se (A) aata hai, kyunki defaults compile time par bind hote hain." }
+        ]
+      },
+      {
+        id: "s2-t7",
+        section: 2,
+        badge: "T7",
+        question: "Output?",
+        questionCode: "class Base {\npublic:\n    Base() { show(); }\n    virtual void show() { cout << \"Base\"; }\n};\n\nclass Derived : public Base {\npublic:\n    void show() { cout << \"Derived\"; }\n};\n\nint main() {\n    Derived d;\n}",
+        answerBlocks: [
+          { type: "p", text: "Base. Base constructor chalte waqt object abhi sirf Base type ka hai (vptr Base ki vtable ko point karta hai), to virtual call Derived tak nahi jaati. Destructor me bhi yahi." }
+        ]
+      },
+      {
+        id: "s2-t8",
+        section: 2,
+        badge: "T8",
+        question: "Output?",
+        questionCode: "class Animal {\npublic:\n    virtual void sound() { cout << \"Animal\\n\"; }\n};\n\nclass Dog : public Animal {\npublic:\n    void sound() { cout << \"Woof\\n\"; }\n};\n\nvoid f(Animal a) { a.sound(); }\n\nint main() {\n    Dog d;\n    f(d);\n    Animal& r = d;\n    r.sound();\n}",
+        answerBlocks: [
+          { type: "p", text: "Animal phir Woof. f(d) me slicing hui. Reference se polymorphism bachi rehti hai." }
+        ]
+      },
+      {
+        id: "s2-t9",
+        section: 2,
+        badge: "T9",
+        question: "Kya problem hai?",
+        questionCode: "class Base {\npublic:\n    ~Base() { cout << \"~Base\\n\"; }\n};\n\nclass Derived : public Base {\n    int* d;\npublic:\n    Derived() : d(new int[10]) {}\n    ~Derived() { delete[] d; cout << \"~Derived\\n\"; }\n};\n\nint main() {\n    Base* p = new Derived();\n    delete p;\n}",
+        answerBlocks: [
+          { type: "p", text: "Base destructor virtual nahi, to behavior undefined hai. Aksar sirf ~Base print hota hai aur d leak ho jaata hai. Fix: virtual ~Base()." }
+        ]
+      },
+      {
+        id: "s2-t10",
+        section: 2,
+        badge: "T10",
+        question: "c.speed aur c.gear kya honge?",
+        questionCode: "class Car {\npublic:\n    int speed = 0, gear = 0;\n    Car setSpeed(int s) { speed = s; return *this; }\n    Car& setGear(int g) { gear = g; return *this; }\n};\n\nint main() {\n    Car c;\n    c.setSpeed(100).setGear(3);\n    cout << c.speed << \" \" << c.gear;\n}",
+        answerBlocks: [
+          { type: "p", text: "100 0. setSpeed value return karta hai, to uske baad .setGear(3) temporary copy par chala. Order ulta karo, c.setGear(3).setSpeed(100), to 100 3 aayega, kyunki pehla function reference return karta hai. Rule: chain me jo function value return kare, uske baad ke saare calls copy par jaate hain." }
+        ]
+      },
+      {
+        id: "s2-t11",
+        section: 2,
+        badge: "T11",
+        question: "Kya error aayega?",
+        questionCode: "class A {\npublic:\n    static int count;\n};\n\nint main() {\n    cout << A::count;\n}",
+        answerBlocks: [
+          { type: "p", text: "Linker error: undefined reference to A::count. Fix: bahar int A::count = 0;. Agar count use hi nahi karta to koi error nahi." }
+        ]
+      },
+      {
+        id: "s2-t12",
+        section: 2,
+        badge: "T12",
+        question: "Kaun si line error degi?",
+        questionCode: "class P {\n    int x;\npublic:\n    P(int a) : x(a) {}\n    void show() const { cout << x; }\n    void inc() { x++; }\n};\n\nint main() {\n    const P p(1);\n    p.show();\n    p.inc();\n}",
+        answerBlocks: [
+          { type: "p", text: "p.inc(). Const object sirf const member functions call kar sakta hai." }
+        ]
+      },
+      {
+        id: "s2-t13",
+        section: 2,
+        badge: "T13",
+        question: "Kaun si lines error dengi?",
+        questionCode: "int x = 10, y = 20;\nconst int* p = &x;\nint* const q = &x;\n*p = 5;\np = &y;\n*q = 5;\nq = &y;",
+        answerBlocks: [
+          { type: "p", text: "*p=5 (value const hai) aur q=&y (pointer const hai). Baaki 2 valid." }
+        ]
+      },
+      {
+        id: "s2-t14",
+        section: 2,
+        badge: "T14",
+        question: "Output?",
+        questionCode: "void f(int) { cout << \"int\"; }\nvoid f(float) { cout << \"float\"; }\n\nint main() {\n    f('a');\n    f(3.14f);\n    f(3.14);\n}",
+        answerBlocks: [
+          { type: "p", text: "f('a') → int (char→int promotion, conversion se behtar). f(3.14f) → float. f(3.14) → ambiguous error (double→int aur double→float dono conversion)." }
+        ]
+      },
+      {
+        id: "s2-t15",
+        section: 2,
+        badge: "T15",
+        question: "sizeof outputs? (64-bit)",
+        questionCode: "class A { char a; int b; char c; };\nclass B { int b; char a; char c; };\nclass C {};\nclass D { int x; virtual void f() {} };\n\nint main() {\n    cout << sizeof(A) << \" \" << sizeof(B) << \" \" << sizeof(C) << \" \" << sizeof(D);\n}",
+        answerBlocks: [
+          { type: "p", text: "12 8 1 16. A: a(0), pad 3, b(4-7), c(8), pad 3. B: b(0-3), a(4), c(5), pad 2. C empty = 1. D: vptr 8 + int 4 + pad 4." }
+        ]
+      },
+      {
+        id: "s2-t16",
+        section: 2,
+        badge: "T16",
+        question: "Output?",
+        questionCode: "class A { public: A() { cout << \"A \"; } };\nclass B : virtual public A { public: B() { cout << \"B \"; } };\nclass C : virtual public A { public: C() { cout << \"C \"; } };\nclass D : public B, public C { public: D() { cout << \"D \"; } };\n\nint main() {\n    D d;\n}",
+        answerBlocks: [
+          { type: "p", text: "A B C D. Virtual base ek hi baar, sabse pehle. virtual hata do to A B A C D, aur d.x jaisa member access ambiguous ho jaata hai." }
+        ]
+      },
+      {
+        id: "s2-t17",
+        section: 2,
+        badge: "T17",
+        question: "Output?",
+        questionCode: "class T {\npublic:\n    T() { cout << \"ctor \"; }\n    T(const T&) { cout << \"copy \"; }\n    T& operator=(const T&) { cout << \"assign \"; return *this; }\n};\n\nvoid byVal(T t) {}\nvoid byRef(T& t) {}\n\nint main() {\n    T a;\n    T b = a;\n    T c;\n    c = a;\n    byVal(a);\n    byRef(a);\n}",
+        answerBlocks: [
+          { type: "p", text: "ctor copy ctor assign copy. T b = a; initialization hai, to copy constructor. c = a; pehle se bane object par, to assignment. byVal copy banata hai, byRef nahi." }
+        ]
+      },
+      {
+        id: "s2-t18",
+        section: 2,
+        badge: "T18",
+        question: "Car c(); kya karta hai?",
+        answerBlocks: [
+          { type: "p", text: "Ye object nahi banata, ye ek function c ki declaration hai (most vexing parse). c.speed likhoge to error. Sahi: Car c; ya Car c{};." }
+        ]
+      },
+      {
+        id: "s2-t19",
+        section: 2,
+        badge: "T19",
+        question: "Is code me bug?",
+        questionCode: "int* f() {\n    int x = 10;\n    return &x;\n}\n\nint main() {\n    int* p = f();\n    cout << *p;\n}",
+        answerBlocks: [
+          { type: "p", text: "x stack par tha aur f khatam hote hi destroy ho gaya, to p dangling hai, undefined behavior. Fix: heap par allocate karo ya value return karo." }
+        ]
+      },
+      {
+        id: "s2-t20",
+        section: 2,
+        badge: "T20",
+        question: "Bug?",
+        questionCode: "class Name {\n    char* s;\npublic:\n    Name(const char* x) {\n        s = new char[strlen(x) + 1];\n        strcpy(s, x);\n    }\n    ~Name() { delete[] s; }\n};\n\nint main() {\n    Name a(\"abc\");\n    Name b = a;\n}",
+        answerBlocks: [
+          { type: "p", text: "Default copy constructor shallow copy karta hai, to a.s aur b.s same memory point karte hain aur dono destructors us par delete[] chalate hain, double delete. Fix: deep copy wala copy constructor aur assignment likho (Rule of 3), ya std::string use karo." }
+        ]
+      },
+      {
+        id: "s2-t21",
+        section: 2,
+        badge: "T21",
+        question: "delete vs delete[]?",
+        questionCode: "X* p = new X[3];\ndelete p;",
+        answerBlocks: [
+          { type: "p", text: "Undefined behavior (aksar crash, ya sirf pehle object ka destructor). new[] ke saath delete[] hi." }
+        ]
+      },
+      {
+        id: "s2-t22",
+        section: 2,
+        badge: "T22",
+        question: "Kya error?",
+        questionCode: "class B { public: void f() {} };\nclass D : B {};\n\nint main() {\n    D d;\n    d.f();\n}",
+        answerBlocks: [
+          { type: "p", text: "Error. class D : B me default inheritance private hoti hai, to f() D me private ban gaya. struct D : B hota to chalta. Fix: class D : public B." }
+        ]
+      },
+      {
+        id: "s2-t23",
+        section: 2,
+        badge: "T23",
+        question: "sizeof pointer?",
+        questionCode: "int *a, b;\ncout << sizeof(a) << \" \" << sizeof(b);",
+        answerBlocks: [
+          { type: "p", text: "8 4. Sirf a pointer hai." }
+        ]
+      },
+      {
+        id: "s2-t24",
+        section: 2,
+        badge: "T24",
+        question: "Error?",
+        questionCode: "class Car {\npublic:\n    Car(int s) {}\n};\n\nint main() {\n    Car* f = new Car[5];\n}",
+        answerBlocks: [
+          { type: "p", text: "Error. new Car[5] ko default constructor chahiye, aur parameterized constructor likhne se wo gayab ho gaya. Fix: Car() = default; ya Car* arr[5] wala tareeka." }
+        ]
+      },
+      {
+        id: "s2-t25",
+        section: 2,
+        badge: "T25",
+        question: "Problem?",
+        questionCode: "int& f() {\n    int x = 5;\n    return x;\n}",
+        answerBlocks: [
+          { type: "p", text: "Local variable ka reference return kiya, to wo dangling hai (pointer wale T19 jaisa). Compiler warning deta hai." }
+        ]
+      },
+      {
+        id: "s2-t26",
+        section: 2,
+        badge: "T26",
+        question: "Kya hoga?",
+        questionCode: "class A {\npublic:\n    int x = 5;\n    void kill() { delete this; }\n};\n\nint main() {\n    A* p = new A();\n    p->kill();\n    cout << p->x;\n}",
+        answerBlocks: [
+          { type: "p", text: "Undefined behavior, p dangling hai. Aur agar A a; a.kill(); karo (stack object) to bhi UB." }
+        ]
+      },
+      {
+        id: "s2-t27",
+        section: 2,
+        badge: "T27",
+        question: "Output?",
+        questionCode: "class A {\npublic:\n    A() { cout << \"1 \"; }\n    A(int) : A() { cout << \"2 \"; }\n};\n\nint main() {\n    A a(5);\n}",
+        answerBlocks: [
+          { type: "p", text: "1 2. Delegated constructor pehle poora chalta hai, phir bulane wale ki body." }
+        ]
+      },
+
+      // ==================== SECTION 3: PRACTICAL PROBLEMS ====================
+      {
+        id: "s3-p1",
+        section: 3,
+        badge: "P1",
+        question: "BankAccount: proper encapsulation",
+        answerBlocks: [
+          {
+            type: "code",
+            lang: "cpp",
+            code: "class BankAccount {\n    string owner;\n    double balance;\npublic:\n    BankAccount(string o, double b = 0) : owner(o), balance(b) {}\n    bool deposit(double amt) {\n        if (amt <= 0) return false;\n        balance += amt;\n        return true;\n    }\n    bool withdraw(double amt) {\n        if (amt <= 0 || amt > balance) return false;\n        balance -= amt;\n        return true;\n    }\n    double getBalance() const { return balance; }\n    const string& getOwner() const { return owner; }\n};"
+          },
+          { type: "p", text: "Data private hai, validation setter me hai, getters const hain, to const object par bhi chalenge." }
+        ]
+      },
+      {
+        id: "s3-p2",
+        section: 3,
+        badge: "P2",
+        question: "Shape hierarchy: abstract class + polymorphism",
+        answerBlocks: [
+          {
+            type: "code",
+            lang: "cpp",
+            code: "class Shape {\npublic:\n    virtual double area() const = 0;\n    virtual string name() const = 0;\n    virtual ~Shape() = default;\n};\n\nclass Circle : public Shape {\n    double r;\npublic:\n    Circle(double r) : r(r) {}\n    double area() const override { return 3.14159 * r * r; }\n    string name() const override { return \"Circle\"; }\n};\n\nclass Rect : public Shape {\n    double w, h;\npublic:\n    Rect(double w, double h) : w(w), h(h) {}\n    double area() const override { return w * h; }\n    string name() const override { return \"Rect\"; }\n};\n\nint main() {\n    vector<unique_ptr<Shape>> v;\n    v.push_back(make_unique<Circle>(2));\n    v.push_back(make_unique<Rect>(3, 4));\n    for (auto& s : v)\n        cout << s->name() << \" \" << s->area() << \"\\n\";\n}"
+          },
+          { type: "p", text: "Output: Circle 12.5664 aur Rect 12. vector<Shape> nahi, unique_ptr<Shape> isliye ki slicing na ho. Base destructor virtual hai." }
+        ]
+      },
+      {
+        id: "s3-p3",
+        section: 3,
+        badge: "P3",
+        question: "Complex number: operator overloading",
+        answerBlocks: [
+          {
+            type: "code",
+            lang: "cpp",
+            code: "class Complex {\n    double re, im;\npublic:\n    Complex(double r = 0, double i = 0) : re(r), im(i) {}\n    Complex operator+(const Complex& o) const { return Complex(re + o.re, im + o.im); }\n    Complex operator*(const Complex& o) const { return Complex(re * o.re - im * o.im, re * o.im + im * o.re); }\n    bool operator==(const Complex& o) const { return re == o.re && im == o.im; }\n    Complex& operator+=(const Complex& o) { re += o.re; im += o.im; return *this; }\n    Complex& operator++() { ++re; return *this; }\n    Complex operator++(int) { Complex t = *this; ++re; return t; }\n    friend ostream& operator<<(ostream& out, const Complex& c) { return out << c.re << \"+\" << c.im << \"i\"; }\n};\n\nint main() {\n    Complex a(1, 2), b(3, 4);\n    cout << a + b << \" \" << a * b << \" \" << (a == b) << \"\\n\";\n}"
+          },
+          { type: "p", text: "Output: 4+6i -5+10i 0. Prefix ++ reference return karta hai (naya value), postfix purani value ki copy return karta hai, isliye int dummy parameter aur value return." }
+        ]
+      },
+      {
+        id: "s3-p4",
+        section: 3,
+        badge: "P4",
+        question: "Deep copy + move: Rule of 5",
+        answerBlocks: [
+          {
+            type: "code",
+            lang: "cpp",
+            code: "class Buffer {\n    int* data;\n    size_t n;\npublic:\n    Buffer(size_t n = 0) : data(n ? new int[n]() : nullptr), n(n) {}\n    Buffer(const Buffer& o) : data(o.n ? new int[o.n] : nullptr), n(o.n) {\n        copy(o.data, o.data + n, data);\n    }\n    Buffer& operator=(const Buffer& o) {\n        if (this == &o) return *this;\n        int* nd = o.n ? new int[o.n] : nullptr;\n        copy(o.data, o.data + o.n, nd);\n        delete[] data;\n        data = nd;\n        n = o.n;\n        return *this;\n    }\n    Buffer(Buffer&& o) noexcept : data(o.data), n(o.n) {\n        o.data = nullptr;\n        o.n = 0;\n    }\n    Buffer& operator=(Buffer&& o) noexcept {\n        if (this != &o) {\n            delete[] data;\n            data = o.data;\n            n = o.n;\n            o.data = nullptr;\n            o.n = 0;\n        }\n        return *this;\n    }\n    ~Buffer() { delete[] data; }\n    int& operator[](size_t i) { return data[i]; }\n    size_t size() const { return n; }\n};\n\nint main() {\n    Buffer a(3);\n    a[0] = 1; a[1] = 2; a[2] = 3;\n    Buffer b = a;\n    b[0] = 99;\n    Buffer c = move(a);\n    cout << a.size() << \" \" << b[0] << \" \" << c[0] << \"\\n\";\n}"
+          },
+          { type: "p", text: "Output: 0 99 1. b deep copy hai, a ko affect nahi karta. c ne a ki memory chura li, to a khaali. Copy assignment me pehle nayi memory banake copy karte hain, phir purani delete karte hain, to beech me exception aaye to bhi object safe rehta hai." }
+        ]
+      },
+      {
+        id: "s3-p5",
+        section: 3,
+        badge: "P5",
+        question: "Simple unique_ptr (move-only)",
+        answerBlocks: [
+          {
+            type: "code",
+            lang: "cpp",
+            code: "template<typename T>\nclass UniquePtr {\n    T* p;\npublic:\n    explicit UniquePtr(T* p = nullptr) : p(p) {}\n    UniquePtr(const UniquePtr&) = delete;\n    UniquePtr& operator=(const UniquePtr&) = delete;\n    UniquePtr(UniquePtr&& o) noexcept : p(o.p) { o.p = nullptr; }\n    UniquePtr& operator=(UniquePtr&& o) noexcept {\n        if (this != &o) {\n            delete p;\n            p = o.p;\n            o.p = nullptr;\n        }\n        return *this;\n    }\n    ~UniquePtr() { delete p; }\n    T& operator*() const { return *p; }\n    T* operator->() const { return p; }\n    T* get() const { return p; }\n};\n\nint main() {\n    UniquePtr<string> a(new string(\"hi\"));\n    UniquePtr<string> b = move(a);\n    cout << b->size() << \" \" << (a.get() == nullptr) << \"\\n\";\n}"
+          },
+          { type: "p", text: "Output: 2 1. Ye RAII ka classic example hai: constructor me resource, destructor me release." }
+        ]
+      },
+      {
+        id: "s3-p6",
+        section: 3,
+        badge: "P6",
+        question: "Generic Stack (template, Rule of 0)",
+        answerBlocks: [
+          {
+            type: "code",
+            lang: "cpp",
+            code: "template<typename T>\nclass Stack {\n    vector<T> v;\npublic:\n    void push(const T& x) { v.push_back(x); }\n    void pop() { v.pop_back(); }\n    T& top() { return v.back(); }\n    bool empty() const { return v.empty(); }\n    size_t size() const { return v.size(); }\n};"
+          },
+          { type: "p", text: "vector memory khud handle karta hai, to destructor/copy/move kuch likhne ki zarurat nahi." }
+        ]
+      },
+      {
+        id: "s3-p7",
+        section: 3,
+        badge: "P7",
+        question: "Singleton: copy band, instance ek",
+        answerBlocks: [
+          {
+            type: "code",
+            lang: "cpp",
+            code: "class Logger {\n    Logger() {}\npublic:\n    Logger(const Logger&) = delete;\n    Logger& operator=(const Logger&) = delete;\n    static Logger& get() {\n        static Logger inst;\n        return inst;\n    }\n    void log(const string& m) { cout << m << \"\\n\"; }\n};\n\nint main() {\n    Logger::get().log(\"hi\");\n}"
+          },
+          { type: "p", text: "Private constructor, deleted copy, aur function-local static (C++11 me thread-safe initialization). Design patterns ki detail LLD guide (24) me." }
+        ]
+      },
+      {
+        id: "s3-p8",
+        section: 3,
+        badge: "P8",
+        question: "Bug dhoondo: virtual destructor + resource",
+        questionCode: "class Base {\npublic:\n    virtual void run() = 0;\n};\n\nclass Worker : public Base {\n    int* buf;\npublic:\n    Worker() : buf(new int[100]) {}\n    void run() {}\n    ~Worker() { delete[] buf; }\n};\n\nint main() {\n    Base* b = new Worker();\n    b->run();\n    delete b;\n}",
+        answerBlocks: [
+          { type: "p", text: "Bug: Base ka destructor virtual nahi, to delete b UB hai aur ~Worker skip ho sakta hai, buf leak. Fix: virtual ~Base()=default;. Better: unique_ptr<Base> b = make_unique<Worker>(); aur raw buf ki jagah vector<int>." }
+        ]
+      },
+
+      // ==================== SECTION 4: MORE ADVANCED QUESTIONS ====================
+      {
+        id: "s4-q1",
+        section: 4,
+        badge: "Q1",
+        question: "vtable aur vptr internally kaise kaam karte hain?",
+        answerBlocks: [
+          { type: "p", text: "Jis class me virtual function ho, compiler uske liye ek vtable banata hai (virtual functions ke addresses ka array, per class, ek hi baar). Har object me ek hidden vptr hota hai (per object) jo uski class ki vtable ko point karta hai. p->f() par: p → vptr → vtable[index] → function, ye lookup runtime par hota hai. Isiliye object me +8 bytes lagte hain aur call me ek indirection. Multiple inheritance me ek se zyada vptr ho sakte hain. Derived class ki vtable me override kiye entries replace hote hain, baaki base ke rehte hain." }
+        ]
+      },
+      {
+        id: "s4-q2",
+        section: 4,
+        badge: "Q2",
+        question: "Constructor virtual kyun nahi ho sakta? Destructor kyun hona chahiye?",
+        answerBlocks: [
+          { type: "p", text: "Virtual call vptr se hoti hai, aur vptr constructor ke andar hi set hota hai. Constructor chalte waqt object abhi bana hi nahi, to vptr ready nahi. Plus constructor ko call karte waqt exact type pata hota hai, dynamic dispatch ki zarurat nahi. Destructor ko virtual isliye karte hain ki base pointer se delete par sahi derived destructor chale. Virtual constructor ka kaam \"clone\" pattern se karte hain (virtual Base* clone())." }
+        ]
+      },
+      {
+        id: "s4-q3",
+        section: 4,
+        badge: "Q3",
+        question: "Constructor/destructor ke andar virtual function call?",
+        answerBlocks: [
+          { type: "p", text: "Constructor/destructor ke andar virtual call us class ke apne version par jaati hai (T7), derived tak nahi. Kyunki constructor me derived part abhi bana nahi, destructor me derived part pehle hi destroy ho chuka." }
+        ]
+      },
+      {
+        id: "s4-q4",
+        section: 4,
+        badge: "Q4",
+        question: "Pure virtual function ki body ho sakti hai? Pure virtual destructor?",
+        answerBlocks: [
+          { type: "p", text: "Haan, virtual void f() = 0; ki body class ke bahar define kar sakte ho, derived Base::f() explicitly call kar sakta hai. Pure virtual destructor virtual ~Base() = 0; ki body zaruri hai (derived destructor aakhir me base destructor call karta hai), nahi to linker error. Use: class ko abstract banana jab aur koi pure virtual function na ho." }
+        ]
+      },
+      {
+        id: "s4-q5",
+        section: 4,
+        badge: "Q5",
+        question: "Virtual inheritance internally, constructor kaun call karta hai?",
+        answerBlocks: [
+          { type: "p", text: "Virtual base ki ek hi shared copy hoti hai, jisko derived objects virtual base pointer/offset se dhoondhte hain (isliye thoda overhead). Virtual base ka constructor sabse derived class (most derived) call karti hai, beech wali classes (B, C) ka A ko call karna ignore ho jaata hai. Isliye virtual base ka default constructor hona ya D me explicit A(...) call likhna zaruri hota hai." }
+        ]
+      },
+      {
+        id: "s4-q6",
+        section: 4,
+        badge: "Q6",
+        question: "C++ ke casts: static_cast, dynamic_cast, const_cast, reinterpret_cast?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "static_cast: compile-time checked, related types (int↔double, upcast, safe downcast jab pakka pata ho)",
+              "dynamic_cast: runtime checked downcast, polymorphic class chahiye (RTTI), galat type par nullptr / bad_cast",
+              "const_cast: const hatana/lagana (sirf tab safe jab original object const na ho)",
+              "reinterpret_cast: bits ko doosre type me reinterpret, sabse khatarnak"
+            ]
+          },
+          { type: "p", text: "C-style cast (T)x avoid karo, wo inme se kuch bhi chala deta hai." }
+        ]
+      },
+      {
+        id: "s4-q7",
+        section: 4,
+        badge: "Q7",
+        question: "Containers me slicing se kaise bachte hain?",
+        answerBlocks: [
+          { type: "p", text: "vector<Animal> me Dog push karoge to slice ho jaayega. Use vector<unique_ptr<Animal>> (ya vector<Animal*>, ya shared_ptr). Base me virtual destructor zaruri. Copy ho sake to clone() pattern." }
+        ]
+      },
+      {
+        id: "s4-q8",
+        section: 4,
+        badge: "Q8",
+        question: "lvalue, rvalue, std::move, move semantics?",
+        answerBlocks: [
+          { type: "p", text: "lvalue: naam wali, address le sakte ho (x). rvalue: temporary (x+1, f()). Move semantics temporary ke resources ko copy ki jagah \"chura\" leti hai (pointer swap, source ko nullptr). std::move khud kuch move nahi karta, sirf rvalue me cast karta hai, move constructor/assignment trigger hone ke liye. Moved-from object valid hota hai par unspecified, usse sirf destroy ya assign hi karo." }
+        ]
+      },
+      {
+        id: "s4-q9",
+        section: 4,
+        badge: "Q9",
+        question: "Copy elision aur RVO?",
+        answerBlocks: [
+          { type: "p", text: "Compiler return ya initialization me copy/move hata sakta hai (seedha caller ki memory me object banata hai). C++17 me return T(); jaise prvalue par ye guaranteed hai. Named local return (NRVO) optional hai. Isliye aksar return localObj; par std::move mat likho, wo elision rok sakta hai." }
+        ]
+      },
+      {
+        id: "s4-q10",
+        section: 4,
+        badge: "Q10",
+        question: "Compiler kab special functions generate ya delete karta hai?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Koi bhi constructor likha → implicit default constructor nahi",
+              "Destructor ya copy operations likhe → implicit move generate nahi hote, copy par fallback",
+              "Move constructor/assignment likha → copy constructor/assignment delete ho jaate hain"
+            ]
+          },
+          { type: "p", text: "Isiliye Rule of 5 me sab explicitly define ya = default / = delete karte hain." }
+        ]
+      },
+      {
+        id: "s4-q11",
+        section: 4,
+        badge: "Q11",
+        question: "explicit keyword kya karta hai?",
+        answerBlocks: [
+          { type: "p", text: "Single-argument constructor ko implicit conversion se rokta hai." },
+          {
+            type: "code",
+            lang: "cpp",
+            code: "class Meters {\npublic:\n    explicit Meters(double d) : v(d) {}\n    double v;\n};\n\nvoid f(Meters m) {}"
+          },
+          { type: "p", text: "f(5.0) error, f(Meters(5.0)) theek. Bina explicit ke f(5.0) chup-chaap object bana deta, jo bugs ka source hai." }
+        ]
+      },
+      {
+        id: "s4-q12",
+        section: 4,
+        badge: "Q12",
+        question: "Aisi class kaise banayein jo sirf heap par / sirf stack par / copy na ho / inherit na ho?",
+        answerBlocks: [
+          {
+            type: "code",
+            lang: "cpp",
+            code: "class HeapOnly {\n    ~HeapOnly() {}\npublic:\n    static HeapOnly* make() { return new HeapOnly(); }\n    void destroy() { delete this; }\n};\n\nclass StackOnly {\npublic:\n    void* operator new(size_t) = delete;\n};\n\nclass NoCopy {\npublic:\n    NoCopy() = default;\n    NoCopy(const NoCopy&) = delete;\n    NoCopy& operator=(const NoCopy&) = delete;\n};\n\nclass NoInherit final {};"
+          },
+          { type: "p", text: "HeapOnly me destructor private hai to stack par object ban hi nahi sakta. StackOnly me new delete kiya hai (new[] bhi delete karna hoga). final class ko inherit hone se rokta hai." }
+        ]
+      },
+      {
+        id: "s4-q13",
+        section: 4,
+        badge: "Q13",
+        question: "RAII kya hai?",
+        answerBlocks: [
+          { type: "p", text: "Resource Acquisition Is Initialization: resource constructor me acquire, destructor me release. Object scope se bahar jaaye (exception me bhi), to destructor auto chalta hai, to leak nahi hota. Examples: unique_ptr, shared_ptr, lock_guard, fstream, vector." }
+        ]
+      },
+      {
+        id: "s4-q14",
+        section: 4,
+        badge: "Q14",
+        question: "shared_ptr ka cycle problem?",
+        answerBlocks: [
+          { type: "p", text: "Do objects ek doosre ko shared_ptr se hold karein to reference count kabhi 0 nahi hota, dono kabhi free nahi hote (leak). Ek taraf weak_ptr use karo, wo count nahi badhata." }
+        ]
+      },
+      {
+        id: "s4-q15",
+        section: 4,
+        badge: "Q15",
+        question: "Constructor me exception aaye to?",
+        answerBlocks: [
+          { type: "p", text: "Us object ka destructor nahi chalta (object bana hi nahi). Par jo members aur base classes already fully construct ho chuke the, unke destructors chalte hain. Isiliye constructor ke andar raw new karke baad me kuch throw hua to leak hota hai. Fix: members ko unique_ptr/vector me rakho (RAII)." }
+        ]
+      },
+      {
+        id: "s4-q16",
+        section: 4,
+        badge: "Q16",
+        question: "Composition vs Inheritance, aur Liskov Substitution?",
+        answerBlocks: [
+          { type: "p", text: "Inheritance sirf tab jab sach me \"is-a\" ho aur derived base ki jagah har jagah safely use ho sake (LSP). Classic violation: Square : Rectangle. setWidth aur setHeight independent expect hote hain par Square dono ko tie kar deta hai, to Rectangle ka code toot jaata hai. Aisi jagah composition ya alag hierarchy. SOLID ki detail LLD guide (24) me." }
+        ]
+      },
+      {
+        id: "s4-q17",
+        section: 4,
+        badge: "Q17",
+        question: "Interface vs Abstract class (C++ me)?",
+        answerBlocks: [
+          { type: "p", text: "C++ me alag interface keyword nahi. Interface = aisi abstract class jisme sab functions pure virtual, koi data nahi, aur virtual destructor. Abstract class me data, constructor aur implemented functions bhi ho sakte hain. Multiple interfaces inherit karna safe aur common hai." }
+        ]
+      },
+      {
+        id: "s4-q18",
+        section: 4,
+        badge: "Q18",
+        question: "Multiple inheritance ke problems? Java me kyun nahi?",
+        answerBlocks: [
+          { type: "p", text: "Diamond ambiguity, complexity, aur virtual inheritance ka overhead. Java classes me multiple inheritance nahi deta aur interfaces se kaam chalata hai. C++ me allowed hai, par best practice: ek concrete base + kai interfaces." }
+        ]
+      },
+      {
+        id: "s4-q19",
+        section: 4,
+        badge: "Q19",
+        question: "Covariant return type?",
+        answerBlocks: [
+          { type: "p", text: "Override me return type base ke return type ka derived pointer/reference ho sakta hai: Base* get() ke override me Derived* get() override. Ye overriding valid hai, baaki return type changes compile error. Primitive types (int, void) covariant nahi hote." }
+        ]
+      },
+      {
+        id: "s4-q20",
+        section: 4,
+        badge: "Q20",
+        question: "Const-correctness aur const overloading?",
+        answerBlocks: [
+          { type: "p", text: "Same function ke const aur non-const versions overload ho sakte hain:" },
+          {
+            type: "code",
+            lang: "cpp",
+            code: "int& at(int i) { return v[i]; }\nconst int& at(int i) const { return v[i]; }"
+          },
+          { type: "p", text: "Const object par const wala, non-const par non-const wala call hota hai. Jo function object ko badalta nahi use hamesha const banao, to const object aur const reference par bhi chalega." }
+        ]
+      },
+      {
+        id: "s4-q21",
+        section: 4,
+        badge: "Q21",
+        question: "Templates vs virtual functions (static vs dynamic polymorphism)?",
+        answerBlocks: [
+          { type: "p", text: "Templates compile time par resolve hote hain: koi vtable/indirection nahi, inlining ho sakti hai, par code bloat aur types compile time par pata hone chahiye. Virtual runtime par: flexible (heterogeneous container, plugin), par vptr + indirect call ka chhota overhead." }
+        ]
+      },
+      {
+        id: "s4-q22",
+        section: 4,
+        badge: "Q22",
+        question: "nullptr par member function call karne se kya hota hai?",
+        answerBlocks: [
+          {
+            type: "code",
+            lang: "cpp",
+            code: "Car* p = nullptr;\np->show();"
+          },
+          { type: "p", text: "Undefined behavior. Non-virtual function jo members ko touch nahi karta aksar \"chal jaata\" hai (kyunki this null hai par use nahi hua), par rely mat karo. Virtual function call crash karti hai, kyunki vptr padhna padta hai." }
+        ]
+      },
+      {
+        id: "s4-q23",
+        section: 4,
+        badge: "Q23",
+        question: "new vs operator new vs placement new?",
+        answerBlocks: [
+          { type: "p", text: "new T = operator new (raw memory) + constructor. delete p = destructor + operator delete. Placement new existing memory me object banata hai: new(buf) T();, aur destructor explicitly call karna padta hai: p->~T();." }
+        ]
+      },
+      {
+        id: "s4-q24",
+        section: 4,
+        badge: "Q24",
+        question: "Kya virtual static, virtual constructor, virtual template function ho sakte hain?",
+        answerBlocks: [
+          { type: "p", text: "Nahi. Static function me this hi nahi (virtual dispatch object ke vptr se hota hai). Constructor ke waqt vptr ready nahi hota. Member function template virtual nahi ho sakta, kyunki vtable ka size compile time par fix hona chahiye aur template instantiations unbounded ho sakti hain. Destructor, operators aur normal functions virtual ho sakte hain." }
+        ]
+      },
+      {
+        id: "s4-q25",
+        section: 4,
+        badge: "Q25",
+        question: "Functor (operator()) aur operator[]?",
+        answerBlocks: [
+          {
+            type: "code",
+            lang: "cpp",
+            code: "class Adder {\n    int k;\npublic:\n    Adder(int k) : k(k) {}\n    int operator()(int x) const { return x + k; }\n};"
+          },
+          { type: "p", text: "Adder add5(5); add5(10); → 15. Functor ek object hai jo function ki tarah call hota hai aur state rakh sakta hai (plain function pointer nahi rakh sakta), STL algorithms me use hota hai. operator[] ke bhi const aur non-const dono versions likhte hain (Q20 jaisa)." }
+        ]
+      },
+      {
+        id: "s4-q26",
+        section: 4,
+        badge: "Q26",
+        question: "Copy-and-swap idiom?",
+        answerBlocks: [
+          { type: "p", text: "Assignment operator ko by-value parameter se banate hain:" },
+          {
+            type: "code",
+            lang: "cpp",
+            code: "Buffer& operator=(Buffer o) noexcept {\n    swap(data, o.data);\n    swap(n, o.n);\n    return *this;\n}"
+          },
+          { type: "p", text: "Argument copy (ya rvalue par move) ban jaata hai, hum swap kar dete hain, aur purana data o ke destructor se free ho jaata hai. Fayda: self-assignment aur exception safe, aur ek hi function copy aur move assignment dono ka kaam karta hai." }
+        ]
+      },
+      {
+        id: "s4-q27",
+        section: 4,
+        badge: "Q27",
+        question: "Move constructor noexcept kyun zaruri hai?",
+        answerBlocks: [
+          { type: "p", text: "vector jab grow hokar realloc karta hai, to elements ko move tabhi karta hai jab move constructor noexcept ho. Warna safety ke liye copy karta hai (taaki beech me exception aaye to purana data bacha rahe). Matlab noexcept na likhne par silently slow copies hoti hain." }
+        ]
+      },
+      {
+        id: "s4-q28",
+        section: 4,
+        badge: "Q28",
+        question: "Static initialization order fiasco?",
+        answerBlocks: [
+          { type: "p", text: "Alag-alag .cpp files ke global/static objects ka initialization order unspecified hai. Ek global doosre global par depend kare to bug. Same file me definition order se chalta hai. Fix: function-local static (Meyers singleton) jo pehli baar use hone par initialize hota hai (P7)." }
+        ]
+      },
+      {
+        id: "s4-q29",
+        section: 4,
+        badge: "Q29",
+        question: "Kya private members class ke bahar se access ho sakte hain?",
+        answerBlocks: [
+          { type: "p", text: "Seedha nahi, compile error aata hai. Legit tareeke: friend, ya public getter. Hacks bhi hain (pointer cast se address nikalna, #define private public) par wo UB hain aur bekaar practice. Ye samajhna zaruri hai ki access specifiers compile-time check hain, runtime security nahi." }
+        ]
+      },
+      {
+        id: "s4-q30",
+        section: 4,
+        badge: "Q30",
+        question: "Inheritance ki kuch chhoti par poochi jaane wali cheezein?",
+        answerBlocks: [
+          {
+            type: "ul",
+            items: [
+              "Constructors, destructor aur assignment operator inherit nahi hote. C++11 me using Base::Base; se base ke constructors inherit kar sakte ho.",
+              "Child me overridden base version call karna ho: Base::f();",
+              "using se access badal sakte ho, jaise protected base member ko child me public karna: using Base::x; public section me.",
+              "Child ka constructor base ka kaun sa constructor call kare, ye initializer list me likhte hain: Child(int a):Base(a){}. Nahi likha to base ka default constructor zaruri hai."
+            ]
+          }
+        ]
+      },
+      {
+        id: "s4-q31",
+        section: 4,
+        badge: "Q31",
+        question: "Private virtual function?",
+        answerBlocks: [
+          { type: "p", text: "private: virtual void impl(); ko child override kar sakta hai, kyunki access check call ke static type par hota hai, override par nahi. Isi par NVI (Non-Virtual Interface) idiom based hai: public non-virtual function base me common kaam karta hai aur private virtual ko call karta hai." }
+        ]
+      },
+      {
+        id: "s4-q32",
+        section: 4,
+        badge: "Q32",
+        question: "Temporary ko const reference bind karne par kya hota hai?",
+        answerBlocks: [
+          { type: "p", text: "const string& s = string(\"hi\"); valid hai, temporary ki lifetime s ke scope tak badh jaati hai. Non-const lvalue reference (string&) temporary se bind nahi hota. Par function se local ka reference return karoge to wo phir bhi dangling hai (T25)." }
+        ]
+      }
+    ];
+
+    (function initApp() {
+      const rootEl = document.getElementById("appRoot");
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const themeToggleBtn = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function createCodeElement(codeText, lang) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "code-wrapper";
+
+        const header = document.createElement("div");
+        header.className = "code-header";
+
+        const langSpan = document.createElement("span");
+        langSpan.textContent = lang || "cpp";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "copy-code-btn";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(codeText).then(() => {
+              copyBtn.textContent = "Copied";
+              setTimeout(() => {
+                copyBtn.textContent = "Copy";
+              }, 1500);
+            });
+          }
+        });
+
+        header.appendChild(langSpan);
+        header.appendChild(copyBtn);
+
+        const pre = document.createElement("pre");
+        pre.className = "code-block";
+
+        const code = document.createElement("code");
+        code.textContent = codeText;
+
+        pre.appendChild(code);
+        wrapper.appendChild(header);
+        wrapper.appendChild(pre);
+        return wrapper;
+      }
+
+      function createTableElement(headers, rows) {
+        const wrap = document.createElement("div");
+        wrap.className = "table-wrap";
+
+        const table = document.createElement("table");
+        table.className = "data-table";
+
+        const thead = document.createElement("thead");
+        const headRow = document.createElement("tr");
+        headers.forEach((h) => {
+          const th = document.createElement("th");
+          th.textContent = h;
+          headRow.appendChild(th);
+        });
+        thead.appendChild(headRow);
+
+        const tbody = document.createElement("tbody");
+        rows.forEach((r) => {
+          const tr = document.createElement("tr");
+          r.forEach((cell) => {
+            const td = document.createElement("td");
+            td.textContent = cell;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+
+        table.appendChild(thead);
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        return wrap;
+      }
+
+      function renderBlock(block) {
+        if (block.type === "p") {
+          const p = document.createElement("p");
+          p.textContent = block.text;
+          return p;
+        }
+        if (block.type === "ul" || block.type === "ol") {
+          const list = document.createElement(block.type);
+          block.items.forEach((itemText) => {
+            const li = document.createElement("li");
+            li.textContent = itemText;
+            list.appendChild(li);
+          });
+          return list;
+        }
+        if (block.type === "table") {
+          return createTableElement(block.headers, block.rows);
+        }
+        if (block.type === "code") {
+          return createCodeElement(block.code, block.lang);
+        }
+        if (block.type === "hook") {
+          const hook = document.createElement("div");
+          hook.className = "memory-hook";
+          hook.textContent = block.text;
+          return hook;
+        }
+        if (block.type === "warn") {
+          const warn = document.createElement("div");
+          warn.className = "warn-note";
+          warn.textContent = block.text;
+          return warn;
+        }
+        return document.createTextNode("");
+      }
+
+      function syncSectionToggleState(sectionPanel) {
+        const sectionBtn = sectionPanel.querySelector(".section-toggle-btn");
+        const answerBoxes = sectionPanel.querySelectorAll(".answer-box");
+        const allOpen = Array.from(answerBoxes).every((box) => !box.hidden);
+        sectionBtn.dataset.allOpen = allOpen ? "true" : "false";
+        sectionBtn.textContent = allOpen
+          ? "Hide All Answers in this Section"
+          : "Show All Answers in this Section";
+      }
+
+      function renderSections() {
+        SECTIONS_META.forEach((sec, idx) => {
+          const items = GUIDE_DATA.filter((item) => item.section === sec.id);
+
+          const panel = document.createElement("section");
+          panel.className = idx === 0 ? "section-panel active" : "section-panel";
+          panel.id = `section-${sec.id}`;
+          panel.setAttribute("role", "tabpanel");
+
+          const toolbar = document.createElement("div");
+          toolbar.className = "section-toolbar";
+
+          const meta = document.createElement("div");
+          meta.className = "section-meta";
+
+          const heading = document.createElement("h2");
+          heading.className = "section-heading";
+          heading.textContent = sec.title;
+
+          const countPill = document.createElement("span");
+          countPill.className = "count-pill";
+          countPill.textContent = `${items.length} Questions`;
+
+          meta.appendChild(heading);
+          meta.appendChild(countPill);
+
+          const showAllBtn = document.createElement("button");
+          showAllBtn.type = "button";
+          showAllBtn.className = "section-toggle-btn";
+          showAllBtn.dataset.allOpen = "false";
+          showAllBtn.textContent = "Show All Answers in this Section";
+
+          showAllBtn.addEventListener("click", () => {
+            const shouldOpen = showAllBtn.dataset.allOpen !== "true";
+            const cards = panel.querySelectorAll(".q-card");
+            cards.forEach((card) => {
+              const ansBox = card.querySelector(".answer-box");
+              const toggleBtn = card.querySelector(".toggle-answer-btn");
+              ansBox.hidden = !shouldOpen;
+              toggleBtn.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+              toggleBtn.textContent = shouldOpen ? "Hide Answer" : "Show Answer";
+            });
+            syncSectionToggleState(panel);
+          });
+
+          toolbar.appendChild(meta);
+          toolbar.appendChild(showAllBtn);
+
+          const cardsList = document.createElement("div");
+          cardsList.className = "cards-list";
+
+          items.forEach((item) => {
+            const card = document.createElement("article");
+            card.className = "q-card";
+            card.id = item.id;
+
+            const qHeader = document.createElement("div");
+            qHeader.className = "q-header";
+
+            const qTitleWrap = document.createElement("div");
+            qTitleWrap.className = "q-title-wrap";
+
+            const badge = document.createElement("span");
+            badge.className = "q-badge";
+            badge.textContent = item.badge;
+
+            const qTitle = document.createElement("h3");
+            qTitle.className = "q-title";
+            qTitle.textContent = item.question;
+
+            qTitleWrap.appendChild(badge);
+            qTitleWrap.appendChild(qTitle);
+
+            const toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className = "toggle-answer-btn";
+            toggleBtn.setAttribute("aria-expanded", "false");
+            toggleBtn.textContent = "Show Answer";
+
+            qHeader.appendChild(qTitleWrap);
+            qHeader.appendChild(toggleBtn);
+            card.appendChild(qHeader);
+
+            if (item.questionDetails || item.questionCode || item.questionTable) {
+              const extra = document.createElement("div");
+              extra.className = "q-prompt-extra";
+              if (item.questionDetails) {
+                const p = document.createElement("p");
+                p.textContent = item.questionDetails;
+                extra.appendChild(p);
+              }
+              if (item.questionTable) {
+                extra.appendChild(
+                  createTableElement(item.questionTable.headers, item.questionTable.rows)
+                );
+              }
+              if (item.questionCode) {
+                extra.appendChild(createCodeElement(item.questionCode, "cpp"));
+              }
+              card.appendChild(extra);
+            }
+
+            const answerBox = document.createElement("div");
+            answerBox.className = "answer-box";
+            answerBox.hidden = true;
+
+            item.answerBlocks.forEach((block) => {
+              answerBox.appendChild(renderBlock(block));
+            });
+
+            toggleBtn.addEventListener("click", () => {
+              const isHidden = answerBox.hidden;
+              answerBox.hidden = !isHidden;
+              toggleBtn.setAttribute("aria-expanded", isHidden ? "true" : "false");
+              toggleBtn.textContent = isHidden ? "Hide Answer" : "Show Answer";
+              syncSectionToggleState(panel);
+            });
+
+            card.appendChild(answerBox);
+            cardsList.appendChild(card);
+          });
+
+          panel.appendChild(toolbar);
+          panel.appendChild(cardsList);
+          rootEl.appendChild(panel);
+        });
+      }
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetSection = btn.dataset.section;
+
+          tabButtons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+
+          document.querySelectorAll(".section-panel").forEach((panel) => {
+            panel.classList.toggle("active", panel.id === `section-${targetSection}`);
+          });
+
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        if (theme === "dark") {
+          themeIcon.textContent = "☀️";
+          themeLabel.textContent = "Light";
+        } else {
+          themeIcon.textContent = "🌙";
+          themeLabel.textContent = "Dark";
+        }
+      }
+
+      let currentTheme = systemDarkQuery.matches ? "dark" : "light";
+      applyTheme(currentTheme);
+
+      systemDarkQuery.addEventListener("change", (e) => {
+        if (!document.documentElement.dataset.userOverridden) {
+          currentTheme = e.matches ? "dark" : "light";
+          applyTheme(currentTheme);
+        }
+      });
+
+      themeToggleBtn.addEventListener("click", () => {
+        document.documentElement.dataset.userOverridden = "true";
+        currentTheme = currentTheme === "dark" ? "light" : "dark";
+        applyTheme(currentTheme);
+      });
+
+      renderSections();
+    })();
+  </script>
+</body>
+</html>

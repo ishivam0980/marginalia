@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Docker, Cloud Basics, and CI/CD Basics</title>
+  <style>
+    :root {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f1f5f9;
+      --bg-header: rgba(255, 255, 255, 0.92);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --hook-bg: #fffbeb;
+      --hook-border: #f59e0b;
+      --hook-text: #78350f;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --code-border: #1e293b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #0b1120;
+      --bg-secondary: #111827;
+      --bg-tertiary: #1e293b;
+      --bg-header: rgba(17, 24, 39, 0.92);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #1f2937;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --hook-bg: rgba(245, 158, 11, 0.12);
+      --hook-border: #d97706;
+      --hook-text: #fde68a;
+      --code-bg: #060a14;
+      --code-text: #e2e8f0;
+      --code-border: #1e293b;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.65;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Sticky Top Header & Navigation */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-header);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 16px 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .guide-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .guide-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent);
+    }
+
+    /* Navigation Tabs */
+    .tabs-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 1px;
+    }
+
+    .tabs-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-tertiary);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .tab-count {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background-color: var(--bg-tertiary);
+      color: var(--text-secondary);
+    }
+
+    .tab-btn.active .tab-count {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-title-group h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .show-all-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .show-all-btn:hover {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Question Cards */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .question-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .question-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .question-heading {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 1.03rem;
+      font-weight: 650;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .question-heading code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background-color: var(--bg-tertiary);
+      color: var(--accent);
+    }
+
+    .q-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 7px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .toggle-answer-btn {
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-answer-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .toggle-answer-btn.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Answer Content */
+    .answer-panel {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-color);
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .answer-panel.open {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .answer-body {
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+      line-height: 1.7;
+    }
+
+    .answer-body p + p {
+      margin-top: 10px;
+    }
+
+    .answer-body ul,
+    .answer-body ol {
+      margin: 8px 0 8px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .answer-body strong {
+      color: var(--text-primary);
+      font-weight: 650;
+    }
+
+    .answer-body code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.86em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background-color: var(--bg-tertiary);
+      color: var(--accent);
+    }
+
+    .code-block-wrapper {
+      margin-top: 14px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--code-border);
+      background-color: var(--code-bg);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background-color: rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid var(--code-border);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .copy-code-btn {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-code-btn:hover {
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--code-text);
+    }
+
+    .memory-hook {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-left: 4px solid var(--hook-border);
+      background-color: var(--hook-bg);
+      color: var(--hook-text);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .memory-hook strong {
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .guide-title {
+        font-size: 1rem;
+      }
+
+      .card-top {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toggle-answer-btn {
+        align-self: flex-start;
+      }
+
+      .question-card {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="title-row">
+        <div>
+          <h1 class="guide-title">Docker, Cloud Basics, and CI/CD Basics</h1>
+          <p class="guide-subtitle">43 DevOps, Containers, Cloud &amp; Kubernetes Q&amp;As with Snippets &amp; Memory Hooks</p>
+        </div>
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle color theme">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+      <nav id="tabsNav" class="tabs-nav" role="tablist" aria-label="Study Guide Sections"></nav>
+    </div>
+  </header>
+
+  <main id="mainContent" class="main-container"></main>
+
+  <script>
+    const sections = [
+      { id: "core", title: "1. Core", description: "Docker fundamentals, Dockerfiles, Compose, CI/CD, Cloud models, Scaling, Kubernetes, and GitHub Actions." },
+      { id: "tricky", title: "2. Tricky Scenarios", description: "Layer caching, multi-stage builds, exec vs. attach, job dependencies, Pod states, and shared responsibility." },
+      { id: "practical", title: "3. Practical Implementation", description: "Image optimization, persistence, container networking, debugging, pipelines, HA/FT/DR, secrets, and cost control." },
+      { id: "advanced", title: "4. Advanced", description: "Container security, healthchecks, networking modes, K8s workloads/services/probes, OIDC auth, and immutable infrastructure." }
+    ];
+
+    const questionsData = [
+      // Section 1: 1. Core (1-13)
+      {
+        id: 1,
+        section: "core",
+        questionHtml: "What is Docker and why do we use it?",
+        answerHtml: `<p>Docker packages an app and everything it needs (code, runtime, libraries, config) into a standard unit called a container. It runs the same way everywhere, killing the "it works on my machine" problem, speeding up onboarding, and keeping environments consistent.</p>`,
+        hook: "\"Container = app + its suitcase, travels anywhere.\""
+      },
+      {
+        id: 2,
+        section: "core",
+        questionHtml: "What is the difference between a Docker image and a container?",
+        answerHtml: `<p>An image is a read-only template (like a class in OOP). A container is a running instance of that image (like an object). You run many containers from one image. Images are built once; containers are started, stopped, and destroyed many times.</p>`
+      },
+      {
+        id: 3,
+        section: "core",
+        questionHtml: "Explain the key Dockerfile instructions.",
+        answerHtml: `
+          <ul>
+            <li><strong>FROM</strong> — base image to start from.</li>
+            <li><strong>RUN</strong> — executes a command during the build (installs packages).</li>
+            <li><strong>COPY / ADD</strong> — copies files from your machine into the image.</li>
+            <li><strong>WORKDIR</strong> — sets the working directory inside the image.</li>
+            <li><strong>CMD</strong> — default command when the container starts (can be overridden).</li>
+            <li><strong>ENTRYPOINT</strong> — command that always runs (harder to override).</li>
+            <li><strong>EXPOSE</strong> — documents which port the app uses (does not publish it).</li>
+            <li><strong>ENV</strong> — sets an environment variable.</li>
+          </ul>
+        `,
+        codeLang: "dockerfile",
+        code: `FROM node:20-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package*.json ./
+RUN npm ci --only=production
+COPY . .
+EXPOSE 3000
+ENTRYPOINT ["node"]
+CMD ["server.js"]`
+      },
+      {
+        id: 4,
+        section: "core",
+        questionHtml: "Difference between <code>CMD</code> and <code>ENTRYPOINT</code>?",
+        answerHtml: `<p><code>CMD</code> is the default command — the user can easily replace it when running the container. <code>ENTRYPOINT</code> is the fixed command — arguments given at run time are appended to it. Often, <code>ENTRYPOINT</code> is used for the executable and <code>CMD</code> for default flags so they work together.</p>`
+      },
+      {
+        id: 5,
+        section: "core",
+        questionHtml: "What is Docker Compose and when do you use it?",
+        answerHtml: `<p>A tool for defining and running multi-container apps. You describe services (web, db, cache), networks, and volumes in a single YAML file and bring them up with one command. Essential for local development with multiple services.</p>`,
+        codeLang: "yaml",
+        code: `services:
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+  db:
+    image: postgres:16-alpine
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:`
+      },
+      {
+        id: 6,
+        section: "core",
+        questionHtml: "What is CI and what is CD?",
+        answerHtml: `
+          <ul>
+            <li><strong>CI (Continuous Integration)</strong> — developers merge code often; each merge triggers automated builds and tests to catch bugs early.</li>
+            <li><strong>CD (Continuous Delivery/Deployment)</strong> — Delivery means code is always deployable but a human clicks the button. Deployment means every passing build goes to production automatically.</li>
+          </ul>
+        `,
+        hook: "\"CI = test every change. CD = ship every passing change.\""
+      },
+      {
+        id: 7,
+        section: "core",
+        questionHtml: "What are the cloud service models — IaaS, PaaS, SaaS?",
+        answerHtml: `
+          <ul>
+            <li><strong>IaaS</strong> — you rent raw compute, storage, network. You manage OS and above.</li>
+            <li><strong>PaaS</strong> — provider manages OS and runtime; you just deploy code.</li>
+            <li><strong>SaaS</strong> — fully managed app you use (like Gmail).</li>
+          </ul>
+          <p>As you go from IaaS &rarr; SaaS, you manage less and the provider manages more.</p>
+        `
+      },
+      {
+        id: 8,
+        section: "core",
+        questionHtml: "What is the difference between a Cloud Region and an Availability Zone (AZ)?",
+        answerHtml: `<p>A Region is a separate geographic area (like <code>us-east-1</code>). An Availability Zone is one or more discrete, isolated data centers within that Region. AZs are connected by low-latency networks. You deploy across multiple AZs so that if one data center fails, your app stays up.</p>`,
+        hook: "\"Region = city. AZ = individual data center buildings in that city.\""
+      },
+      {
+        id: 9,
+        section: "core",
+        questionHtml: "Vertical scaling vs. Horizontal scaling?",
+        answerHtml: `
+          <ul>
+            <li><strong>Vertical (Scaling Up)</strong> — adding more power (CPU, RAM) to an existing machine. Easy, but has a hard physical limit and requires downtime.</li>
+            <li><strong>Horizontal (Scaling Out)</strong> — adding more machines to your pool. Harder to design for (needs stateless apps), but has virtually no limit and allows zero-downtime scaling.</li>
+          </ul>
+        `
+      },
+      {
+        id: 10,
+        section: "core",
+        questionHtml: "What is Kubernetes, in one sentence?",
+        answerHtml: `<p>Kubernetes (K8s) is a system that automates deploying, scaling, and managing containerized applications across a cluster of machines.</p>`
+      },
+      {
+        id: 11,
+        section: "core",
+        questionHtml: "Explain Pod, Node, Cluster, and Namespace in Kubernetes.",
+        answerHtml: `
+          <ul>
+            <li><strong>Pod</strong> — smallest deployable unit; one or more tightly coupled containers.</li>
+            <li><strong>Node</strong> — a machine (physical or virtual) that runs pods.</li>
+            <li><strong>Cluster</strong> — a set of nodes managed together by a control plane.</li>
+            <li><strong>Namespace</strong> — a way to divide cluster resources between multiple users or teams. It provides scope for names and basic isolation (like folders in a cloud drive).</li>
+          </ul>
+        `
+      },
+      {
+        id: 12,
+        section: "core",
+        questionHtml: "How do you pass configuration to a Kubernetes pod?",
+        answerHtml: `<p>Using <strong>ConfigMaps</strong> and <strong>Secrets</strong>. ConfigMaps hold non-sensitive data (env vars, config files) as key-value pairs. Secrets hold sensitive data (passwords, tokens) and are base64 encoded (and optionally encrypted at rest). Both can be injected into pods as environment variables or mounted as files.</p>`
+      },
+      {
+        id: 13,
+        section: "core",
+        questionHtml: "What are the basic building blocks of a GitHub Actions workflow?",
+        answerHtml: `
+          <ul>
+            <li><strong>Workflow</strong> — YAML file triggered by events.</li>
+            <li><strong>Event</strong> — what triggers it (push, PR, schedule).</li>
+            <li><strong>Job</strong> — a set of steps running on a runner; jobs can run in parallel or sequence.</li>
+            <li><strong>Step</strong> — an individual task (shell command or action).</li>
+            <li><strong>Runner</strong> — the server that runs the job.</li>
+            <li><strong>Action</strong> — a reusable unit of code someone else wrote.</li>
+          </ul>
+        `
+      },
+
+      // Section 2: 2. Tricky Scenarios (14-23)
+      {
+        id: 14,
+        section: "tricky",
+        questionHtml: "Why does the order of <code>COPY</code> in a Dockerfile matter?",
+        answerHtml: `<p>Because Docker caches each layer. If you <code>COPY</code> your whole source code early, any small code change invalidates that layer and every layer after it — including the expensive <code>npm install</code>. Best practice: copy <code>package.json</code> first, run install, then copy the rest. This keeps the install cached unless dependencies change.</p>`,
+        codeLang: "dockerfile",
+        code: `# Good: Dependency layer stays cached when app code changes
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .`
+      },
+      {
+        id: 15,
+        section: "tricky",
+        questionHtml: "What does a multi-stage build do?",
+        answerHtml: `<p>It lets you use one image to build (with compilers, dev tools) and then copy only the final artifact into a tiny second image. The build tools never end up in the final image. Result: much smaller, more secure production images.</p>`,
+        codeLang: "dockerfile",
+        code: `# Stage 1: Build
+FROM node:20 AS builder
+WORKDIR /app
+COPY . .
+RUN npm ci && npm run build
+
+# Stage 2: Production runtime
+FROM node:20-alpine
+WORKDIR /app
+COPY --from=builder /app/dist ./dist
+CMD ["node", "dist/index.js"]`
+      },
+      {
+        id: 16,
+        section: "tricky",
+        questionHtml: "What is the difference between <code>docker exec</code> and <code>docker attach</code>?",
+        answerHtml: `
+          <ul>
+            <li><code>docker exec</code> starts a new process inside a running container (e.g., opening a second bash shell). When you exit, the process ends, but the container keeps running.</li>
+            <li><code>docker attach</code> connects your terminal to the main running process (PID 1) of the container. If you detach, it stays running. But if you exit an attached terminal, the container stops.</li>
+          </ul>
+        `,
+        hook: "\"exec = visit the house. attach = plug into the main power line.\""
+      },
+      {
+        id: 17,
+        section: "tricky",
+        questionHtml: "A GitHub Actions workflow has two jobs, A and B, with <code>needs: [A]</code> on B. What happens?",
+        answerHtml: `<p>Job A runs first. Only if A succeeds does B run. If A fails, B is skipped. Without <code>needs</code>, jobs run in parallel.</p>`,
+        codeLang: "yaml",
+        code: `jobs:
+  A:
+    runs-on: ubuntu-latest
+    steps:
+      - run: npm test
+  B:
+    needs: [A]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Runs only after Job A succeeds"`
+      },
+      {
+        id: 18,
+        section: "tricky",
+        questionHtml: "A Kubernetes pod is in <code>CrashLoopBackOff</code>. What does that mean?",
+        answerHtml: `<p>The container keeps crashing, and K8s is restarting it with increasing delays. Common causes: app error on startup, missing env var, wrong image, failed health check, or OOM killed. You'd inspect logs and events to find the cause.</p>`
+      },
+      {
+        id: 19,
+        section: "tricky",
+        questionHtml: "A pod is stuck in <code>Pending</code>. Why?",
+        answerHtml: `<p>The scheduler can't find a node that satisfies the pod's requirements. Reasons: not enough CPU/memory, no node matches a <code>nodeSelector</code>, a PVC can't be bound, or a taint on nodes that the pod doesn't tolerate.</p>`
+      },
+      {
+        id: 20,
+        section: "tricky",
+        questionHtml: "How does caching work in GitHub Actions, and why does it matter?",
+        answerHtml: `<p>CI steps like <code>npm install</code> or <code>pip install</code> download dependencies every time, which is slow. You use the cache action to save the dependency folder (like <code>node_modules</code>) after a successful run. On the next run, if the lockfile hasn't changed, it restores the folder from cache, skipping the download. This can cut build times from minutes to seconds.</p>`,
+        codeLang: "yaml",
+        code: `- uses: actions/setup-node@v4
+  with:
+    node-version: 20
+    cache: 'npm'
+- run: npm ci`
+      },
+      {
+        id: 21,
+        section: "tricky",
+        questionHtml: "If I <code>EXPOSE 3000</code> in a Dockerfile, can I access port 3000 from my host?",
+        answerHtml: `<p>No. <code>EXPOSE</code> is just documentation. To actually reach it, you must publish the port at run time with <code>-p 3000:3000</code>.</p>`
+      },
+      {
+        id: 22,
+        section: "tricky",
+        questionHtml: "In the cloud shared responsibility model, who secures what?",
+        answerHtml: `<p>The provider secures the infrastructure <strong>"of"</strong> the cloud (hardware, datacenters, hypervisor). You secure what's <strong>"in"</strong> the cloud — your data, identities, OS patches (in IaaS), app code, network config. The line moves depending on IaaS/PaaS/SaaS.</p>`
+      },
+      {
+        id: 23,
+        section: "tricky",
+        questionHtml: "What does <code>docker run --rm</code> do?",
+        answerHtml: `<p>It automatically removes the container when it stops. Useful for one-off tasks so you don't accumulate dead containers.</p>`
+      },
+
+      // Section 3: 3. Practical Implementation (24-33)
+      {
+        id: 24,
+        section: "practical",
+        questionHtml: "How do you make a Docker image smaller?",
+        answerHtml: `
+          <ul>
+            <li>Use a small base image (Alpine or distroless).</li>
+            <li>Use multi-stage builds.</li>
+            <li>Combine <code>RUN</code> commands with <code>&amp;&amp;</code> and clean up caches in the same layer.</li>
+            <li>Don't copy unnecessary files — use <code>.dockerignore</code>.</li>
+            <li>Order instructions to maximize layer caching.</li>
+          </ul>
+        `
+      },
+      {
+        id: 25,
+        section: "practical",
+        questionHtml: "How do you persist data in Docker?",
+        answerHtml: `
+          <ul>
+            <li><strong>Volumes</strong> — managed by Docker, stored in Docker's area, best for DB data.</li>
+            <li><strong>Bind mounts</strong> — map a specific host path into the container, good for live code reload in dev.</li>
+            <li><strong>tmpfs mounts</strong> — stored in the host's memory (RAM), never written to disk. Great for sensitive temporary files or high-speed ephemeral data.</li>
+          </ul>
+          <p>Without one of these, data dies with the container.</p>
+        `
+      },
+      {
+        id: 26,
+        section: "practical",
+        questionHtml: "How do containers talk to each other?",
+        answerHtml: `<p>In Compose, services on the same network can reach each other by service name (e.g., <code>db:5432</code>). In plain Docker, create a user-defined bridge network and containers on it resolve each other by name.</p>`,
+        codeLang: "bash",
+        code: `docker network create app-net
+docker run -d --name db --network app-net postgres:16-alpine
+docker run -d --name api --network app-net -e DB_HOST=db my-api`
+      },
+      {
+        id: 27,
+        section: "practical",
+        questionHtml: "How would you debug a container that exits immediately?",
+        answerHtml: `
+          <ul>
+            <li>Check logs: <code>docker logs &lt;container&gt;</code>.</li>
+            <li>Inspect exit code and state: <code>docker inspect</code>.</li>
+            <li>Override the entrypoint to a shell to poke around: run with <code>--entrypoint sh</code>.</li>
+            <li>For K8s pods, use <code>kubectl describe pod</code>, <code>kubectl logs</code>, and <code>kubectl logs --previous</code> for the crashed instance.</li>
+          </ul>
+        `,
+        codeLang: "bash",
+        code: `# Docker debugging
+docker logs <container>
+docker inspect <container> --format='{{.State.ExitCode}}'
+docker run --rm -it --entrypoint sh <image>
+
+# Kubernetes debugging
+kubectl describe pod <pod-name>
+kubectl logs <pod-name> --previous`
+      },
+      {
+        id: 28,
+        section: "practical",
+        questionHtml: "Design a CI/CD pipeline for a typical Node.js web app.",
+        answerHtml: `
+          <ul>
+            <li><strong>On push/PR:</strong> lint &rarr; unit tests &rarr; build &rarr; integration tests.</li>
+            <li><strong>On merge to main:</strong> build Docker image &rarr; push to registry &rarr; deploy to staging &rarr; run smoke tests.</li>
+            <li><strong>On approval or tag:</strong> promote to production with rolling deployment.</li>
+            <li><strong>Always:</strong> notify on failure, keep artifacts, scan image for vulnerabilities.</li>
+          </ul>
+        `
+      },
+      {
+        id: 29,
+        section: "practical",
+        questionHtml: "What is the difference between High Availability (HA), Fault Tolerance (FT), and Disaster Recovery (DR)?",
+        answerHtml: `
+          <ul>
+            <li><strong>High Availability</strong> — the system is operational and accessible for a high percentage of time (e.g., 99.9%). There might be a brief interruption during a failure.</li>
+            <li><strong>Fault Tolerance</strong> — the system has zero downtime during a failure. It automatically fails over with no interruption (more expensive to build).</li>
+            <li><strong>Disaster Recovery</strong> — the process of recovering the system after a major catastrophic failure (like a whole region going down). Measured by RTO (Recovery Time) and RPO (Recovery Point/data loss).</li>
+          </ul>
+        `,
+        hook: "\"HA = mostly up. FT = never down. DR = recovering from the worst.\""
+      },
+      {
+        id: 30,
+        section: "practical",
+        questionHtml: "How do you handle secrets in CI/CD?",
+        answerHtml: `
+          <ul>
+            <li>Never commit them. Use the CI platform's secret store (e.g., GitHub Secrets).</li>
+            <li>In the cloud, use a secrets manager. Inject at run time as env vars or mounted files.</li>
+            <li>Rotate regularly, scope to the minimum needed, and audit access.</li>
+            <li>For local dev, use <code>.env</code> files that are gitignored.</li>
+          </ul>
+        `
+      },
+      {
+        id: 31,
+        section: "practical",
+        questionHtml: "How do you achieve zero-downtime deployment?",
+        answerHtml: `<p><strong>Rolling update</strong> — start new version alongside old, shift traffic gradually, only kill old when new is healthy. Alternatives: <strong>blue-green</strong> (two full environments, flip traffic) and <strong>canary</strong> (small % of users on new version first). Health checks are essential.</p>`
+      },
+      {
+        id: 32,
+        section: "practical",
+        questionHtml: "In Kubernetes, what are Resource Requests and Limits, and why do they matter?",
+        answerHtml: `
+          <ul>
+            <li><strong>Request</strong> — the minimum CPU/memory the pod needs. The scheduler uses this to decide which node to place the pod on.</li>
+            <li><strong>Limit</strong> — the maximum CPU/memory the pod is allowed to use.</li>
+          </ul>
+          <p>If a pod exceeds its memory limit, K8s kills it (<code>OOMKilled</code>). If it exceeds CPU limit, it gets throttled. Setting these correctly prevents noisy neighbors and ensures stability.</p>
+        `,
+        codeLang: "yaml",
+        code: `resources:
+  requests:
+    cpu: "250m"
+    memory: "256Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"`
+      },
+      {
+        id: 33,
+        section: "practical",
+        questionHtml: "Cloud cost basics — how do you avoid a surprise bill?",
+        answerHtml: `
+          <ul>
+            <li>Set budgets and alerts.</li>
+            <li>Right-size resources; don't over-provision.</li>
+            <li>Use auto-scaling and turn off non-prod environments off-hours.</li>
+            <li>Prefer managed services where they save ops time, but compare cost.</li>
+            <li>Use spot/preemptible instances for fault-tolerant workloads.</li>
+            <li>Tag everything so you know who/what is spending.</li>
+          </ul>
+        `
+      },
+
+      // Section 4: 4. Advanced (34-43)
+      {
+        id: 34,
+        section: "advanced",
+        questionHtml: "Docker security best practices?",
+        answerHtml: `
+          <ul>
+            <li>Don't run as root — create a non-root user in the image.</li>
+            <li>Use specific image tags, not <code>latest</code>.</li>
+            <li>Make the filesystem read-only where possible.</li>
+            <li>Drop unneeded Linux capabilities.</li>
+            <li>Scan images for vulnerabilities in CI.</li>
+            <li>Limit resource usage to contain blast radius.</li>
+            <li>Sign images and verify them before deploy.</li>
+          </ul>
+        `
+      },
+      {
+        id: 35,
+        section: "advanced",
+        questionHtml: "What is a Docker Healthcheck and how does it differ from K8s probes?",
+        answerHtml: `<p>A Docker Healthcheck is defined in the Dockerfile (or at run time) using a command (like <code>curl localhost:3000/health</code>). Docker runs it periodically. If it fails, the container's status changes to <code>unhealthy</code>. It doesn't restart the container automatically (unlike K8s liveness probes), but orchestration tools or monitoring can react to the unhealthy status.</p>`,
+        codeLang: "dockerfile",
+        code: `HEALTHCHECK --interval=30s --timeout=5s --retries=3 \\
+  CMD curl -f http://localhost:3000/health || exit 1`
+      },
+      {
+        id: 36,
+        section: "advanced",
+        questionHtml: "Docker networking modes — when to use which?",
+        answerHtml: `
+          <ul>
+            <li><strong>bridge (default)</strong> — containers get their own network, good for most cases.</li>
+            <li><strong>host</strong> — container shares the host's network stack; faster but no isolation.</li>
+            <li><strong>none</strong> — no networking; for fully isolated workloads.</li>
+            <li><strong>overlay</strong> — spans multiple hosts, used by Swarm/K8s for cross-node communication.</li>
+          </ul>
+        `
+      },
+      {
+        id: 37,
+        section: "advanced",
+        questionHtml: "Kubernetes workload types — Deployment vs StatefulSet vs DaemonSet vs Job?",
+        answerHtml: `
+          <ul>
+            <li><strong>Deployment</strong> — stateless apps, rolling updates, replicas are interchangeable.</li>
+            <li><strong>StatefulSet</strong> — stateful apps (databases); pods have stable identities and persistent storage.</li>
+            <li><strong>DaemonSet</strong> — one pod per node, for logging, monitoring agents.</li>
+            <li><strong>Job / CronJob</strong> — run-to-completion tasks, one-off or scheduled.</li>
+          </ul>
+        `
+      },
+      {
+        id: 38,
+        section: "advanced",
+        questionHtml: "Kubernetes Service types and when to use each?",
+        answerHtml: `
+          <ul>
+            <li><strong>ClusterIP</strong> — internal only, default.</li>
+            <li><strong>NodePort</strong> — exposes a port on every node; okay for dev.</li>
+            <li><strong>LoadBalancer</strong> — provisions a cloud LB; standard way to expose to the internet.</li>
+            <li><strong>ExternalName</strong> — maps a service to a DNS name outside the cluster.</li>
+          </ul>
+          <p>For HTTP apps in prod, prefer <strong>Ingress</strong> in front of <code>ClusterIP</code> services.</p>
+        `
+      },
+      {
+        id: 39,
+        section: "advanced",
+        questionHtml: "Kubernetes probes — liveness, readiness, startup. What's the difference?",
+        answerHtml: `
+          <ul>
+            <li><strong>Liveness</strong> — "is the app alive?" If it fails, K8s restarts the pod.</li>
+            <li><strong>Readiness</strong> — "can it take traffic?" If it fails, pod is removed from Service endpoints.</li>
+            <li><strong>Startup</strong> — "has it finished starting?" Protects slow-starting apps from being killed by liveness too early.</li>
+          </ul>
+        `,
+        hook: "\"Liveness = alive. Readiness = ready for customers. Startup = done booting.\""
+      },
+      {
+        id: 40,
+        section: "advanced",
+        questionHtml: "Deployment strategies — blue-green, canary, rolling. Trade-offs?",
+        answerHtml: `
+          <ul>
+            <li><strong>Rolling</strong> — replaces pods gradually. Cheap, low risk, but both versions can serve traffic briefly.</li>
+            <li><strong>Blue-green</strong> — two full environments, switch traffic instantly. Fast rollback, but 2x cost during deploy.</li>
+            <li><strong>Canary</strong> — small % of traffic to new version, ramp up if healthy. Great for catching subtle issues, needs good metrics.</li>
+          </ul>
+        `
+      },
+      {
+        id: 41,
+        section: "advanced",
+        questionHtml: "How do you authenticate GitHub Actions to a cloud provider securely?",
+        answerHtml: `<p>The modern way is using <strong>OIDC (OpenID Connect)</strong>. Instead of storing long-lived cloud access keys in GitHub Secrets, GitHub Actions requests a short-lived token from GitHub. The cloud provider trusts GitHub as an identity provider and grants temporary permissions based on the repo and branch. If the token leaks, it expires quickly. This eliminates long-lived secret rotation.</p>`,
+        codeLang: "yaml",
+        code: `permissions:
+  id-token: write
+  contents: read
+steps:
+  - uses: aws-actions/configure-aws-credentials@v4
+    with:
+      role-to-assume: arn:aws:iam::123456789012:role/github-deploy
+      aws-region: us-east-1`
+      },
+      {
+        id: 42,
+        section: "advanced",
+        questionHtml: "How do you handle manual approvals in a CI/CD pipeline?",
+        answerHtml: `<p>In GitHub Actions, you use <strong>"Environments"</strong> (like <code>production</code>). You configure <strong>"Protection Rules"</strong> on that environment, such as <strong>"Required Reviewers"</strong>. When the pipeline reaches the deploy-to-production job, it pauses and waits for a designated person to click "Approve" in the GitHub UI before proceeding.</p>`
+      },
+      {
+        id: 43,
+        section: "advanced",
+        questionHtml: "What is immutable infrastructure and why is it useful?",
+        answerHtml: `<p>Instead of patching or updating servers in place, you build a new image and replace the old servers entirely. Benefits: consistency (no drift), easy rollback (just deploy the old image), and simpler auditing. Containers + K8s make this natural.</p>`
+      }
+    ];
+
+    // State
+    let activeSectionId = sections[0].id;
+    const revealedAnswers = new Set();
+
+    // Theme Management (defaults to system preference)
+    const themeToggleBtn = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+    const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      if (theme === "dark") {
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = "Light";
+      } else {
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "Dark";
+      }
+    }
+
+    const savedTheme = localStorage.getItem("devops-guide-theme");
+    applyTheme(savedTheme || (systemDarkQuery.matches ? "dark" : "light"));
+
+    systemDarkQuery.addEventListener("change", (e) => {
+      if (!localStorage.getItem("devops-guide-theme")) {
+        applyTheme(e.matches ? "dark" : "light");
+      }
+    });
+
+    themeToggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      const next = current === "dark" ? "light" : "dark";
+      localStorage.setItem("devops-guide-theme", next);
+      applyTheme(next);
+    });
+
+    // Helper: Escape HTML for safe code block rendering
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Render Navigation Tabs
+    function renderTabs() {
+      const tabsNav = document.getElementById("tabsNav");
+      tabsNav.innerHTML = sections
+        .map((sec) => {
+          const count = questionsData.filter((q) => q.section === sec.id).length;
+          const isActive = sec.id === activeSectionId;
+          return `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${isActive}"
+              class="tab-btn ${isActive ? "active" : ""}"
+              data-section="${sec.id}"
+            >
+              <span>${sec.title}</span>
+              <span class="tab-count">${count}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      tabsNav.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeSectionId = btn.dataset.section;
+          renderTabs();
+          renderActiveSection();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    // Render Active Section & Question Cards
+    function renderActiveSection() {
+      const mainContent = document.getElementById("mainContent");
+      const section = sections.find((s) => s.id === activeSectionId);
+      const sectionQuestions = questionsData.filter((q) => q.section === activeSectionId);
+      const allShown = sectionQuestions.every((q) => revealedAnswers.has(q.id));
+
+      const cardsHtml = sectionQuestions
+        .map((item, idx) => {
+          const isOpen = revealedAnswers.has(item.id);
+          const codeHtml = item.code
+            ? `
+              <div class="code-block-wrapper">
+                <div class="code-header">
+                  <span>${item.codeLang || "bash"}</span>
+                  <button type="button" class="copy-code-btn" data-id="${item.id}">Copy</button>
+                </div>
+                <pre><code>${escapeHtml(item.code)}</code></pre>
+              </div>
+            `
+            : "";
+
+          const hookHtml = item.hook
+            ? `
+              <div class="memory-hook">
+                💡 <strong>Memory hook:</strong> ${escapeHtml(item.hook)}
+              </div>
+            `
+            : "";
+
+          return `
+            <article class="question-card" id="question-${item.id}">
+              <div class="card-top">
+                <h3 class="question-heading">
+                  <span class="q-number">Q${idx + 1}</span>
+                  <span>${item.questionHtml}</span>
+                </h3>
+                <button
+                  type="button"
+                  class="toggle-answer-btn ${isOpen ? "active" : ""}"
+                  data-id="${item.id}"
+                  aria-expanded="${isOpen}"
+                >
+                  ${isOpen ? "Hide Answer" : "Show Answer"}
+                </button>
+              </div>
+              <div class="answer-panel ${isOpen ? "open" : ""}" id="answer-${item.id}">
+                <div class="answer-body">${item.answerHtml}</div>
+                ${codeHtml}
+                ${hookHtml}
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      mainContent.innerHTML = `
+        <section aria-label="${section.title}">
+          <div class="section-header">
+            <div class="section-title-group">
+              <h2>${section.title}</h2>
+              <p class="section-meta">${section.description} (${sectionQuestions.length} questions)</p>
+            </div>
+            <button type="button" id="showAllBtn" class="show-all-btn">
+              ${allShown ? "Hide All Answers" : "Show All Answers"}
+            </button>
+          </div>
+          <div class="cards-list">
+            ${cardsHtml}
+          </div>
+        </section>
+      `;
+
+      // Bind Show/Hide All button
+      document.getElementById("showAllBtn").addEventListener("click", () => {
+        if (allShown) {
+          sectionQuestions.forEach((q) => revealedAnswers.delete(q.id));
+        } else {
+          sectionQuestions.forEach((q) => revealedAnswers.add(q.id));
+        }
+        renderActiveSection();
+      });
+
+      // Bind Individual Toggle Answer buttons
+      mainContent.querySelectorAll(".toggle-answer-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.id);
+          if (revealedAnswers.has(id)) {
+            revealedAnswers.delete(id);
+          } else {
+            revealedAnswers.add(id);
+          }
+          renderActiveSection();
+        });
+      });
+
+      // Bind Copy Code buttons
+      mainContent.querySelectorAll(".copy-code-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = Number(btn.dataset.id);
+          const item = questionsData.find((q) => q.id === id);
+          if (!item || !item.code) return;
+          try {
+            await navigator.clipboard.writeText(item.code);
+            btn.textContent = "Copied!";
+            setTimeout(() => {
+              btn.textContent = "Copy";
+            }, 1500);
+          } catch (_) {
+            btn.textContent = "Failed";
+          }
+        });
+      });
+    }
+
+    // Initialize
+    renderTabs();
+    renderActiveSection();
+  </script>
+</body>
+</html>

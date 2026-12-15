@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>17. AWS for Developers (Final Complete Guide)</title>
+  <style>
+    :root {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f1f5f9;
+      --bg-header: rgba(255, 255, 255, 0.92);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --hook-bg: #fffbeb;
+      --hook-border: #f59e0b;
+      --hook-text: #78350f;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --code-border: #1e293b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #0b1120;
+      --bg-secondary: #111827;
+      --bg-tertiary: #1e293b;
+      --bg-header: rgba(17, 24, 39, 0.92);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #1f2937;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --hook-bg: rgba(245, 158, 11, 0.12);
+      --hook-border: #d97706;
+      --hook-text: #fde68a;
+      --code-bg: #060a14;
+      --code-text: #e2e8f0;
+      --code-border: #1e293b;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.65;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Sticky Top Header & Navigation */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-header);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 16px 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .guide-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .guide-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent);
+    }
+
+    /* Navigation Tabs */
+    .tabs-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 1px;
+    }
+
+    .tabs-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-tertiary);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .tab-count {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background-color: var(--bg-tertiary);
+      color: var(--text-secondary);
+    }
+
+    .tab-btn.active .tab-count {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-title-group h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .show-all-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .show-all-btn:hover {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Question Cards */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .question-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .question-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .question-heading {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 1.03rem;
+      font-weight: 650;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .question-heading code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background-color: var(--bg-tertiary);
+      color: var(--accent);
+    }
+
+    .q-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 7px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .toggle-answer-btn {
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-answer-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .toggle-answer-btn.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Answer Content */
+    .answer-panel {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-color);
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .answer-panel.open {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .answer-body {
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+      line-height: 1.7;
+    }
+
+    .answer-body p + p {
+      margin-top: 10px;
+    }
+
+    .answer-body ul,
+    .answer-body ol {
+      margin: 8px 0 8px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .answer-body strong {
+      color: var(--text-primary);
+      font-weight: 650;
+    }
+
+    .answer-body code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.86em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background-color: var(--bg-tertiary);
+      color: var(--accent);
+    }
+
+    .code-block-wrapper {
+      margin-top: 14px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--code-border);
+      background-color: var(--code-bg);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background-color: rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid var(--code-border);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .copy-code-btn {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-code-btn:hover {
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--code-text);
+    }
+
+    .memory-hook {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-left: 4px solid var(--hook-border);
+      background-color: var(--hook-bg);
+      color: var(--hook-text);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .memory-hook strong {
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .guide-title {
+        font-size: 1rem;
+      }
+
+      .card-top {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toggle-answer-btn {
+        align-self: flex-start;
+      }
+
+      .question-card {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="title-row">
+        <div>
+          <h1 class="guide-title">17. AWS for Developers (Final Complete Guide)</h1>
+          <p class="guide-subtitle">18 High-Impact Cloud Architecture, Security &amp; Debugging Q&amp;As with Code &amp; Memory Hooks</p>
+        </div>
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle color theme">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+      <nav id="tabsNav" class="tabs-nav" role="tablist" aria-label="Study Guide Sections"></nav>
+    </div>
+  </header>
+
+  <main id="mainContent" class="main-container"></main>
+
+  <script>
+    const sections = [
+      { id: "core", title: "1. Core", description: "High-frequency foundational questions every interviewer asks first." },
+      { id: "tricky", title: "2. Tricky Scenarios", description: "Tricky situations and output-based debugging questions that test real-world experience." },
+      { id: "practical", title: "3. Practical Implementation", description: "Practical problems testing how you design and implement solutions." },
+      { id: "advanced", title: "4. Advanced", description: "Competitive follow-ups testing cost optimization, deep security, and architectural judgment." }
+    ];
+
+    const questionsData = [
+      // Section 1: 1. Core (1-5)
+      {
+        id: 1,
+        section: "core",
+        questionHtml: "What is the difference between EC2 and Lambda, and when would you choose one over the other?",
+        answerHtml: `
+          <p><strong>EC2</strong> is Infrastructure as a Service (IaaS) where you manage the OS, patching, and runtime. <strong>Lambda</strong> is Function as a Service (FaaS) where you just upload code and AWS runs it on demand.</p>
+          <p>Choose <strong>EC2</strong> for long-running processes, custom OS needs, or predictable steady workloads. Choose <strong>Lambda</strong> for event-driven tasks, microservices, unpredictable traffic, or when you want zero server management and pay only for exact compute time.</p>
+        `,
+        hook: "EC2 is renting an apartment (you manage it). Lambda is staying in a hotel (they manage everything)."
+      },
+      {
+        id: 2,
+        section: "core",
+        questionHtml: "What is the exact difference between a Security Group and a Network ACL (NACL)?",
+        answerHtml: `
+          <ul>
+            <li><strong>Security Groups:</strong> Operate at the instance level (EC2, Lambda, RDS). They are <strong>stateful</strong> (if you allow inbound traffic, the outbound response is automatically allowed). They only support <code>ALLOW</code> rules.</li>
+            <li><strong>Network ACLs:</strong> Operate at the subnet level. They are <strong>stateless</strong> (you must explicitly allow both inbound and outbound return traffic). They support both <code>ALLOW</code> and <code>DENY</code> rules, evaluated in order from lowest rule number to highest.</li>
+          </ul>
+        `,
+        hook: "Security Group is a bouncer at the door (stateful). NACL is a checkpoint with metal detectors (stateless, checks you going in AND out)."
+      },
+      {
+        id: 3,
+        section: "core",
+        questionHtml: "How do IAM Users and IAM Roles differ?",
+        answerHtml: `
+          <p><strong>IAM Users</strong> represent a specific person or application and have long-term credentials (passwords or access keys). <strong>IAM Roles</strong> provide temporary security credentials and are meant to be assumed by AWS services (like EC2 or Lambda) or external identities.</p>
+          <p>Never hardcode IAM User access keys in an application; always attach an IAM Role to the compute resource.</p>
+        `,
+        hook: "User = Permanent employee ID badge. Role = Temporary hotel keycard."
+      },
+      {
+        id: 4,
+        section: "core",
+        questionHtml: "Explain the S3 consistency model and how a frontend app securely uploads files directly to it.",
+        answerHtml: `
+          <p>S3 provides <strong>strong consistency</strong> for all reads and writes. To let a user upload a file directly from the browser to S3 (bypassing your backend to save bandwidth), you use <strong>S3 Pre-signed URLs</strong>.</p>
+          <p>Your backend verifies the user, generates a time-limited URL with <code>PUT</code> permissions using the AWS SDK, and sends it to the frontend. The frontend then makes a direct HTTP <code>PUT</code> request to S3 with that URL. For CORS errors during this, you must configure the S3 bucket's CORS rules to allow your frontend domain.</p>
+        `,
+        codeLang: "javascript",
+        code: `import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+
+const s3 = new S3Client({ region: process.env.AWS_REGION });
+
+export async function createUploadUrl(bucket, key, contentType) {
+  const command = new PutObjectCommand({
+    Bucket: bucket,
+    Key: key,
+    ContentType: contentType
+  });
+  return getSignedUrl(s3, command, { expiresIn: 300 }); // 5 min expiry
+}`
+      },
+      {
+        id: 5,
+        section: "core",
+        questionHtml: "What is the difference between RDS and DynamoDB?",
+        answerHtml: `
+          <p><strong>RDS</strong> is a managed relational database (PostgreSQL, MySQL). It uses SQL, enforces strict schemas, and is best for complex queries, joins, and transactional data.</p>
+          <p><strong>DynamoDB</strong> is a managed NoSQL key-value/document database. It is schema-less, scales horizontally infinitely, and offers single-digit millisecond latency. It is best for simple lookups, session stores, and massive-scale applications where joins aren't needed.</p>
+        `
+      },
+
+      // Section 2: 2. Tricky Scenarios (6-9)
+      {
+        id: 6,
+        section: "tricky",
+        questionHtml: "My Lambda function is timing out when trying to connect to an RDS database. Why, and how do you fix it?",
+        answerHtml: `
+          <p>This happens because the Lambda is in a private VPC with the RDS, but either lacks internet access (if it also needs to call external APIs) or is exhausting database connections.</p>
+          <p><strong>Fixes:</strong></p>
+          <ol>
+            <li>Route outbound traffic through a <strong>NAT Gateway</strong> in a public subnet if internet access is needed.</li>
+            <li>Use <strong>RDS Proxy</strong> to pool and manage database connections, preventing Lambda from overwhelming the DB with new connections on every cold start.</li>
+            <li>Ensure the Lambda's Security Group allows outbound traffic to the RDS Security Group on the DB port (e.g., <code>5432</code>).</li>
+          </ol>
+        `
+      },
+      {
+        id: 7,
+        section: "tricky",
+        questionHtml: "An S3 bucket has \"Block Public Access\" turned off, and the bucket policy allows <code>s3:GetObject</code> for <code>*</code>, but users get a 403 Access Denied. Why?",
+        answerHtml: `
+          <ol>
+            <li><strong>Object ACLs:</strong> The objects were uploaded by a different AWS account/user, and their specific Object ACLs do not grant public read access.</li>
+            <li><strong>KMS Encryption:</strong> If objects are encrypted with a custom KMS key, the anonymous public user lacks permission to use that key to decrypt the object.</li>
+            <li><strong>Requester Pays:</strong> The bucket is configured as "Requester Pays", and the client isn't passing the required header.</li>
+          </ol>
+        `
+      },
+      {
+        id: 8,
+        section: "tricky",
+        questionHtml: "You cannot SSH into your EC2 instance. Walk me through your troubleshooting steps.",
+        answerHtml: `
+          <p>Check the network path layer by layer:</p>
+          <ol>
+            <li><strong>Security Groups:</strong> Is port <code>22</code> open for your IP?</li>
+            <li><strong>Network ACLs:</strong> Does the subnet's NACL allow inbound and outbound traffic on port <code>22</code>?</li>
+            <li><strong>Route Table:</strong> Does the subnet have a route to an Internet Gateway (<code>0.0.0.0/0 -&gt; igw</code>)?</li>
+            <li><strong>Public IP:</strong> Does the instance actually have a Public IP or Elastic IP attached?</li>
+            <li><strong>OS Level:</strong> Are you using the correct private key (<code>.pem</code>) and default username (e.g., <code>ec2-user</code> for Amazon Linux, <code>ubuntu</code> for Ubuntu)?</li>
+          </ol>
+        `
+      },
+      {
+        id: 9,
+        section: "tricky",
+        questionHtml: "A request passing through API Gateway, Lambda, and DynamoDB is very slow. How do you find the exact bottleneck?",
+        answerHtml: `
+          <p>Use <strong>AWS X-Ray</strong>. X-Ray intercepts the request at API Gateway and injects a trace header. As the request moves to Lambda and DynamoDB, X-Ray records the time spent in each segment. The X-Ray console provides a visual service map and timeline, showing exactly which part (e.g., a specific unindexed DynamoDB query) caused the latency.</p>
+        `,
+        hook: "CloudWatch Metrics tell you the car is overheating. X-Ray tells you exactly which hose is leaking."
+      },
+
+      // Section 3: 3. Practical Implementation (10-13)
+      {
+        id: 10,
+        section: "practical",
+        questionHtml: "Design a highly available, fault-tolerant web application on AWS.",
+        answerHtml: `
+          <ul>
+            <li><strong>Compute:</strong> Deploy the app on EC2 instances across at least two Availability Zones (AZs) inside an Auto Scaling Group (ASG).</li>
+            <li><strong>Traffic:</strong> Use an Application Load Balancer (ALB) to distribute traffic across AZs. Use Route53 to point the domain to the ALB.</li>
+            <li><strong>Database:</strong> Use RDS with Multi-AZ deployment for synchronous standby replication and automatic failover.</li>
+            <li><strong>Caching:</strong> Use ElastiCache (Redis) in cluster mode across multiple AZs for session storage and frequent data caching.</li>
+            <li><strong>Static Assets:</strong> Host frontend assets on S3 and serve them via CloudFront.</li>
+          </ul>
+        `
+      },
+      {
+        id: 11,
+        section: "practical",
+        questionHtml: "How do you handle a sudden, massive spike in traffic (e.g., a flash sale) for an EC2-based backend?",
+        answerHtml: `
+          <ol>
+            <li><strong>Pre-warming:</strong> Auto Scaling takes minutes to boot. For a known flash sale, manually increase the desired capacity before the event.</li>
+            <li><strong>Decoupling:</strong> Do not let the web tier write directly to the database during checkout. Have the API drop an order message into an SQS queue and return <code>202 Accepted</code> to the user immediately.</li>
+            <li><strong>Worker Scaling:</strong> Have worker EC2 instances or Lambda functions poll the SQS queue and process orders at a rate the database can handle.</li>
+            <li><strong>Caching:</strong> Aggressively cache catalog data in ElastiCache or CloudFront to prevent DB reads.</li>
+          </ol>
+        `
+      },
+      {
+        id: 12,
+        section: "practical",
+        questionHtml: "How do you keep a secondary database (like PostgreSQL for analytics) or a search engine in sync with DynamoDB in real-time?",
+        answerHtml: `
+          <p>Use <strong>DynamoDB Streams</strong>. When enabled, Streams captures a time-ordered sequence of item-level modifications (inserts, updates, deletes). You configure a Lambda function to continuously poll this stream and push the changes to your secondary database or search engine asynchronously.</p>
+        `,
+        codeLang: "javascript",
+        code: `export const handler = async (event) => {
+  for (const record of event.Records) {
+    if (record.eventName === "INSERT" || record.eventName === "MODIFY") {
+      const newImage = record.dynamodb.NewImage;
+      await syncToAnalyticsDb(newImage);
+    } else if (record.eventName === "REMOVE") {
+      const oldKeys = record.dynamodb.Keys;
+      await deleteFromAnalyticsDb(oldKeys);
+    }
+  }
+};`
+      },
+      {
+        id: 13,
+        section: "practical",
+        questionHtml: "How do you securely store and manage database credentials for an application running on EC2?",
+        answerHtml: `
+          <p>Never hardcode them or put them in environment variables in the AMI. Use <strong>AWS Secrets Manager</strong> or <strong>AWS Systems Manager (SSM) Parameter Store</strong>. Give the EC2 instance an IAM Role with permission to read that specific secret. When the application starts, it uses the AWS SDK to call <code>GetSecretValue</code> using the instance's temporary role credentials.</p>
+        `,
+        codeLang: "javascript",
+        code: `import { SecretsManagerClient, GetSecretValueCommand } from "@aws-sdk/client-secrets-manager";
+
+const client = new SecretsManagerClient({ region: "us-east-1" });
+
+export async function getDbCredentials() {
+  const response = await client.send(
+    new GetSecretValueCommand({ SecretId: "prod/app/postgres" })
+  );
+  return JSON.parse(response.SecretString);
+}`
+      },
+
+      // Section 4: 4. Advanced (14-18)
+      {
+        id: 14,
+        section: "advanced",
+        questionHtml: "What is the exact difference between SQS, SNS, and EventBridge?",
+        answerHtml: `
+          <ul>
+            <li><strong>SQS:</strong> A message queue for point-to-point decoupling. One producer sends a message, one consumer pulls it. Buffers messages for reliable processing.</li>
+            <li><strong>SNS:</strong> A pub/sub service for fan-out. One producer publishes to a topic, and multiple subscribers (emails, SMS, Lambda, SQS) receive it simultaneously.</li>
+            <li><strong>EventBridge:</strong> A serverless event bus for routing events based on rules. Ideal for connecting AWS services or SaaS apps (like Stripe). You can filter events (e.g., <code>"only trigger Lambda if order amount &gt; $100"</code>).</li>
+          </ul>
+        `,
+        hook: "SQS is a mailbox (one letter, one reader). SNS is a megaphone (shout once, everyone hears). EventBridge is a smart switchboard (routes based on rules)."
+      },
+      {
+        id: 15,
+        section: "advanced",
+        questionHtml: "When would you use a Global Secondary Index (GSI) in DynamoDB, and what are its trade-offs?",
+        answerHtml: `
+          <p>Use a <strong>GSI</strong> when you need to query the table using a completely different Partition Key than the base table (e.g., querying Users by <code>Email</code> instead of <code>UserID</code>).</p>
+          <p><strong>Trade-offs:</strong></p>
+          <ol>
+            <li>GSIs are <strong>eventually consistent</strong>, not strongly consistent.</li>
+            <li>They consume extra <strong>Write Capacity Units (WCUs)</strong> because every write to the base table must also be written to the GSI.</li>
+            <li>They incur additional storage costs.</li>
+          </ol>
+        `
+      },
+      {
+        id: 16,
+        section: "advanced",
+        questionHtml: "VPC Peering vs. Transit Gateway: When to use which?",
+        answerHtml: `
+          <ul>
+            <li><strong>VPC Peering:</strong> A 1-to-1 connection between two VPCs. It is free and has no bandwidth bottleneck, but it does <strong>not</strong> support transitive routing (A peered with B, B with C, does not mean A can talk to C). It doesn't scale well for many VPCs.</li>
+            <li><strong>Transit Gateway (TGW):</strong> A hub-and-spoke model. You attach all VPCs to the TGW. It supports transitive routing and scales to thousands of VPCs and on-premises networks. It costs money per attachment per hour. Use TGW for enterprise-scale, complex architectures.</li>
+          </ul>
+        `
+      },
+      {
+        id: 17,
+        section: "advanced",
+        questionHtml: "How do you optimize AWS costs for a startup with highly unpredictable traffic?",
+        answerHtml: `
+          <ol>
+            <li><strong>Compute:</strong> Use Lambda or Fargate so you pay only for exact execution time. Use Spot Instances for fault-tolerant background workers.</li>
+            <li><strong>Database:</strong> Use DynamoDB in On-Demand mode to avoid paying for idle provisioned capacity.</li>
+            <li><strong>Storage:</strong> Use S3 Intelligent-Tiering, which automatically moves data to cheaper tiers when not accessed, without retrieval fees.</li>
+            <li><strong>Visibility:</strong> Set up AWS Budgets and Cost Explorer to track daily spend and alert before overspending.</li>
+          </ol>
+        `
+      },
+      {
+        id: 18,
+        section: "advanced",
+        questionHtml: "As a developer, why should you use AWS CDK or CloudFormation instead of clicking in the AWS Console?",
+        answerHtml: `
+          <p>Clicking in the console is manual, error-prone, and unrepeatable. Using Infrastructure as Code (IaC) allows you to:</p>
+          <ol>
+            <li>Version control your infrastructure in Git alongside your application code.</li>
+            <li>Review changes via Pull Requests before they are applied.</li>
+            <li>Safely roll back if a deployment breaks something.</li>
+            <li>Replicate environments exactly for dev, staging, and production.</li>
+          </ol>
+        `,
+        hook: "Console clicking is building a house by memory. IaC is building a house from a blueprint."
+      }
+    ];
+
+    // State
+    let activeSectionId = sections[0].id;
+    const revealedAnswers = new Set();
+
+    // Theme Management (defaults to system preference)
+    const themeToggleBtn = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+    const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      if (theme === "dark") {
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = "Light";
+      } else {
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "Dark";
+      }
+    }
+
+    const savedTheme = localStorage.getItem("aws-guide17-theme");
+    applyTheme(savedTheme || (systemDarkQuery.matches ? "dark" : "light"));
+
+    systemDarkQuery.addEventListener("change", (e) => {
+      if (!localStorage.getItem("aws-guide17-theme")) {
+        applyTheme(e.matches ? "dark" : "light");
+      }
+    });
+
+    themeToggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      const next = current === "dark" ? "light" : "dark";
+      localStorage.setItem("aws-guide17-theme", next);
+      applyTheme(next);
+    });
+
+    // Helper: Escape HTML for safe code block rendering
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Render Navigation Tabs
+    function renderTabs() {
+      const tabsNav = document.getElementById("tabsNav");
+      tabsNav.innerHTML = sections
+        .map((sec) => {
+          const count = questionsData.filter((q) => q.section === sec.id).length;
+          const isActive = sec.id === activeSectionId;
+          return `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${isActive}"
+              class="tab-btn ${isActive ? "active" : ""}"
+              data-section="${sec.id}"
+            >
+              <span>${sec.title}</span>
+              <span class="tab-count">${count}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      tabsNav.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeSectionId = btn.dataset.section;
+          renderTabs();
+          renderActiveSection();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    // Render Active Section & Question Cards
+    function renderActiveSection() {
+      const mainContent = document.getElementById("mainContent");
+      const section = sections.find((s) => s.id === activeSectionId);
+      const sectionQuestions = questionsData.filter((q) => q.section === activeSectionId);
+      const allShown = sectionQuestions.every((q) => revealedAnswers.has(q.id));
+
+      const cardsHtml = sectionQuestions
+        .map((item, idx) => {
+          const isOpen = revealedAnswers.has(item.id);
+          const codeHtml = item.code
+            ? `
+              <div class="code-block-wrapper">
+                <div class="code-header">
+                  <span>${item.codeLang || "javascript"}</span>
+                  <button type="button" class="copy-code-btn" data-id="${item.id}">Copy</button>
+                </div>
+                <pre><code>${escapeHtml(item.code)}</code></pre>
+              </div>
+            `
+            : "";
+
+          const hookHtml = item.hook
+            ? `
+              <div class="memory-hook">
+                💡 <strong>Memory hook:</strong> ${escapeHtml(item.hook)}
+              </div>
+            `
+            : "";
+
+          return `
+            <article class="question-card" id="question-${item.id}">
+              <div class="card-top">
+                <h3 class="question-heading">
+                  <span class="q-number">Q${idx + 1}</span>
+                  <span>${item.questionHtml}</span>
+                </h3>
+                <button
+                  type="button"
+                  class="toggle-answer-btn ${isOpen ? "active" : ""}"
+                  data-id="${item.id}"
+                  aria-expanded="${isOpen}"
+                >
+                  ${isOpen ? "Hide Answer" : "Show Answer"}
+                </button>
+              </div>
+              <div class="answer-panel ${isOpen ? "open" : ""}" id="answer-${item.id}">
+                <div class="answer-body">${item.answerHtml}</div>
+                ${codeHtml}
+                ${hookHtml}
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      mainContent.innerHTML = `
+        <section aria-label="${section.title}">
+          <div class="section-header">
+            <div class="section-title-group">
+              <h2>${section.title}</h2>
+              <p class="section-meta">${section.description} (${sectionQuestions.length} questions)</p>
+            </div>
+            <button type="button" id="showAllBtn" class="show-all-btn">
+              ${allShown ? "Hide All Answers" : "Show All Answers"}
+            </button>
+          </div>
+          <div class="cards-list">
+            ${cardsHtml}
+          </div>
+        </section>
+      `;
+
+      // Bind Show/Hide All button
+      document.getElementById("showAllBtn").addEventListener("click", () => {
+        if (allShown) {
+          sectionQuestions.forEach((q) => revealedAnswers.delete(q.id));
+        } else {
+          sectionQuestions.forEach((q) => revealedAnswers.add(q.id));
+        }
+        renderActiveSection();
+      });
+
+      // Bind Individual Toggle Answer buttons
+      mainContent.querySelectorAll(".toggle-answer-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.id);
+          if (revealedAnswers.has(id)) {
+            revealedAnswers.delete(id);
+          } else {
+            revealedAnswers.add(id);
+          }
+          renderActiveSection();
+        });
+      });
+
+      // Bind Copy Code buttons
+      mainContent.querySelectorAll(".copy-code-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = Number(btn.dataset.id);
+          const item = questionsData.find((q) => q.id === id);
+          if (!item || !item.code) return;
+          try {
+            await navigator.clipboard.writeText(item.code);
+            btn.textContent = "Copied!";
+            setTimeout(() => {
+              btn.textContent = "Copy";
+            }, 1500);
+          } catch (_) {
+            btn.textContent = "Failed";
+          }
+        });
+      });
+    }
+
+    // Initialize
+    renderTabs();
+    renderActiveSection();
+  </script>
+</body>
+</html>

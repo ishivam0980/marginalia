@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guide 2: TypeScript</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --text: #1a1a1a;
+  --card-bg: #f9f9f9;
+  --border: #e0e0e0;
+  --accent: #0066cc;
+  --code-bg: #f4f4f4;
+  --tab-active: #0066cc;
+  --tab-text: #1a1a1a;
+}
+[data-theme="dark"] {
+  --bg: #121212;
+  --text: #e0e0e0;
+  --card-bg: #1e1e1e;
+  --border: #333333;
+  --accent: #4da6ff;
+  --code-bg: #2a2a2a;
+  --tab-active: #4da6ff;
+  --tab-text: #e0e0e0;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  line-height: 1.6;
+  transition: background 0.3s, color 0.3s;
+}
+header {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+h1 { margin: 0; font-size: 1.5rem; }
+.theme-toggle {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.5rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+nav {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  overflow-x: auto;
+  z-index: 10;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+.tab {
+  padding: 1rem 1.2rem;
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  color: var(--tab-text);
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.tab:hover { background: var(--card-bg); }
+.tab.active {
+  border-bottom-color: var(--tab-active);
+  color: var(--tab-active);
+}
+main {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+.section-header h2 { margin: 0; font-size: 1.25rem; }
+.show-all-btn {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+.card:hover { box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+.card-header {
+  padding: 1rem 1.2rem;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+}
+.card-body {
+  padding: 0 1.2rem 1.2rem;
+  display: none;
+  border-top: 1px solid var(--border);
+}
+.card.open .card-body { display: block; }
+.toggle-icon { font-size: 1.2rem; color: var(--accent); }
+pre {
+  background: var(--code-bg);
+  padding: 1rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 0.9rem;
+  margin: 0.8rem 0;
+  border: 1px solid var(--border);
+}
+code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+p code {
+  background: var(--code-bg);
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+.hook {
+  background: var(--accent);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  margin-top: 0.8rem;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+ul { padding-left: 1.2rem; margin: 0.5rem 0; }
+li { margin-bottom: 0.3rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Guide 2: TypeScript</h1>
+  <button class="theme-toggle" id="themeToggle">🌙</button>
+</header>
+
+<nav id="tabs"></nav>
+
+<main id="content"></main>
+
+<script>
+const data = {
+  1: {
+    title: "1. Must-Know Core",
+    questions: [
+      {
+        question: "What is TypeScript and why use it?",
+        answer: `
+          <p>TypeScript is a superset of JavaScript that adds static typing. It compiles to plain JavaScript and runs anywhere JS runs.</p>
+          <p><strong>Benefits:</strong></p>
+          <ul>
+            <li><strong>Catch errors early:</strong> Type errors are caught at compile time, not runtime</li>
+            <li><strong>Better IDE support:</strong> Autocomplete, refactoring, and inline documentation</li>
+            <li><strong>Self-documenting code:</strong> Types serve as documentation</li>
+            <li><strong>Easier refactoring:</strong> The compiler tells you what breaks when you change code</li>
+          </ul>
+          <div class="hook">💡 Hook: TypeScript = JavaScript + static types. Catches bugs before you run the code.</div>
+        `
+      },
+      {
+        question: "What are the basic TypeScript types?",
+        answer: `
+          <pre><code>let name: string = "Alice";
+let age: number = 25;
+let isActive: boolean = true;
+let items: string[] = ["a", "b"];
+let tuple: [string, number] = ["age", 25];
+let anything: any = "hello";
+let unknown: unknown = 42;
+let nothing: void = undefined;
+let neverValue: never = (() => { throw new Error(); })();
+let nullable: string | null = null;</code></pre>
+          <ul>
+            <li><strong>string, number, boolean:</strong> Primitive types</li>
+            <li><strong>Array (T[] or Array&lt;T&gt;):</strong> Arrays of a specific type</li>
+            <li><strong>Tuple:</strong> Fixed-length array with specific types at each position</li>
+            <li><strong>any:</strong> Opts out of type checking (avoid when possible)</li>
+            <li><strong>unknown:</strong> Type-safe alternative to any (must narrow before use)</li>
+            <li><strong>void:</strong> Function returns nothing</li>
+            <li><strong>never:</strong> Function never returns (throws or infinite loop)</li>
+            <li><strong>null, undefined:</strong> Absence of value</li>
+          </ul>
+          <div class="hook">💡 Hook: any = no checking. unknown = must check first. never = impossible type.</div>
+        `
+      },
+      {
+        question: "What is the difference between interface and type?",
+        answer: `
+          <p>Both define object shapes, but have key differences:</p>
+          <pre><code>interface User {
+  name: string;
+  age: number;
+}
+
+type UserType = {
+  name: string;
+  age: number;
+};</code></pre>
+          <ul>
+            <li><strong>Extending:</strong> Interfaces use <code>extends</code>, types use intersection (<code>&</code>)</li>
+            <li><strong>Declaration merging:</strong> Interfaces merge automatically if declared multiple times. Types create a union or error</li>
+            <li><strong>Flexibility:</strong> Types can represent unions, primitives, tuples. Interfaces are for object shapes</li>
+            <li><strong>Computed properties:</strong> Types support mapped types and conditional types better</li>
+          </ul>
+          <p><strong>Rule of thumb:</strong> Use <code>interface</code> for object shapes that might be extended. Use <code>type</code> for unions, intersections, and complex types.</p>
+          <div class="hook">💡 Hook: interface = extensible object shape. type = flexible, can be anything.</div>
+        `
+      },
+      {
+        question: "What are union and intersection types?",
+        answer: `
+          <p><strong>Union type (|):</strong> Value can be one of several types.</p>
+          <pre><code>let id: string | number;
+id = "abc";
+id = 123;</code></pre>
+          <p><strong>Intersection type (&):</strong> Value must have all properties from multiple types.</p>
+          <pre><code>type HasName = { name: string };
+type HasAge = { age: number };
+type Person = HasName & HasAge;
+
+const person: Person = { name: "Alice", age: 25 };</code></pre>
+          <p><strong>Use cases:</strong></p>
+          <ul>
+            <li><strong>Union:</strong> Function accepts multiple types, discriminated unions</li>
+            <li><strong>Intersection:</strong> Combining multiple interfaces, mixins</li>
+          </ul>
+          <div class="hook">💡 Hook: Union = OR (one of). Intersection = AND (all of).</div>
+        `
+      },
+      {
+        question: "What are type guards and type narrowing?",
+        answer: `
+          <p>Type guards let you narrow down a union type to a more specific type within a conditional block.</p>
+          <pre><code>function process(value: string | number) {
+  if (typeof value === "string") {
+    console.log(value.toUpperCase());
+  } else {
+    console.log(value.toFixed(2));
+  }
+}</code></pre>
+          <p><strong>Common type guards:</strong></p>
+          <ul>
+            <li><strong>typeof:</strong> For primitives (<code>typeof x === "string"</code>)</li>
+            <li><strong>in:</strong> Check if property exists (<code>"name" in obj</code>)</li>
+            <li><strong>instanceof:</strong> For class instances (<code>obj instanceof Date</code>)</li>
+            <li><strong>Custom type guards:</strong> Functions with type predicates</li>
+          </ul>
+          <pre><code>function isUser(obj: any): obj is User {
+  return "name" in obj && "age" in obj;
+}
+
+function process(obj: User | Admin) {
+  if (isUser(obj)) {
+    console.log(obj.name);
+  }
+}</code></pre>
+          <div class="hook">💡 Hook: Type guards = runtime checks that narrow types. typeof, in, instanceof, custom.</div>
+        `
+      },
+      {
+        question: "What are generics and why use them?",
+        answer: `
+          <p>Generics let you write reusable code that works with multiple types while maintaining type safety.</p>
+          <pre><code>function identity&lt;T&gt;(value: T): T {
+  return value;
+}
+
+const num = identity(42);
+const str = identity("hello");</code></pre>
+          <p><strong>With interfaces:</strong></p>
+          <pre><code>interface ApiResponse&lt;T&gt; {
+  data: T;
+  status: number;
+}
+
+const userResponse: ApiResponse&lt;User&gt; = {
+  data: { name: "Alice", age: 25 },
+  status: 200
+};</code></pre>
+          <p><strong>Benefits:</strong></p>
+          <ul>
+            <li>Write once, use with any type</li>
+            <li>Maintain type safety (no <code>any</code>)</li>
+            <li>Enable type inference</li>
+          </ul>
+          <div class="hook">💡 Hook: Generics = type parameters. Write flexible code without losing type safety.</div>
+        `
+      },
+      {
+        question: "What are utility types and give examples?",
+        answer: `
+          <p>Built-in types that transform existing types:</p>
+          <pre><code>interface User {
+  name: string;
+  age: number;
+  email: string;
+}
+
+type PartialUser = Partial&lt;User&gt;;
+type RequiredUser = Required&lt;User&gt;;
+type UserName = Pick&lt;User, "name"&gt;;
+type UserWithoutEmail = Omit&lt;User, "email"&gt;;
+type UserRecord = Record&lt;string, User&gt;;
+type UserKeys = keyof User;
+type UserValues = User[keyof User];</code></pre>
+          <ul>
+            <li><strong>Partial&lt;T&gt;:</strong> Makes all properties optional</li>
+            <li><strong>Required&lt;T&gt;:</strong> Makes all properties required</li>
+            <li><strong>Pick&lt;T, K&gt;:</strong> Select specific properties</li>
+            <li><strong>Omit&lt;T, K&gt;:</strong> Exclude specific properties</li>
+            <li><strong>Record&lt;K, T&gt;:</strong> Object with keys K and values T</li>
+            <li><strong>keyof T:</strong> Union of all property names</li>
+            <li><strong>T[K]:</strong> Indexed access type</li>
+          </ul>
+          <div class="hook">💡 Hook: Utility types = type transformers. Partial, Required, Pick, Omit, Record.</div>
+        `
+      },
+      {
+        question: "What are enums in TypeScript?",
+        answer: `
+          <p>Enums define a set of named constants.</p>
+          <pre><code>enum Direction {
+  Up,
+  Down,
+  Left,
+  Right
+}
+
+let move: Direction = Direction.Up;
+
+enum Status {
+  Active = "ACTIVE",
+  Inactive = "INACTIVE"
+}</code></pre>
+          <p><strong>Types:</strong></p>
+          <ul>
+            <li><strong>Numeric enums:</strong> Auto-incrementing numbers (default)</li>
+            <li><strong>String enums:</strong> Explicit string values</li>
+            <li><strong>Const enums:</strong> Compiled to plain values (more efficient)</li>
+          </ul>
+          <p><strong>Modern alternative:</strong> Use union types instead:</p>
+          <pre><code>type Direction = "Up" | "Down" | "Left" | "Right";</code></pre>
+          <div class="hook">💡 Hook: Enums = named constants. Numeric (auto-increment) or string. Union types are often better.</div>
+        `
+      },
+      {
+        question: "What is type inference in TypeScript?",
+        answer: `
+          <p>TypeScript automatically infers types when you don't explicitly annotate them.</p>
+          <pre><code>let name = "Alice";
+let age = 25;
+let items = [1, 2, 3];
+
+function add(a: number, b: number) {
+  return a + b;
+}</code></pre>
+          <p><strong>How it works:</strong></p>
+          <ul>
+            <li>Variable initialized with a value → type inferred from value</li>
+            <li>Function return type → inferred from return statements</li>
+            <li>Contextual typing → inferred from usage (e.g., event handlers)</li>
+          </ul>
+          <p><strong>Best practice:</strong> Let TypeScript infer when it's obvious. Explicitly annotate when it's not clear or for public APIs.</p>
+          <div class="hook">💡 Hook: Type inference = TypeScript guesses types for you. Explicit when unclear.</div>
+        `
+      },
+      {
+        question: "What are type assertions and when to use them?",
+        answer: `
+          <p>Type assertions tell the compiler "trust me, I know the type better than you."</p>
+          <pre><code>let someValue: unknown = "hello";
+let strLength1: number = (someValue as string).length;
+let strLength2: number = (&lt;string&gt;someValue).length;</code></pre>
+          <p><strong>Use cases:</strong></p>
+          <ul>
+            <li>When you have more information than the compiler (e.g., DOM queries)</li>
+            <li>Working with external libraries without types</li>
+            <li>Narrowing types after runtime checks</li>
+          </ul>
+          <p><strong>Warning:</strong> Assertions don't perform runtime checks. If you're wrong, you get runtime errors.</p>
+          <pre><code>const element = document.getElementById("app") as HTMLDivElement;</code></pre>
+          <div class="hook">💡 Hook: Type assertion = "I know better than the compiler." Use sparingly, prefer type guards.</div>
+        `
+      },
+      {
+        question: "What are optional and readonly modifiers?",
+        answer: `
+          <pre><code>interface User {
+  readonly id: number;
+  name: string;
+  age?: number;
+}
+
+const user: User = { id: 1, name: "Alice" };
+user.id = 2;
+user.age = 25;</code></pre>
+          <ul>
+            <li><strong>Optional (?):</strong> Property may or may not exist. Type is <code>T | undefined</code></li>
+            <li><strong>Readonly:</strong> Property cannot be reassigned after initialization</li>
+          </ul>
+          <p><strong>With arrays:</strong></p>
+          <pre><code>const numbers: readonly number[] = [1, 2, 3];
+numbers.push(4);
+numbers[0] = 10;</code></pre>
+          <p>Both will error. Use <code>ReadonlyArray&lt;T&gt;</code> for immutable arrays.</p>
+          <div class="hook">💡 Hook: ? = optional property. readonly = cannot reassign. Use for immutability.</div>
+        `
+      },
+      {
+        question: "What are literal types?",
+        answer: `
+          <p>Literal types are exact values as types.</p>
+          <pre><code>let direction: "up" | "down" = "up";
+let statusCode: 200 | 404 | 500 = 200;
+let isEnabled: true | false = true;</code></pre>
+          <p><strong>Use cases:</strong></p>
+          <ul>
+            <li>Restrict values to specific options</li>
+            <li>Create discriminated unions</li>
+            <li>Type-safe event systems</li>
+          </ul>
+          <pre><code>type Status = "loading" | "success" | "error";
+
+interface State {
+  status: Status;
+  data?: any;
+  error?: string;
+}</code></pre>
+          <div class="hook">💡 Hook: Literal types = exact values as types. Restrict to specific options.</div>
+        `
+      }
+    ]
+  },
+  2: {
+    title: "2. Output-Based & Tricky",
+    questions: [
+      {
+        question: "What is the output of this type narrowing example?",
+        answer: `
+          <pre><code>function process(value: string | number) {
+  if (typeof value === "string") {
+    console.log(value.toUpperCase());
+  } else {
+    console.log(value.toFixed(2));
+  }
+}
+
+process("hello");
+process(42);</code></pre>
+          <p><strong>Output:</strong></p>
+          <ul>
+            <li><code>"HELLO"</code></li>
+            <li><code>"42.00"</code></li>
+          </ul>
+          <p><strong>Why:</strong> TypeScript narrows the type based on the <code>typeof</code> check. Inside the if block, <code>value</code> is <code>string</code>. Inside the else block, it's <code>number</code>.</p>
+        `
+      },
+      {
+        question: "What is the output of this discriminated union example?",
+        answer: `
+          <pre><code>type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "square"; side: number };
+
+function area(shape: Shape) {
+  switch (shape.kind) {
+    case "circle":
+      return Math.PI * shape.radius ** 2;
+    case "square":
+      return shape.side ** 2;
+  }
+}
+
+console.log(area({ kind: "circle", radius: 5 }));
+console.log(area({ kind: "square", side: 4 }));</code></pre>
+          <p><strong>Output:</strong></p>
+          <ul>
+            <li><code>78.53981633974483</code></li>
+            <li><code>16</code></li>
+          </ul>
+          <p><strong>Why:</strong> The <code>kind</code> property is the discriminant. TypeScript narrows the type based on the switch case, allowing access to the correct properties.</p>
+        `
+      },
+      {
+        question: "What is the output of this generics example?",
+        answer: `
+          <pre><code>function first&lt;T&gt;(arr: T[]): T | undefined {
+  return arr[0];
+}
+
+const num = first([1, 2, 3]);
+const str = first(["a", "b", "c"]);
+const empty = first([]);
+
+console.log(num, str, empty);</code></pre>
+          <p><strong>Output:</strong> <code>1 "a" undefined</code></p>
+          <p><strong>Why:</strong> TypeScript infers the generic type <code>T</code> from the array. The return type is <code>T | undefined</code> because the array might be empty.</p>
+        `
+      },
+      {
+        question: "What is the output of this type assertion example?",
+        answer: `
+          <pre><code>const element = document.getElementById("app");
+const div = element as HTMLDivElement;
+div.innerText = "Hello";
+
+const value: unknown = "42";
+const num = value as number;
+console.log(num.toFixed(2));</code></pre>
+          <p><strong>Output:</strong> Runtime error: <code>num.toFixed is not a function</code></p>
+          <p><strong>Why:</strong> Type assertions don't perform runtime checks. <code>value</code> is actually a string, but we told TypeScript it's a number. The code compiles but fails at runtime.</p>
+        `
+      },
+      {
+        question: "What is the output of this readonly example?",
+        answer: `
+          <pre><code>interface Config {
+  readonly apiUrl: string;
+  readonly timeout: number;
+}
+
+const config: Config = {
+  apiUrl: "https://api.example.com",
+  timeout: 5000
+};
+
+config.apiUrl = "https://new.api.com";
+config.timeout = 10000;</code></pre>
+          <p><strong>Output:</strong> Compile-time errors on both assignments.</p>
+          <p><strong>Why:</strong> <code>readonly</code> properties cannot be reassigned after initialization. TypeScript catches this at compile time.</p>
+        `
+      },
+      {
+        question: "What is the output of this union type example?",
+        answer: `
+          <pre><code>type Result = 
+  | { success: true; data: string }
+  | { success: false; error: string };
+
+function process(result: Result) {
+  if (result.success) {
+    console.log(result.data.toUpperCase());
+  } else {
+    console.log(result.error.toUpperCase());
+  }
+}
+
+process({ success: true, data: "hello" });
+process({ success: false, error: "failed" });</code></pre>
+          <p><strong>Output:</strong></p>
+          <ul>
+            <li><code>"HELLO"</code></li>
+            <li><code>"FAILED"</code></li>
+          </ul>
+          <p><strong>Why:</strong> The <code>success</code> property is the discriminant. TypeScript narrows the type based on the if condition.</p>
+        `
+      },
+      {
+        question: "What is the output of this mapped type example?",
+        answer: `
+          <pre><code>type Readonly&lt;T&gt; = {
+  readonly [P in keyof T]: T[P];
+};
+
+interface User {
+  name: string;
+  age: number;
+}
+
+type ReadonlyUser = Readonly&lt;User&gt;;
+
+const user: ReadonlyUser = { name: "Alice", age: 25 };
+user.name = "Bob";
+user.age = 30;</code></pre>
+          <p><strong>Output:</strong> Compile-time errors on both assignments.</p>
+          <p><strong>Why:</strong> The mapped type makes all properties readonly. TypeScript prevents reassignment.</p>
+        `
+      },
+      {
+        question: "What is the output of this conditional type example?",
+        answer: `
+          <pre><code>type IsString&lt;T&gt; = T extends string ? true : false;
+
+type A = IsString&lt;"hello"&gt;;
+type B = IsString&lt;42&gt;;
+type C = IsString&lt;string&gt;;
+
+const a: A = true;
+const b: B = false;
+const c: C = true;</code></pre>
+          <p><strong>Output:</strong> All assignments are valid.</p>
+          <p><strong>Why:</strong> Conditional types check if <code>T</code> extends <code>string</code>. <code>"hello"</code> and <code>string</code> do, so they return <code>true</code>. <code>42</code> doesn't, so it returns <code>false</code>.</p>
+        `
+      },
+      {
+        question: "What is the output of this keyof example?",
+        answer: `
+          <pre><code>interface User {
+  name: string;
+  age: number;
+  email: string;
+}
+
+type UserKeys = keyof User;
+
+const key1: UserKeys = "name";
+const key2: UserKeys = "age";
+const key3: UserKeys = "invalid";</code></pre>
+          <p><strong>Output:</strong> Compile-time error on <code>key3</code>.</p>
+          <p><strong>Why:</strong> <code>keyof User</code> creates a union type <code>"name" | "age" | "email"</code>. Only these exact strings are valid.</p>
+        `
+      },
+      {
+        question: "What is the output of this indexed access type example?",
+        answer: `
+          <pre><code>interface User {
+  name: string;
+  age: number;
+  email: string;
+}
+
+type UserName = User["name"];
+type UserValues = User[keyof User];
+
+const name: UserName = "Alice";
+const value: UserValues = 25;</code></pre>
+          <p><strong>Output:</strong> Both assignments are valid.</p>
+          <p><strong>Why:</strong></p>
+          <ul>
+            <li><code>User["name"]</code> extracts the type of the <code>name</code> property (<code>string</code>)</li>
+            <li><code>User[keyof User]</code> creates a union of all property types (<code>string | number</code>)</li>
+          </ul>
+        `
+      }
+    ]
+  },
+  3: {
+    title: "3. Practical Problems",
+    questions: [
+      {
+        question: "Create a type-safe event emitter",
+        answer: `
+          <pre><code>type EventMap = {
+  login: { userId: string };
+  logout: undefined;
+  error: { message: string; code: number };
+};
+
+class TypedEventEmitter&lt;T extends Record&lt;string, any&gt;&gt; {
+  private listeners: { [K in keyof T]?: Array&lt;(data: T[K]) =&gt; void&gt; } = {};
+
+  on&lt;K extends keyof T&gt;(event: K, listener: (data: T[K]) =&gt; void) {
+    if (!this.listeners[event]) {
+      this.listeners[event] = [];
+    }
+    this.listeners[event]!.push(listener);
+  }
+
+  emit&lt;K extends keyof T&gt;(event: K, data: T[K]) {
+    const listeners = this.listeners[event];
+    if (listeners) {
+      listeners.forEach(listener => listener(data));
+    }
+  }
+}
+
+const emitter = new TypedEventEmitter&lt;EventMap&gt;();
+emitter.on("login", (data) => console.log(data.userId));
+emitter.emit("login", { userId: "123" });</code></pre>
+          <p><strong>How it works:</strong> Generic constraint ensures <code>T</code> is an object. <code>keyof T</code> restricts events to valid keys. Each event has its own data type.</p>
+        `
+      },
+      {
+        question: "Create a type-safe API client",
+        answer: `
+          <pre><code>interface ApiEndpoints {
+  "/users": { response: User[]; params: undefined };
+  "/users/:id": { response: User; params: { id: string } };
+  "/posts": { response: Post[]; params: { userId?: string } };
+}
+
+async function apiFetch&lt;K extends keyof ApiEndpoints&gt;(
+  endpoint: K,
+  params?: ApiEndpoints[K]["params"]
+): Promise&lt;ApiEndpoints[K]["response"]&gt; {
+  let url = endpoint;
+  
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined) {
+        url = url.replace(\`:\${key}\`, String(value));
+      }
+    });
+  }
+  
+  const response = await fetch(url);
+  return response.json();
+}
+
+const users = await apiFetch("/users");
+const user = await apiFetch("/users/:id", { id: "123" });</code></pre>
+          <p><strong>How it works:</strong> Generic constraint maps endpoints to their response and param types. TypeScript ensures correct params and return types.</p>
+        `
+      },
+      {
+        question: "Create a type-safe form validator",
+        answer: `
+          <pre><code>type ValidationRule&lt;T&gt; = (value: T) => string | null;
+
+interface FormSchema&lt;T&gt; {
+  [K in keyof T]: ValidationRule&lt;T[K]&gt;;
+}
+
+function validate&lt;T extends Record&lt;string, any&gt;&gt;(
+  data: T,
+  schema: FormSchema&lt;T&gt;
+): Record&lt;keyof T, string | null&gt; {
+  const errors = {} as Record&lt;keyof T, string | null&gt;;
+  
+  for (const key in schema) {
+    errors[key] = schema[key](data[key]);
+  }
+  
+  return errors;
+}
+
+interface LoginForm {
+  email: string;
+  password: string;
+}
+
+const schema: FormSchema&lt;LoginForm&gt; = {
+  email: (value) => value.includes("@") ? null : "Invalid email",
+  password: (value) => value.length >= 8 ? null : "Too short"
+};
+
+const errors = validate({ email: "test", password: "123" }, schema);</code></pre>
+          <p><strong>How it works:</strong> Generic schema ensures each field has a validation function with the correct type. Return type maps each field to its error.</p>
+        `
+      },
+      {
+        question: "Create a type-safe state management system",
+        answer: `
+          <pre><code>type Action&lt;T&gt; = {
+  type: string;
+  payload?: T;
+};
+
+type Reducer&lt;S, A&gt; = (state: S, action: A) => S;
+
+function createStore&lt;S, A extends Action&lt;any&gt;&gt;(
+  reducer: Reducer&lt;S, A&gt;,
+  initialState: S
+) {
+  let state = initialState;
+  const listeners: Array&lt;() =&gt; void&gt; = [];
+
+  return {
+    getState: (): S =&gt; state,
+    dispatch: (action: A) => {
+      state = reducer(state, action);
+      listeners.forEach(listener => listener());
+    },
+    subscribe: (listener: () =&gt; void) => {
+      listeners.push(listener);
+      return () => {
+        const index = listeners.indexOf(listener);
+        if (index > -1) listeners.splice(index, 1);
+      };
+    }
+  };
+}
+
+interface CounterState { count: number; }
+type CounterAction = 
+  | { type: "INCREMENT"; payload?: undefined }
+  | { type: "DECREMENT"; payload?: undefined }
+  | { type: "ADD"; payload: number };
+
+const reducer: Reducer&lt;CounterState, CounterAction&gt; = (state, action) => {
+  switch (action.type) {
+    case "INCREMENT": return { count: state.count + 1 };
+    case "DECREMENT": return { count: state.count - 1 };
+    case "ADD": return { count: state.count + action.payload };
+  }
+};
+
+const store = createStore(reducer, { count: 0 });</code></pre>
+          <p><strong>How it works:</strong> Generic state and action types ensure type safety. Discriminated unions make actions type-safe.</p>
+        `
+      },
+      {
+        question: "Create a type-safe localStorage wrapper",
+        answer: `
+          <pre><code>interface StorageSchema {
+  user: { id: string; name: string };
+  settings: { theme: "light" | "dark"; language: string };
+  token: string;
+}
+
+class TypedStorage&lt;T extends Record&lt;string, any&gt;&gt; {
+  get&lt;K extends keyof T&gt;(key: K): T[K] | null {
+    const item = localStorage.getItem(key as string);
+    if (item === null) return null;
+    return JSON.parse(item) as T[K];
+  }
+
+  set&lt;K extends keyof T&gt;(key: K, value: T[K]): void {
+    localStorage.setItem(key as string, JSON.stringify(value));
+  }
+
+  remove&lt;K extends keyof T&gt;(key: K): void {
+    localStorage.removeItem(key as string);
+  }
+}
+
+const storage = new TypedStorage&lt;StorageSchema&gt;();
+storage.set("user", { id: "123", name: "Alice" });
+const user = storage.get("user");</code></pre>
+          <p><strong>How it works:</strong> Generic constraint ensures only valid keys. Each key has its own value type.</p>
+        `
+      },
+      {
+        question: "Create a type-safe HTTP request builder",
+        answer: `
+          <pre><code>type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";
+
+interface RequestOptions&lt;TBody = undefined, TResponse = any&gt; {
+  method: HttpMethod;
+  url: string;
+  body?: TBody;
+  headers?: Record&lt;string, string&gt;;
+}
+
+class RequestBuilder&lt;TBody = undefined, TResponse = any&gt; {
+  private options: RequestOptions&lt;TBody, TResponse&gt;;
+
+  constructor(method: HttpMethod, url: string) {
+    this.options = { method, url };
+  }
+
+  setBody&lt;B&gt;(body: B): RequestBuilder&lt;B, TResponse&gt; {
+    return Object.assign(new RequestBuilder&lt;B, TResponse&gt;(this.options.method, this.options.url), {
+      options: { ...this.options, body }
+    });
+  }
+
+  setResponse&lt;R&gt;(): RequestBuilder&lt;TBody, R&gt; {
+    return this as any;
+  }
+
+  async send(): Promise&lt;TResponse&gt; {
+    const response = await fetch(this.options.url, {
+      method: this.options.method,
+      body: this.options.body ? JSON.stringify(this.options.body) : undefined,
+      headers: this.options.headers
+    });
+    return response.json();
+  }
+}
+
+interface CreateUser { name: string; email: string; }
+interface User { id: string; name: string; email: string; }
+
+const user = await new RequestBuilder("POST", "/users")
+  .setBody&lt;CreateUser&gt;({ name: "Alice", email: "alice@example.com" })
+  .setResponse&lt;User&gt;()
+  .send();</code></pre>
+          <p><strong>How it works:</strong> Generic builder pattern. Each method returns a new type with updated generics.</p>
+        `
+      },
+      {
+        question: "Create a type-safe router",
+        answer: `
+          <pre><code>type Route&lt;TParams = undefined&gt; = {
+  path: string;
+  component: (params: TParams) => any;
+};
+
+type RouteMap = {
+  "/": Route;
+  "/users": Route;
+  "/users/:id": Route&lt;{ id: string }&gt;;
+  "/posts/:postId/comments/:commentId": Route&lt;{ postId: string; commentId: string }&gt;;
+};
+
+class Router&lt;T extends Record&lt;string, Route&lt;any&gt;&gt;&gt; {
+  private routes: T;
+
+  constructor(routes: T) {
+    this.routes = routes;
+  }
+
+  navigate&lt;K extends keyof T&gt;(
+    path: K,
+    ...args: T[K] extends Route&lt;infer P&gt; 
+      ? P extends undefined 
+        ? [] 
+        : [P]
+      : never
+  ) {
+    const route = this.routes[path];
+    const params = args[0];
+    return route.component(params);
+  }
+}
+
+const router = new Router({
+  "/": { path: "/", component: () => "Home" },
+  "/users": { path: "/users", component: () => "Users" },
+  "/users/:id": { 
+    path: "/users/:id", 
+    component: (params: { id: string }) => \`User \${params.id}\` 
+  }
+});
+
+router.navigate("/");
+router.navigate("/users/:id", { id: "123" });</code></pre>
+          <p><strong>How it works:</strong> Conditional types extract params from routes. Spread args ensure correct params are passed.</p>
+        `
+      },
+      {
+        question: "Create a type-safe database query builder",
+        answer: `
+          <pre><code>interface TableSchema {
+  users: { id: number; name: string; email: string };
+  posts: { id: number; title: string; userId: number };
+}
+
+type WhereClause&lt;T&gt; = {
+  [K in keyof T]?: T[K];
+};
+
+class QueryBuilder&lt;T extends keyof TableSchema&gt; {
+  private table: T;
+  private whereClause: WhereClause&lt;TableSchema[T]&gt; = {};
+
+  constructor(table: T) {
+    this.table = table;
+  }
+
+  where&lt;K extends keyof TableSchema[T]&gt;(
+    field: K,
+    value: TableSchema[T][K]
+  ): QueryBuilder&lt;T&gt; {
+    this.whereClause[field as any] = value;
+    return this;
+  }
+
+  async execute(): Promise&lt;TableSchema[T][]&gt; {
+    console.log(\`SELECT * FROM \${this.table} WHERE\`, this.whereClause);
+    return [];
+  }
+}
+
+function query&lt;T extends keyof TableSchema&gt;(table: T) {
+  return new QueryBuilder(table);
+}
+
+const users = await query("users")
+  .where("name", "Alice")
+  .where("email", "alice@example.com")
+  .execute();</code></pre>
+          <p><strong>How it works:</strong> Generic constraint ensures table exists. <code>keyof TableSchema[T]</code> ensures field exists in that table. Value type matches field type.</p>
+        `
+      },
+      {
+        question: "Create a type-safe dependency injection container",
+        answer: `
+          <pre><code>type ServiceMap = {
+  logger: { log: (msg: string) => void };
+  database: { query: (sql: string) => Promise&lt;any&gt; };
+  cache: { get: (key: string) => any; set: (key: string, value: any) => void };
+};
+
+class Container&lt;T extends Record&lt;string, any&gt;&gt; {
+  private services: Partial&lt;T&gt; = {};
+
+  register&lt;K extends keyof T&gt;(name: K, service: T[K]): void {
+    this.services[name] = service;
+  }
+
+  get&lt;K extends keyof T&gt;(name: K): T[K] {
+    const service = this.services[name];
+    if (!service) {
+      throw new Error(\`Service \${String(name)} not registered\`);
+    }
+    return service;
+  }
+
+  has&lt;K extends keyof T&gt;(name: K): boolean {
+    return name in this.services;
+  }
+}
+
+const container = new Container&lt;ServiceMap&gt;();
+container.register("logger", { log: console.log });
+container.register("database", { query: async (sql) => [] });
+
+const logger = container.get("logger");
+logger.log("Hello");</code></pre>
+          <p><strong>How it works:</strong> Generic constraint ensures only valid service names. Each service has its own type.</p>
+        `
+      },
+      {
+        question: "Create a type-safe middleware system",
+        answer: `
+          <pre><code>type Context&lt;TState = any&gt; = {
+  state: TState;
+  next: () =&gt; Promise&lt;void&gt;;
+};
+
+type Middleware&lt;TState = any&gt; = (
+  ctx: Context&lt;TState&gt;,
+  next: () =&gt; Promise&lt;void&gt;
+) =&gt; Promise&lt;void&gt;;
+
+class MiddlewareRunner&lt;TState&gt; {
+  private middlewares: Middleware&lt;TState&gt;[] = [];
+
+  use(middleware: Middleware&lt;TState&gt;): this {
+    this.middlewares.push(middleware);
+    return this;
+  }
+
+  async run(initialState: TState): Promise&lt;TState&gt; {
+    const ctx: Context&lt;TState&gt; = {
+      state: initialState,
+      next: async () => {}
+    };
+
+    let index = -1;
+    const dispatch = async (i: number): Promise&lt;void&gt; => {
+      if (i <= index) throw new Error("next() called multiple times");
+      index = i;
+      const middleware = this.middlewares[i];
+      if (!middleware) return;
+      ctx.next = () => dispatch(i + 1);
+      await middleware(ctx, ctx.next);
+    };
+
+    await dispatch(0);
+    return ctx.state;
+  }
+}
+
+interface AppState { count: number; }
+
+const runner = new MiddlewareRunner&lt;AppState&gt;();
+runner
+  .use(async (ctx, next) => {
+    ctx.state.count += 1;
+    await next();
+  })
+  .use(async (ctx, next) => {
+    ctx.state.count *= 2;
+    await next();
+  });
+
+const result = await runner.run({ count: 5 });</code></pre>
+          <p><strong>How it works:</strong> Generic state type ensures all middlewares work with the same state shape. Each middleware can modify state and call next.</p>
+        `
+      }
+    ]
+  },
+  4: {
+    title: "4. More Advanced Questions",
+    questions: [
+      {
+        question: "What are mapped types and how do they work?",
+        answer: `
+          <p>Mapped types create new types by transforming properties of existing types.</p>
+          <pre><code>type Readonly&lt;T&gt; = {
+  readonly [P in keyof T]: T[P];
+};
+
+type Optional&lt;T&gt; = {
+  [P in keyof T]?: T[P];
+};
+
+type Nullable&lt;T&gt; = {
+  [P in keyof T]: T[P] | null;
+};
+
+interface User {
+  name: string;
+  age: number;
+}
+
+type ReadonlyUser = Readonly&lt;User&gt;;
+type OptionalUser = Optional&lt;User&gt;;
+type NullableUser = Nullable&lt;User&gt;;</code></pre>
+          <p><strong>Syntax:</strong> <code>[P in keyof T]</code> iterates over all keys of <code>T</code>. You can transform the key or value type.</p>
+          <p><strong>Key remapping (TS 4.1+):</strong></p>
+          <pre><code>type Getters&lt;T&gt; = {
+  [K in keyof T as \`get\${Capitalize&lt;string & K&gt;}\`]: () =&gt; T[K]
+};
+
+interface User {
+  name: string;
+  age: number;
+}
+
+type UserGetters = Getters&lt;User&gt;;
+</code></pre>
+          <p><strong>Output type:</strong> <code>{ getName: () => string; getAge: () => number }</code></p>
+          <p><strong>How it works:</strong> The <code>as</code> clause remaps keys. <code>Capitalize</code> is a built-in template literal type.</p>
+          <div class="hook">💡 Hook: Mapped types = transform object properties. Key remapping = rename keys.</div>
+        `
+      },
+      {
+        question: "What are conditional types and the infer keyword?",
+        answer: `
+          <p>Conditional types select one of two types based on a condition.</p>
+          <pre><code>type IsString&lt;T&gt; = T extends string ? true : false;
+
+type A = IsString&lt;"hello"&gt;;
+type B = IsString&lt;42&gt;;
+</code></pre>
+          <p><strong>Output:</strong> <code>A = true</code>, <code>B = false</code></p>
+          <p><strong>The infer keyword</strong> extracts types from within another type:</p>
+          <pre><code>type ReturnType&lt;T&gt; = T extends (...args: any[]) =&gt; infer R ? R : any;
+
+function getUser() {
+  return { name: "Alice", age: 25 };
+}
+
+type UserReturn = ReturnType&lt;typeof getUser&gt;;
+</code></pre>
+          <p><strong>Output:</strong> <code>{ name: string; age: number }</code></p>
+          <p><strong>More examples:</strong></p>
+          <pre><code>type ElementType&lt;T&gt; = T extends (infer U)[] ? U : T;
+
+type A = ElementType&lt;string[]&gt;;
+type B = ElementType&lt;number&gt;;
+</code></pre>
+          <p><strong>Output:</strong> <code>A = string</code>, <code>B = number</code></p>
+          <div class="hook">💡 Hook: Conditional types = if/else for types. infer = extract types from patterns.</div>
+        `
+      },
+      {
+        question: "What are template literal types?",
+        answer: `
+          <p>Template literal types create string types by combining literals.</p>
+          <pre><code>type Color = "red" | "blue" | "green";
+type Size = "small" | "medium" | "large";
+
+type ColorSize = \`\${Color}-\${Size}\`;
+</code></pre>
+          <p><strong>Output:</strong> <code>"red-small" | "red-medium" | "red-large" | "blue-small" | ...</code> (9 combinations)</p>
+          <p><strong>Use cases:</strong></p>
+          <pre><code>type EventName&lt;T extends string&gt; = \`on\${Capitalize&lt;T&gt;}\`;
+
+type ClickEvent = EventName&lt;"click"&gt;;
+</code></pre>
+          <p><strong>Output:</strong> <code>"onClick"</code></p>
+          <p><strong>Built-in string manipulation types:</strong></p>
+          <ul>
+            <li><code>Uppercase&lt;S&gt;</code>: Convert to uppercase</li>
+            <li><code>Lowercase&lt;S&gt;</code>: Convert to lowercase</li>
+            <li><code>Capitalize&lt;S&gt;</code>: Capitalize first letter</li>
+            <li><code>Uncapitalize&lt;S&gt;</code>: Lowercase first letter</li>
+          </ul>
+          <div class="hook">💡 Hook: Template literal types = string interpolation for types. Create unions of string patterns.</div>
+        `
+      },
+      {
+        question: "What is declaration merging in TypeScript?",
+        answer: `
+          <p>Declaration merging allows the compiler to merge two or more declarations with the same name into one definition. Only works with interfaces and namespaces.</p>
+          <pre><code>interface User {
+  name: string;
+}
+
+interface User {
+  age: number;
+}
+
+const user: User = { name: "Alice", age: 25 };
+</code></pre>
+          <p><strong>Output:</strong> Valid. The two <code>User</code> interfaces are merged into one with both <code>name</code> and <code>age</code>.</p>
+          <p><strong>With namespaces:</strong></p>
+          <pre><code>class User {
+  constructor(public name: string) {}
+}
+
+namespace User {
+  export function create(name: string): User {
+    return new User(name);
+  }
+}
+
+const user = User.create("Alice");
+</code></pre>
+          <p><strong>How it works:</strong> The class and namespace merge, allowing static methods on the class.</p>
+          <p><strong>Limitations:</strong></p>
+          <ul>
+            <li>Only interfaces and namespaces can merge</li>
+            <li>Types cannot merge (will error)</li>
+            <li>Properties must have compatible types</li>
+          </ul>
+          <div class="hook">💡 Hook: Declaration merging = interfaces combine automatically. Types don't merge.</div>
+        `
+      },
+      {
+        question: "What is module augmentation?",
+        answer: `
+          <p>Module augmentation lets you add properties to existing modules without modifying the original source.</p>
+          <pre><code>declare module "express" {
+  interface Request {
+    user?: { id: string; name: string };
+  }
+}
+</code></pre>
+          <p><strong>How it works:</strong> You extend the <code>Request</code> interface from Express to include a <code>user</code> property. Now all Express request objects have this property in TypeScript.</p>
+          <p><strong>Use cases:</strong></p>
+          <ul>
+            <li>Adding properties to third-party library types</li>
+            <li>Extending global types (like <code>Window</code>)</li>
+            <li>Adding custom middleware properties</li>
+          </ul>
+          <p><strong>Example with Window:</strong></p>
+          <pre><code>declare global {
+  interface Window {
+    myCustomProperty: string;
+  }
+}
+
+window.myCustomProperty = "hello";
+</code></pre>
+          <div class="hook">💡 Hook: Module augmentation = extend existing types. Add properties to third-party libraries.</div>
+        `
+      },
+      {
+        question: "What are advanced utility types you should know?",
+        answer: `
+          <pre><code>interface User {
+  id: number;
+  name: string;
+  email: string;
+  password: string;
+}
+
+type PublicUser = Omit&lt;User, "password"&gt;;
+type UserUpdate = Partial&lt;Pick&lt;User, "name" | "email"&gt;&gt;;
+type UserLookup = Record&lt;User["id"], User&gt;;
+type UserKeys = keyof User;
+type UserValues = User[keyof User];
+type NonNullableUser = NonNullable&lt;User | null | undefined&gt;;
+type Extracted = Extract&lt;UserKeys, "name" | "email"&gt;;
+type Excluded = Exclude&lt;UserKeys, "password"&gt;;
+</code></pre>
+          <p><strong>Explanations:</strong></p>
+          <ul>
+            <li><strong>Omit&lt;T, K&gt;:</strong> Remove properties K from T</li>
+            <li><strong>Partial&lt;Pick&lt;T, K&gt;&gt;:</strong> Make specific properties optional</li>
+            <li><strong>Record&lt;K, T&gt;:</strong> Object with keys K and values T</li>
+            <li><strong>NonNullable&lt;T&gt;:</strong> Remove null and undefined from T</li>
+            <li><strong>Extract&lt;T, U&gt;:</strong> Extract from T those types that are assignable to U</li>
+            <li><strong>Exclude&lt;T, U&gt;:</strong> Exclude from T those types that are assignable to U</li>
+          </ul>
+          <div class="hook">💡 Hook: Advanced utilities = combine basic utilities. Omit+Partial, Pick+Partial, etc.</div>
+        `
+      },
+      {
+        question: "What is the difference between type and interface in terms of performance?",
+        answer: `
+          <p>In most cases, there's no performance difference. However:</p>
+          <ul>
+            <li><strong>Interfaces:</strong> Better for large object types. TypeScript can cache interface definitions more efficiently</li>
+            <li><strong>Types:</strong> Better for unions, intersections, and complex type transformations. May cause slower compilation with very complex types</li>
+          </ul>
+          <p><strong>Best practices:</strong></p>
+          <ul>
+            <li>Use <code>interface</code> for object shapes that might be extended or implemented</li>
+            <li>Use <code>type</code> for unions, intersections, mapped types, and conditional types</li>
+            <li>For public APIs, prefer <code>interface</code> for better error messages</li>
+          </ul>
+          <p><strong>When it matters:</strong> Only in very large codebases with thousands of complex types. For most projects, the difference is negligible.</p>
+          <div class="hook">💡 Hook: interface = slightly faster for objects. type = more flexible. Both work fine in practice.</div>
+        `
+      },
+      {
+        question: "What are some common TypeScript anti-patterns to avoid?",
+        answer: `
+          <ul>
+            <li><strong>Overusing any:</strong> Defeats the purpose of TypeScript. Use <code>unknown</code> and narrow instead</li>
+            <li><strong>Excessive type assertions:</strong> Use type guards instead of <code>as</code> when possible</li>
+            <li><strong>Non-null assertions (!):</strong> Avoid <code>value!</code>. Check for null/undefined properly</li>
+            <li><strong>Complex conditional types:</strong> Break down into smaller, readable types</li>
+            <li><strong>Over-engineering generics:</strong> Don't use generics when a simple type works</li>
+            <li><strong>Ignoring strict mode:</strong> Enable <code>strict: true</code> in tsconfig.json</li>
+            <li><strong>Type-only imports:</strong> Use <code>import type</code> for type-only imports to reduce bundle size</li>
+          </ul>
+          <pre><code>import type { User } from "./types";
+import { createUser } from "./utils";
+</code></pre>
+          <div class="hook">💡 Hook: Avoid any, avoid !, avoid over-engineering. Keep types simple and readable.</div>
+        `
+      },
+      {
+        question: "How do you type a function that accepts different argument types based on the first argument?",
+        answer: `
+          <pre><code>type EventMap = {
+  click: { x: number; y: number };
+  keypress: { key: string };
+  scroll: { delta: number };
+};
+
+function handleEvent&lt;K extends keyof EventMap&gt;(
+  event: K,
+  data: EventMap[K]
+): void {
+  console.log(event, data);
+}
+
+handleEvent("click", { x: 10, y: 20 });
+handleEvent("keypress", { key: "Enter" });
+handleEvent("scroll", { delta: 100 });
+</code></pre>
+          <p><strong>How it works:</strong> The generic <code>K</code> is constrained to <code>keyof EventMap</code>. The <code>data</code> parameter type is <code>EventMap[K]</code>, which changes based on the <code>event</code> argument.</p>
+          <p><strong>Alternative with overloads:</strong></p>
+          <pre><code>function handleEvent(event: "click", data: { x: number; y: number }): void;
+function handleEvent(event: "keypress", data: { key: string }): void;
+function handleEvent(event: "scroll", data: { delta: number }): void;
+function handleEvent(event: string, data: any): void {
+  console.log(event, data);
+}
+</code></pre>
+          <div class="hook">💡 Hook: Generics with keyof = dynamic argument types. Overloads = explicit signatures.</div>
+        `
+      },
+      {
+        question: "What are some TypeScript features that improve code quality?",
+        answer: `
+          <ul>
+            <li><strong>Strict null checks:</strong> <code>strictNullChecks: true</code> prevents null/undefined errors</li>
+            <li><strong>No implicit any:</strong> <code>noImplicitAny: true</code> forces explicit types</li>
+            <li><strong>Readonly properties:</strong> Prevent accidental mutations</li>
+            <li><strong>Discriminated unions:</strong> Type-safe state machines</li>
+            <li><strong>Type guards:</strong> Runtime type checking with compile-time safety</li>
+            <li><strong>Utility types:</strong> Transform types without duplication</li>
+            <li><strong>Generics:</strong> Reusable, type-safe code</li>
+            <li><strong>Enum alternatives:</strong> Union types are often better than enums</li>
+          </ul>
+          <pre><code>tsconfig.json:
+{
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  }
+}
+</code></pre>
+          <div class="hook">💡 Hook: Enable strict mode. Use readonly, discriminated unions, and type guards.</div>
+        `
+      }
+    ]
+  }
+};
+
+const themeToggle = document.getElementById('themeToggle');
+const tabsContainer = document.getElementById('tabs');
+const contentContainer = document.getElementById('content');
+
+let currentSection = 1;
+
+function renderTabs() {
+  tabsContainer.innerHTML = '';
+  Object.keys(data).forEach(key => {
+    const tab = document.createElement('div');
+    tab.className = 'tab' + (parseInt(key) === currentSection ? ' active' : '');
+    tab.textContent = data[key].title;
+    tab.onclick = () => switchSection(parseInt(key));
+    tabsContainer.appendChild(tab);
+  });
+}
+
+function switchSection(sectionId) {
+  currentSection = sectionId;
+  renderTabs();
+  renderContent();
+  window.scrollTo(0, 0);
+}
+
+function renderContent() {
+  const section = data[currentSection];
+  let html = `
+    <div class="section active">
+      <div class="section-header">
+        <h2>${section.title}</h2>
+        <button class="show-all-btn" onclick="toggleAll(true)">Show All</button>
+      </div>
+  `;
+  
+  section.questions.forEach((q, index) => {
+    html += `
+      <div class="card" id="card-${currentSection}-${index}">
+        <div class="card-header" onclick="toggleCard(${currentSection}, ${index})">
+          <span>${q.question}</span>
+          <span class="toggle-icon">+</span>
+        </div>
+        <div class="card-body">
+          ${q.answer}
+        </div>
+      </div>
+    `;
+  });
+  
+  html += '</div>';
+  contentContainer.innerHTML = html;
+}
+
+function toggleCard(sectionId, index) {
+  const card = document.getElementById(`card-${sectionId}-${index}`);
+  card.classList.toggle('open');
+  const icon = card.querySelector('.toggle-icon');
+  icon.textContent = card.classList.contains('open') ? '-' : '+';
+}
+
+function toggleAll(show) {
+  const cards = document.querySelectorAll('.card');
+  cards.forEach(card => {
+    if (show) {
+      card.classList.add('open');
+      card.querySelector('.toggle-icon').textContent = '-';
+    } else {
+      card.classList.remove('open');
+      card.querySelector('.toggle-icon').textContent = '+';
+    }
+  });
+}
+
+function setTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('theme', theme);
+  themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+}
+
+themeToggle.onclick = () => {
+  const current = document.documentElement.getAttribute('data-theme');
+  setTheme(current === 'dark' ? 'light' : 'dark');
+};
+
+const savedTheme = localStorage.getItem('theme') || 
+  (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+setTheme(savedTheme);
+
+renderTabs();
+renderContent();
+</script>
+</body>
+</html>

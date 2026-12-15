@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10. Node.js, Express and Backend Engineering</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #ffffff; --text: #1a1a1a; --card-bg: #f8f9fa; --border: #e0e0e0;
+  --primary: #0066cc; --hover: #0052a3; --code-bg: #f4f4f4;
+}
+[data-theme="dark"] {
+  --bg: #1a1a1a; --text: #e0e0e0; --card-bg: #2a2a2a; --border: #3a3a3a;
+  --primary: #4a9eff; --hover: #3a8eef; --code-bg: #2d2d2d;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.6; padding: 20px;
+  transition: background 0.3s, color 0.3s;
+}
+.container { max-width: 900px; margin: 0 auto; }
+h1 { font-size: 2em; margin-bottom: 20px; }
+.tabs {
+  position: sticky; top: 0; background: var(--bg); z-index: 100;
+  display: flex; gap: 10px; padding: 15px 0; border-bottom: 2px solid var(--border);
+  margin-bottom: 20px; overflow-x: auto; flex-wrap: nowrap;
+}
+.tab {
+  padding: 10px 20px; background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 8px; cursor: pointer; white-space: nowrap; font-weight: 500;
+  transition: all 0.2s;
+}
+.tab:hover { background: var(--primary); color: white; }
+.tab.active { background: var(--primary); color: white; }
+.theme-toggle {
+  position: fixed; top: 20px; right: 20px; padding: 10px 15px;
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+  cursor: pointer; z-index: 101;
+}
+.section { display: none; }
+.section.active { display: block; }
+.show-all {
+  padding: 10px 20px; background: var(--primary); color: white; border: none;
+  border-radius: 8px; cursor: pointer; margin-bottom: 20px; font-weight: 500;
+}
+.show-all:hover { background: var(--hover); }
+.question-card {
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 20px; margin-bottom: 15px;
+}
+.question { font-weight: 600; font-size: 1.1em; margin-bottom: 10px; }
+.toggle-btn {
+  padding: 8px 16px; background: var(--primary); color: white; border: none;
+  border-radius: 6px; cursor: pointer; font-size: 0.9em;
+}
+.toggle-btn:hover { background: var(--hover); }
+.answer { display: none; margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--border); }
+.answer.show { display: block; }
+.hook { background: #fff3cd; padding: 8px 12px; border-radius: 6px; margin: 10px 0; font-style: italic; }
+[data-theme="dark"] .hook { background: #3d3520; }
+pre {
+  background: var(--code-bg); padding: 15px; border-radius: 6px;
+  overflow-x: auto; margin: 10px 0; font-size: 0.9em;
+}
+code { font-family: 'Courier New', monospace; }
+ul, ol { margin: 10px 0 10px 20px; }
+li { margin: 5px 0; }
+strong { color: var(--primary); }
+</style>
+</head>
+<body>
+<button class="theme-toggle" onclick="toggleTheme()">🌓 Theme</button>
+<div class="container">
+<h1>10. Node.js, Express and Backend Engineering</h1>
+<div class="tabs">
+<div class="tab active" onclick="showSection(0)">1. Core</div>
+<div class="tab" onclick="showSection(1)">2. Output-Based Runtime</div>
+<div class="tab" onclick="showSection(2)">3. Practical Coding</div>
+<div class="tab" onclick="showSection(3)">4. Advanced</div>
+<div class="tab" onclick="showSection(4)">5. Very Advanced</div>
+</div>
+<div id="sections"></div>
+</div>
+
+<script>
+const sections = [
+{
+  title: "1. Must-Know Core",
+  questions: [
+    {
+      q: "Explain the Node.js event loop and its phases.",
+      a: `The event loop is how Node.js handles asynchronous operations. It has 6 phases that run in order:
+
+<strong>1. Timers phase:</strong> Executes setTimeout() and setInterval() callbacks
+<strong>2. Pending callbacks:</strong> Executes I/O callbacks deferred to the next loop iteration
+<strong>3. Idle, prepare:</strong> Internal use only
+<strong>4. Poll phase:</strong> Retrieves new I/O events, executes I/O callbacks
+<strong>5. Check phase:</strong> Executes setImmediate() callbacks
+<strong>6. Close callbacks:</strong> Executes close event callbacks (like socket.on('close'))
+
+Between each phase, Node.js checks the microtask queue (promises, process.nextTick) and runs them before moving to the next phase.
+
+💡 <span class="hook">Memory hook: Event loop = Timers → I/O → setImmediate → repeat. Microtasks run between every phase.</span>`
+    },
+    {
+      q: "What is the difference between process.nextTick() and setImmediate()?",
+      a: `<strong>process.nextTick():</strong> Fires immediately after the current operation completes, before the event loop continues. It's NOT part of the event loop phases. It starves I/O if used recursively.
+
+<strong>setImmediate():</strong> Fires in the check phase of the event loop, after the poll phase.
+
+<pre><code>console.log('1');
+process.nextTick(() => console.log('2'));
+setImmediate(() => console.log('3'));
+console.log('4');
+// Output: 1, 4, 2, 3</code></pre>
+
+Use process.nextTick() when you need to ensure a callback runs before the event loop continues. Use setImmediate() for deferring work to avoid starving the event loop.
+
+💡 <span class="hook">Memory hook: nextTick = "do this NOW before anything else". setImmediate = "do this in the next loop iteration".</span>`
+    },
+    {
+      q: "Explain middleware in Express. What is the execution order?",
+      a: `Middleware functions have access to req, res, and next. They can:
+- Execute code
+- Modify req and res objects
+- End the request-response cycle
+- Call next() to pass to the next middleware
+
+<strong>Execution order:</strong> Top to bottom, in the order they are defined.
+
+<pre><code>app.use(middleware1);
+app.use(middleware2);
+app.get('/route', middleware3, (req, res) => {
+  res.send('Response');
+});</code></pre>
+
+For GET /route: middleware1 → middleware2 → middleware3 → route handler
+
+If any middleware doesn't call next() and doesn't send a response, the request hangs.
+
+💡 <span class="hook">Memory hook: Middleware = assembly line. Each station does its job and passes to the next.</span>`
+    },
+    {
+      q: "What are the most important HTTP status codes for backend developers?",
+      a: `<strong>2xx Success:</strong>
+- 200 OK - Standard success
+- 201 Created - Resource created (POST)
+- 204 No Content - Success but no response body (DELETE)
+
+<strong>3xx Redirection:</strong>
+- 301 Moved Permanently - Redirect with cache
+- 302 Found - Temporary redirect
+- 304 Not Modified - Cached version is still valid
+
+<strong>4xx Client Errors:</strong>
+- 400 Bad Request - Invalid request syntax/data
+- 401 Unauthorized - Authentication required
+- 403 Forbidden - Authenticated but no permission
+- 404 Not Found - Resource doesn't exist
+- 409 Conflict - Request conflicts with current state
+- 422 Unprocessable Entity - Valid syntax but semantic errors
+- 429 Too Many Requests - Rate limit exceeded
+
+<strong>5xx Server Errors:</strong>
+- 500 Internal Server Error - Generic server error
+- 502 Bad Gateway - Invalid response from upstream server
+- 503 Service Unavailable - Server overloaded/maintenance
+
+💡 <span class="hook">Memory hook: 4xx = client's fault, 5xx = server's fault.</span>`
+    },
+    {
+      q: "Explain CORS. Why do we need it and how to configure it in Express?",
+      a: `CORS (Cross-Origin Resource Sharing) is a browser security feature that restricts web pages from making requests to a different domain.
+
+<strong>Why needed:</strong> Prevents malicious websites from accessing your API without permission.
+
+<strong>How it works:</strong>
+1. Browser sends a "preflight" OPTIONS request to check if allowed
+2. Server responds with CORS headers
+3. If allowed, browser sends the actual request
+
+<pre><code>const cors = require('cors');
+
+// Allow all origins (development only)
+app.use(cors());
+
+// Allow specific origin
+app.use(cors({
+  origin: 'https://myapp.com',
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  credentials: true
+}));
+
+// Manual CORS headers
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', 'https://myapp.com');
+  res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE');
+  res.header('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+  if (req.method === 'OPTIONS') return res.sendStatus(200);
+  next();
+});</code></pre>
+
+💡 <span class="hook">Memory hook: CORS = server telling browser "yes, this website can call me".</span>`
+    },
+    {
+      q: "Compare JWT vs Session-based authentication. When to use which?",
+      a: `<strong>Session-based:</strong>
+- Server stores session data (in memory, database, or Redis)
+- Client receives a session ID cookie
+- Server looks up session on each request
+- Stateful (server remembers)
+
+<strong>JWT (JSON Web Token):</strong>
+- Token contains all user data (encoded, not encrypted)
+- Client sends token in Authorization header
+- Server verifies signature, no lookup needed
+- Stateless (server doesn't remember)
+
+<strong>When to use Sessions:</strong>
+- Traditional web apps with server-rendered pages
+- Need to invalidate tokens immediately
+- Centralized control
+
+<strong>When to use JWT:</strong>
+- APIs consumed by multiple clients
+- Microservices architecture
+- Scalability is critical
+
+💡 <span class="hook">Memory hook: Sessions = server remembers. JWT = token remembers.</span>`
+    },
+    {
+      q: "What is caching in backend? How do you implement it?",
+      a: `Caching stores frequently accessed data in fast storage to reduce database load and improve response time.
+
+<strong>Types:</strong>
+- In-memory cache: Redis, Memcached (shared across servers)
+- Application cache: Node.js variables (single server only)
+- HTTP cache: Browser/CDN caching with Cache-Control headers
+- Database query cache: Store query results
+
+<strong>Implementation with Redis:</strong>
+
+<pre><code>const redis = require('redis');
+const client = redis.createClient();
+
+app.get('/users/:id', async (req, res) => {
+  const cacheKey = 'user:' + req.params.id;
+  
+  const cached = await client.get(cacheKey);
+  if (cached) {
+    return res.json(JSON.parse(cached));
+  }
+  
+  const user = await db.findUser(req.params.id);
+  await client.setEx(cacheKey, 3600, JSON.stringify(user));
+  
+  res.json(user);
+});</code></pre>
+
+<strong>Cache invalidation strategies:</strong>
+- Time-based expiry (TTL)
+- Invalidate on data update (write-through)
+- Cache-aside pattern (check cache, if miss fetch and store)
+
+💡 <span class="hook">Memory hook: Cache = fast copy of slow data. Always think: when do I delete the copy?</span>`
+    },
+    {
+      q: "What is rate limiting? How do you implement it?",
+      a: `Rate limiting controls how many requests a client can make in a time window.
+
+<strong>Algorithms:</strong>
+- Fixed window: Count requests per time window
+- Sliding window: More accurate, tracks across boundaries
+- Token bucket: Tokens added at fixed rate, each request consumes a token
+
+<strong>Implementation:</strong>
+
+<pre><code>const rateLimit = require('express-rate-limit');
+
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  message: 'Too many requests, please try again later',
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
+app.use('/api/', limiter);
+
+const loginLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  message: 'Too many login attempts'
+});
+
+app.post('/login', loginLimiter, loginHandler);</code></pre>
+
+For distributed systems, use Redis-backed rate limiting.
+
+💡 <span class="hook">Memory hook: Rate limit = bouncer at the club. Only X people per hour.</span>`
+    },
+    {
+      q: "What is the Node.js module system? CommonJS vs ES modules?",
+      a: `<strong>CommonJS (traditional Node.js):</strong>
+<pre><code>// math.js
+const add = (a, b) => a + b;
+module.exports = { add };
+
+// app.js
+const { add } = require('./math');
+console.log(add(2, 3));</code></pre>
+
+<strong>ES Modules (modern, ECMAScript standard):</strong>
+<pre><code>// math.js
+export const add = (a, b) => a + b;
+export default function multiply(a, b) { return a * b; }
+
+// app.js
+import multiply, { add } from './math.js';
+console.log(add(2, 3));</code></pre>
+
+<strong>Key differences:</strong>
+- <strong>Syntax:</strong> require/module.exports vs import/export
+- <strong>Loading:</strong> CommonJS is synchronous, ES modules are asynchronous
+- <strong>File extension:</strong> ES modules need .mjs or "type": "module" in package.json
+- <strong>Tree shaking:</strong> ES modules support it, CommonJS doesn't
+- <strong>__dirname/__filename:</strong> Available in CommonJS, not in ES modules
+
+<strong>Using ES modules in Node.js:</strong>
+<pre><code>// Option 1: Use .mjs extension
+// math.mjs
+export const add = (a, b) => a + b;
+
+// Option 2: Set type in package.json
+// package.json
+{
+  "type": "module"
+}
+
+// Now .js files are treated as ES modules</code></pre>
+
+💡 <span class="hook">Memory hook: CommonJS = old school (require). ES modules = modern (import). ES modules are the future.</span>`
+    },
+    {
+      q: "What is EventEmitter in Node.js? How do you use it?",
+      a: `EventEmitter is a core Node.js class that enables event-driven programming. Many Node.js modules inherit from it (streams, HTTP servers, etc.).
+
+<pre><code>const EventEmitter = require('events');
+
+class MyEmitter extends EventEmitter {}
+
+const myEmitter = new MyEmitter();
+
+// Register event listener
+myEmitter.on('data', (data) => {
+  console.log('Received:', data);
+});
+
+// Emit event
+myEmitter.emit('data', 'Hello World');
+
+// Multiple listeners
+myEmitter.on('data', (data) => console.log('Listener 1:', data));
+myEmitter.on('data', (data) => console.log('Listener 2:', data));
+
+// One-time listener
+myEmitter.once('startup', () => {
+  console.log('App started');
+});
+
+// Remove listener
+const handler = (data) => console.log(data);
+myEmitter.on('data', handler);
+myEmitter.off('data', handler); // or removeListener
+
+// Error event (special - throws if no listener)
+myEmitter.on('error', (err) => {
+  console.error('Error:', err.message);
+});
+
+myEmitter.emit('error', new Error('Something went wrong'));</code></pre>
+
+<strong>Common patterns:</strong>
+<pre><code>// Event-driven architecture
+class UserService extends EventEmitter {
+  async createUser(userData) {
+    const user = await db.create(userData);
+    this.emit('userCreated', user);
+    return user;
+  }
+}
+
+const userService = new UserService();
+userService.on('userCreated', (user) => {
+  sendWelcomeEmail(user.email);
+  logActivity('User created: ' + user.id);
+});</code></pre>
+
+💡 <span class="hook">Memory hook: EventEmitter = publish-subscribe pattern. Emit events, listen for them.</span>`
+    },
+    {
+      q: "What are Buffers in Node.js? When do you use them?",
+      a: `Buffers are used to handle binary data in Node.js. They represent a fixed-size chunk of memory outside the V8 heap.
+
+<pre><code>// Create buffer
+const buf1 = Buffer.alloc(10); // 10 bytes, filled with zeros
+const buf2 = Buffer.allocUnsafe(10); // 10 bytes, may contain old data (faster)
+const buf3 = Buffer.from([1, 2, 3]); // From array
+const buf4 = Buffer.from('Hello', 'utf8'); // From string
+const buf5 = Buffer.from('48656c6c6f', 'hex'); // From hex string
+
+// Read/Write
+const buf = Buffer.alloc(10);
+buf.write('Hello');
+console.log(buf.toString('utf8', 0, 5)); // 'Hello'
+console.log(buf[0]); // 72 (ASCII code for 'H')
+
+// Convert
+console.log(buf.toString('hex')); // Hex representation
+console.log(buf.toString('base64')); // Base64 representation
+
+// Buffer operations
+const buf1 = Buffer.from('Hello');
+const buf2 = Buffer.from('World');
+const buf3 = Buffer.concat([buf1, buf2]); // Concatenate
+console.log(buf3.toString()); // 'HelloWorld'
+
+// Compare
+console.log(buf1.compare(buf2)); // -1, 0, or 1
+
+// Check if buffer
+console.log(Buffer.isBuffer(buf1)); // true
+console.log(Buffer.byteLength('Hello')); // 5
+
+// Slice (doesn't copy, shares memory)
+const slice = buf1.slice(0, 3);
+console.log(slice.toString()); // 'Hel'</code></pre>
+
+<strong>When to use Buffers:</strong>
+- Reading/writing files
+- Network operations (HTTP requests/responses)
+- Cryptography operations
+- Working with binary protocols
+- Image/video processing
+- Any binary data manipulation
+
+💡 <span class="hook">Memory hook: Buffer = binary data container. Use for files, networks, anything non-text.</span>`
+    },
+    {
+      q: "How do you handle environment variables and configuration in Node.js?",
+      a: `<strong>1. Using dotenv (most common):</strong>
+
+<pre><code>// .env file (add to .gitignore!)
+NODE_ENV=development
+PORT=3000
+DATABASE_URL=postgres://user:pass@localhost:5432/mydb
+JWT_SECRET=your-secret-key
+REDIS_URL=redis://localhost:6379
+
+// Load in app
+require('dotenv').config();
+
+// Access
+const port = process.env.PORT;
+const dbUrl = process.env.DATABASE_URL;</code></pre>
+
+<strong>2. Environment-specific config:</strong>
+
+<pre><code>// config/index.js
+const config = {
+  development: {
+    port: process.env.PORT || 3000,
+    db: {
+      url: process.env.DATABASE_URL,
+      logging: true
+    },
+    jwt: {
+      secret: process.env.JWT_SECRET || 'dev-secret',
+      expiresIn: '24h'
+    }
+  },
+  production: {
+    port: process.env.PORT || 80,
+    db: {
+      url: process.env.DATABASE_URL,
+      logging: false
+    },
+    jwt: {
+      secret: process.env.JWT_SECRET,
+      expiresIn: '1h'
+    }
+  },
+  test: {
+    port: 3001,
+    db: {
+      url: 'mongodb://localhost:27017/test',
+      logging: false
+    }
+  }
+};
+
+const env = process.env.NODE_ENV || 'development';
+module.exports = config[env];
+
+// Usage
+const config = require('./config');
+app.listen(config.port);</code></pre>
+
+<strong>3. Validation (with Joi):</strong>
+
+<pre><code>const Joi = require('joi');
+
+const envSchema = Joi.object({
+  NODE_ENV: Joi.string().valid('development', 'production', 'test').required(),
+  PORT: Joi.number().default(3000),
+  DATABASE_URL: Joi.string().required(),
+  JWT_SECRET: Joi.string().min(32).required(),
+  REDIS_URL: Joi.string().uri()
+}).unknown();
+
+const { error, value: envVars } = envSchema.validate(process.env);
+
+if (error) {
+  throw new Error('Config validation error: ' + error.message);
+}
+
+module.exports = {
+  env: envVars.NODE_ENV,
+  port: envVars.PORT,
+  db: { url: envVars.DATABASE_URL },
+  jwt: { secret: envVars.JWT_SECRET },
+  redis: { url: envVars.REDIS_URL }
+};</code></pre>
+
+<strong>Best practices:</strong>
+- Never commit .env files
+- Use .env.example as template
+- Validate required variables at startup
+- Use different configs per environment
+- Use secret managers in production (AWS Secrets Manager, etc.)
+
+💡 <span class="hook">Memory hook: Config = environment-specific settings. Validate early, fail fast.</span>`
+    }
+  ]
+},
+{
+  title: "2. Output-Based Runtime",
+  questions: [
+    {
+      q: "What will be the output?",
+      a: `<pre><code>console.log('1');
+
+setTimeout(() => {
+  console.log('2');
+}, 0);
+
+Promise.resolve().then(() => {
+  console.log('3');
+});
+
+process.nextTick(() => {
+  console.log('4');
+});
+
+console.log('5');</code></pre>
+
+<strong>Output: 1, 5, 4, 3, 2</strong>
+
+<strong>Explanation:</strong>
+1. '1' - synchronous
+2. setTimeout queued in timers phase
+3. Promise queued in microtask queue
+4. process.nextTick queued (runs before other microtasks)
+5. '5' - synchronous
+6. Microtasks: nextTick ('4'), then Promise ('3')
+7. Timers phase: setTimeout ('2')
+
+💡 <span class="hook">Memory hook: Sync → nextTick → Promises → Event loop phases</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<pre><code>const express = require('express');
+const app = express();
+
+app.use((req, res, next) => {
+  console.log('Middleware 1');
+  next();
+});
+
+app.get('/', (req, res, next) => {
+  console.log('Route handler');
+  next();
+});
+
+app.use((req, res, next) => {
+  console.log('Middleware 2');
+  res.send('Done');
+});
+
+app.listen(3000);</code></pre>
+
+<strong>Output when GET / is called:</strong>
+<pre>Middleware 1
+Route handler
+Middleware 2</pre>
+
+Middleware executes in order. Route handler calls next(), so execution continues to Middleware 2.
+
+💡 <span class="hook">Memory hook: Middleware = waterfall. Each must call next() or send response.</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<pre><code>const fs = require('fs');
+
+console.log('1');
+
+fs.readFile('file.txt', 'utf8', (err, data) => {
+  console.log('2');
+});
+
+setTimeout(() => {
+  console.log('3');
+}, 0);
+
+Promise.resolve().then(() => {
+  console.log('4');
+});
+
+console.log('5');</code></pre>
+
+<strong>Output: 1, 5, 4, 3, 2</strong> (assuming file.txt exists and is small)
+
+<strong>Explanation:</strong>
+- '1', '5' - synchronous
+- Promise ('4') - microtask
+- setTimeout ('3') - timers phase
+- fs.readFile ('2') - I/O callback in poll phase
+
+💡 <span class="hook">Memory hook: I/O callbacks wait for their phase. Timers run before I/O.</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<pre><code>async function test() {
+  console.log('1');
+  
+  await Promise.resolve();
+  console.log('2');
+  
+  await Promise.resolve();
+  console.log('3');
+}
+
+console.log('4');
+test();
+console.log('5');</code></pre>
+
+<strong>Output: 4, 1, 5, 2, 3</strong>
+
+<strong>Explanation:</strong>
+- '4' - synchronous
+- '1' - test() runs until first await
+- '5' - synchronous after test() yields
+- '2' - first await completes
+- '3' - second await completes
+
+💡 <span class="hook">Memory hook: async/await = synchronous until await, then it's promises.</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<pre><code>const EventEmitter = require('events');
+const emitter = new EventEmitter();
+
+emitter.on('data', () => console.log('1'));
+emitter.emit('data');
+
+emitter.once('data', () => console.log('2'));
+emitter.emit('data');
+emitter.emit('data');
+
+emitter.on('data', () => console.log('3'));
+emitter.emit('data');</code></pre>
+
+<strong>Output: 1, 2, 1, 3</strong>
+
+<strong>Explanation:</strong>
+- First emit: listener '1' fires
+- Second emit: listener '2' fires (once), then removed
+- Third emit: only listener '1' fires
+- Fourth emit: listeners '1' and '3' fire
+
+💡 <span class="hook">Memory hook: once() = fires once then auto-removes. on() = fires every time.</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<pre><code>setImmediate(() => console.log('1'));
+
+setTimeout(() => console.log('2'), 0);
+
+Promise.resolve().then(() => console.log('3'));
+
+process.nextTick(() => console.log('4'));</code></pre>
+
+<strong>Output: 4, 3, 2, 1</strong>
+
+<strong>Explanation:</strong>
+- process.nextTick ('4') - runs first
+- Promise ('3') - microtask
+- setTimeout ('2') - timers phase
+- setImmediate ('1') - check phase
+
+💡 <span class="hook">Memory hook: Priority: nextTick > microtasks > timers > setImmediate</span>`
+    }
+  ]
+},
+{
+  title: "3. Practical Coding",
+  questions: [
+    {
+      q: "Build a basic Express REST API with CRUD operations.",
+      a: `<pre><code>const express = require('express');
+const app = express();
+app.use(express.json());
+
+let todos = [];
+let nextId = 1;
+
+app.post('/todos', (req, res) => {
+  const { title, completed } = req.body;
+  if (!title) {
+    return res.status(400).json({ error: 'Title required' });
+  }
+  const todo = { id: nextId++, title, completed: completed || false };
+  todos.push(todo);
+  res.status(201).json(todo);
+});
+
+app.get('/todos', (req, res) => {
+  res.json(todos);
+});
+
+app.get('/todos/:id', (req, res) => {
+  const todo = todos.find(t => t.id === parseInt(req.params.id));
+  if (!todo) return res.status(404).json({ error: 'Not found' });
+  res.json(todo);
+});
+
+app.put('/todos/:id', (req, res) => {
+  const todo = todos.find(t => t.id === parseInt(req.params.id));
+  if (!todo) return res.status(404).json({ error: 'Not found' });
+  
+  const { title, completed } = req.body;
+  if (title !== undefined) todo.title = title;
+  if (completed !== undefined) todo.completed = completed;
+  
+  res.json(todo);
+});
+
+app.delete('/todos/:id', (req, res) => {
+  const index = todos.findIndex(t => t.id === parseInt(req.params.id));
+  if (index === -1) return res.status(404).json({ error: 'Not found' });
+  
+  todos.splice(index, 1);
+  res.status(204).send();
+});
+
+app.listen(3000);</code></pre>
+
+<strong>Key points:</strong>
+- Use proper HTTP methods
+- Return appropriate status codes
+- Validate input
+- Use express.json() middleware`
+    },
+    {
+      q: "Implement request validation with Joi.",
+      a: `<pre><code>const Joi = require('joi');
+
+// Define schema
+const userSchema = Joi.object({
+  name: Joi.string().min(2).max(50).required(),
+  email: Joi.string().email().required(),
+  password: Joi.string().min(8).pattern(new RegExp('^[a-zA-Z0-9]{3,30}$')).required(),
+  age: Joi.number().integer().min(18).max(120),
+  role: Joi.string().valid('user', 'admin').default('user')
+});
+
+// Validation middleware
+const validate = (schema) => {
+  return (req, res, next) => {
+    const { error, value } = schema.validate(req.body, {
+      abortEarly: false,
+      stripUnknown: true
+    });
+    
+    if (error) {
+      const errors = error.details.map(detail => ({
+        field: detail.path.join('.'),
+        message: detail.message
+      }));
+      
+      return res.status(400).json({
+        error: 'Validation failed',
+        details: errors
+      });
+    }
+    
+    req.body = value;
+    next();
+  };
+};
+
+// Usage
+app.post('/users', validate(userSchema), async (req, res) => {
+  try {
+    const user = await User.create(req.body);
+    res.status(201).json(user);
+  } catch (error) {
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// Validate query parameters
+const querySchema = Joi.object({
+  page: Joi.number().integer().min(1).default(1),
+  limit: Joi.number().integer().min(1).max(100).default(20),
+  sort: Joi.string().valid('name', 'createdAt', '-createdAt').default('-createdAt')
+});
+
+app.get('/users', validate(querySchema), async (req, res) => {
+  const { page, limit, sort } = req.query;
+  // Use validated query params
+});</code></pre>
+
+💡 <span class="hook">Memory hook: Validate early, validate often. Never trust client input.</span>`
+    },
+    {
+      q: "Implement file system operations (read, write, stream).",
+      a: `<pre><code>const fs = require('fs').promises;
+const fsSync = require('fs');
+const path = require('path');
+
+// Read file (async)
+async function readFile() {
+  try {
+    const data = await fs.readFile('data.txt', 'utf8');
+    console.log(data);
+  } catch (error) {
+    console.error('Error reading file:', error.message);
+  }
+}
+
+// Write file
+async function writeFile() {
+  await fs.writeFile('output.txt', 'Hello World', 'utf8');
+}
+
+// Append to file
+async function appendFile() {
+  await fs.appendFile('log.txt', 'New log entry\\n');
+}
+
+// Check if file exists
+async function fileExists(filePath) {
+  try {
+    await fs.access(filePath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Read directory
+async function listFiles(dirPath) {
+  const files = await fs.readdir(dirPath);
+  return files;
+}
+
+// Create directory
+async function createDir(dirPath) {
+  await fs.mkdir(dirPath, { recursive: true });
+}
+
+// Copy file
+async function copyFile(src, dest) {
+  await fs.copyFile(src, dest);
+}
+
+// Delete file
+async function deleteFile(filePath) {
+  await fs.unlink(filePath);
+}
+
+// Stream large file (memory efficient)
+function streamLargeFile(filePath) {
+  const readStream = fsSync.createReadStream(filePath, {
+    highWaterMark: 64 * 1024
+  });
+  
+  readStream.on('data', (chunk) => {
+    console.log('Chunk:', chunk.length, 'bytes');
+  });
+  
+  readStream.on('end', () => {
+    console.log('File read complete');
+  });
+  
+  readStream.on('error', (err) => {
+    console.error('Error:', err.message);
+  });
+}
+
+// Pipe streams (compress file)
+const zlib = require('zlib');
+
+function compressFile(inputPath, outputPath) {
+  const readStream = fsSync.createReadStream(inputPath);
+  const writeStream = fsSync.createWriteStream(outputPath);
+  const gzip = zlib.createGzip();
+  
+  readStream
+    .pipe(gzip)
+    .pipe(writeStream)
+    .on('finish', () => {
+      console.log('Compression complete');
+    });
+}
+
+// Get file stats
+async function getFileStats(filePath) {
+  const stats = await fs.stat(filePath);
+  return {
+    size: stats.size,
+    created: stats.birthtime,
+    modified: stats.mtime,
+    isFile: stats.isFile(),
+    isDirectory: stats.isDirectory()
+  };
+}
+
+// Path utilities
+const fullPath = path.join(__dirname, 'uploads', 'file.txt');
+const ext = path.extname('file.txt');
+const base = path.basename('/path/to/file.txt');
+const dir = path.dirname('/path/to/file.txt');</code></pre>
+
+💡 <span class="hook">Memory hook: Use streams for large files. Use fs.promises for clean async code.</span>`
+    },
+    {
+      q: "Implement environment configuration management.",
+      a: `<pre><code>// .env file (gitignored)
+NODE_ENV=development
+PORT=3000
+DATABASE_URL=postgres://user:pass@localhost:5432/mydb
+JWT_SECRET=dev-secret-key
+REDIS_URL=redis://localhost:6379
+
+// Load environment variables
+require('dotenv').config();
+
+// config/index.js
+const config = {
+  development: {
+    port: process.env.PORT || 3000,
+    db: {
+      url: process.env.DATABASE_URL,
+      logging: true
+    },
+    redis: {
+      url: process.env.REDIS_URL
+    },
+    jwt: {
+      secret: process.env.JWT_SECRET,
+      expiresIn: '24h'
+    },
+    logging: {
+      level: 'debug'
+    }
+  },
+  
+  test: {
+    port: 3001,
+    db: {
+      url: process.env.TEST_DATABASE_URL || 'mongodb://localhost:27017/test',
+      logging: false
+    },
+    jwt: {
+      secret: 'test-secret',
+      expiresIn: '1h'
+    }
+  },
+  
+  production: {
+    port: process.env.PORT || 80,
+    db: {
+      url: process.env.DATABASE_URL,
+      logging: false
+    },
+    redis: {
+      url: process.env.REDIS_URL
+    },
+    jwt: {
+      secret: process.env.JWT_SECRET,
+      expiresIn: '1h'
+    },
+    logging: {
+      level: 'info'
+    }
+  }
+};
+
+const env = process.env.NODE_ENV || 'development';
+
+if (!config[env]) {
+  throw new Error('Invalid NODE_ENV: ' + env);
+}
+
+module.exports = config[env];
+
+// Usage in app
+const config = require('./config');
+const express = require('express');
+const app = express();
+
+app.listen(config.port, () => {
+  console.log('Server running on port', config.port);
+});
+
+// Validation with Joi
+const Joi = require('joi');
+
+const envSchema = Joi.object({
+  NODE_ENV: Joi.string().valid('development', 'test', 'production').required(),
+  PORT: Joi.number().default(3000),
+  DATABASE_URL: Joi.string().required(),
+  JWT_SECRET: Joi.string().min(32).required(),
+  REDIS_URL: Joi.string().uri()
+}).unknown();
+
+const { error, value } = envSchema.validate(process.env);
+
+if (error) {
+  throw new Error('Environment validation failed: ' + error.message);
+}</code></pre>
+
+💡 <span class="hook">Memory hook: Config = environment-specific. Validate at startup, fail fast.</span>`
+    },
+    {
+      q: "Implement logging with different levels and structured output.",
+      a: `<pre><code>// Simple logger
+const logger = {
+  levels: {
+    error: 0,
+    warn: 1,
+    info: 2,
+    http: 3,
+    debug: 4
+  },
+  
+  level: process.env.LOG_LEVEL || 'info',
+  
+  log(level, message, meta = {}) {
+    if (this.levels[level] > this.levels[this.level]) return;
+    
+    const logEntry = {
+      timestamp: new Date().toISOString(),
+      level: level.toUpperCase(),
+      message: message,
+      ...meta
+    };
+    
+    const output = JSON.stringify(logEntry);
+    
+    if (level === 'error') {
+      console.error(output);
+    } else if (level === 'warn') {
+      console.warn(output);
+    } else {
+      console.log(output);
+    }
+  },
+  
+  error(message, meta) { this.log('error', message, meta); },
+  warn(message, meta) { this.log('warn', message, meta); },
+  info(message, meta) { this.log('info', message, meta); },
+  http(message, meta) { this.log('http', message, meta); },
+  debug(message, meta) { this.log('debug', message, meta); }
+};
+
+// Usage
+logger.info('Server started', { port: 3000 });
+logger.error('Database connection failed', { error: err.message });
+logger.debug('Processing request', { userId: 123, action: 'login' });
+
+// Request logging middleware
+const requestLogger = (req, res, next) => {
+  const start = Date.now();
+  const requestId = require('crypto').randomUUID();
+  
+  req.requestId = requestId;
+  
+  logger.http('Incoming request', {
+    requestId,
+    method: req.method,
+    url: req.originalUrl,
+    ip: req.ip,
+    userAgent: req.get('user-agent')
+  });
+  
+  res.on('finish', () => {
+    const duration = Date.now() - start;
+    
+    logger.http('Request completed', {
+      requestId,
+      method: req.method,
+      url: req.originalUrl,
+      statusCode: res.statusCode,
+      duration: duration + 'ms'
+    });
+  });
+  
+  next();
+};
+
+app.use(requestLogger);
+
+// Using Winston (production-grade)
+const winston = require('winston');
+
+const winstonLogger = winston.createLogger({
+  level: process.env.LOG_LEVEL || 'info',
+  format: winston.format.combine(
+    winston.format.timestamp(),
+    winston.format.errors({ stack: true }),
+    winston.format.json()
+  ),
+  defaultMeta: { service: 'user-service' },
+  transports: [
+    new winston.transports.File({ filename: 'logs/error.log', level: 'error' }),
+    new winston.transports.File({ filename: 'logs/combined.log' })
+  ]
+});
+
+if (process.env.NODE_ENV !== 'production') {
+  winstonLogger.add(new winston.transports.Console({
+    format: winston.format.combine(
+      winston.format.colorize(),
+      winston.format.simple()
+    )
+  }));
+}
+
+// Usage
+winstonLogger.info('User created', { userId: 123 });
+winstonLogger.error('Failed to process payment', { error: err, userId: 123 });</code></pre>
+
+💡 <span class="hook">Memory hook: Logging = structured, leveled, searchable. Use JSON format in production.</span>`
+    },
+    {
+      q: "Implement error handling middleware with custom error classes.",
+      a: `<pre><code>// Custom error classes
+class AppError extends Error {
+  constructor(message, statusCode, isOperational = true) {
+    super(message);
+    this.statusCode = statusCode;
+    this.isOperational = isOperational;
+    this.status = statusCode >= 400 && statusCode < 500 ? 'fail' : 'error';
+    
+    Error.captureStackTrace(this, this.constructor);
+  }
+}
+
+class ValidationError extends AppError {
+  constructor(message, errors = []) {
+    super(message, 400);
+    this.errors = errors;
+  }
+}
+
+class NotFoundError extends AppError {
+  constructor(resource = 'Resource') {
+    super(resource + ' not found', 404);
+  }
+}
+
+class UnauthorizedError extends AppError {
+  constructor(message = 'Unauthorized') {
+    super(message, 401);
+  }
+}
+
+class ForbiddenError extends AppError {
+  constructor(message = 'Forbidden') {
+    super(message, 403);
+  }
+}
+
+// Async handler wrapper
+const catchAsync = (fn) => {
+  return (req, res, next) => {
+    fn(req, res, next).catch(next);
+  };
+};
+
+// Error handling middleware
+const errorHandler = (err, req, res, next) => {
+  let statusCode = err.statusCode || 500;
+  let message = err.message || 'Internal Server Error';
+  let errors = err.errors || [];
+  
+  // Mongoose bad ObjectId
+  if (err.name === 'CastError') {
+    statusCode = 400;
+    message = 'Invalid ID format';
+  }
+  
+  // Mongoose duplicate key
+  if (err.code === 11000) {
+    statusCode = 400;
+    const field = Object.keys(err.keyValue)[0];
+    message = field + ' already exists';
+  }
+  
+  // Mongoose validation error
+  if (err.name === 'ValidationError') {
+    statusCode = 400;
+    errors = Object.values(err.errors).map(val => ({
+      field: val.path,
+      message: val.message
+    }));
+    message = 'Validation failed';
+  }
+  
+  // JWT errors
+  if (err.name === 'JsonWebTokenError') {
+    statusCode = 401;
+    message = 'Invalid token';
+  }
+  
+  if (err.name === 'TokenExpiredError') {
+    statusCode = 401;
+    message = 'Token expired';
+  }
+  
+  // Log error
+  console.error('ERROR:', {
+    message: err.message,
+    statusCode: statusCode,
+    stack: err.stack,
+    url: req.originalUrl,
+    method: req.method,
+    ip: req.ip,
+    userId: req.user?.id
+  });
+  
+  // Send response
+  const response = {
+    success: false,
+    error: message,
+    ...(errors.length > 0 && { errors }),
+    ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
+  };
+  
+  res.status(statusCode).json(response);
+};
+
+// 404 handler
+const notFoundHandler = (req, res, next) => {
+  next(new NotFoundError('Route ' + req.originalUrl));
+};
+
+// Usage in routes
+app.get('/users/:id', catchAsync(async (req, res, next) => {
+  const user = await User.findById(req.params.id);
+  
+  if (!user) {
+    return next(new NotFoundError('User'));
+  }
+  
+  res.json({ user });
+}));
+
+app.post('/users', catchAsync(async (req, res, next) => {
+  const { error, value } = userSchema.validate(req.body);
+  
+  if (error) {
+    const errors = error.details.map(d => ({
+      field: d.path.join('.'),
+      message: d.message
+    }));
+    return next(new ValidationError('Invalid input', errors));
+  }
+  
+  const user = await User.create(value);
+  res.status(201).json({ user });
+}));
+
+// Apply error handlers (must be last)
+app.use(notFoundHandler);
+app.use(errorHandler);</code></pre>
+
+💡 <span class="hook">Memory hook: Error handling = custom classes + centralized handler + proper logging.</span>`
+    }
+  ]
+},
+{
+  title: "4. Advanced",
+  questions: [
+    {
+      q: "How do you detect and fix memory leaks in Node.js?",
+      a: `<strong>Common causes:</strong>
+1. Global variables accumulating data
+2. Closures retaining references
+3. Event listeners not removed
+4. Timers (setInterval) not cleared
+5. Caches without size limits
+
+<strong>Detection:</strong>
+
+<pre><code>// Monitor heap usage
+setInterval(() => {
+  const usage = process.memoryUsage();
+  console.log({
+    rss: Math.round(usage.rss / 1024 / 1024) + 'MB',
+    heapTotal: Math.round(usage.heapTotal / 1024 / 1024) + 'MB',
+    heapUsed: Math.round(usage.heapUsed / 1024 / 1024) + 'MB'
+  });
+}, 5000);
+
+// Use --inspect flag and Chrome DevTools
+// node --inspect app.js
+// Open chrome://inspect</code></pre>
+
+<strong>Fixing common leaks:</strong>
+
+<pre><code>// BAD: Event listener leak
+function subscribe() {
+  emitter.on('data', handler); // Adds listener every call
+}
+
+// GOOD: Remove listener
+function subscribe() {
+  emitter.on('data', handler);
+  return () => emitter.off('data', handler);
+}
+
+// BAD: Unbounded cache
+const cache = {};
+function getData(key) {
+  if (!cache[key]) {
+    cache[key] = expensiveComputation(key);
+  }
+  return cache[key];
+}
+
+// GOOD: Use LRU cache
+const LRU = require('lru-cache');
+const cache = new LRU({ max: 500, ttl: 1000 * 60 * 5 });
+
+// BAD: Timer leak
+function startPolling() {
+  setInterval(fetchData, 1000); // Never cleared
+}
+
+// GOOD: Store and clear timer
+let timer;
+function startPolling() {
+  timer = setInterval(fetchData, 1000);
+}
+function stopPolling() {
+  clearInterval(timer);
+}</code></pre>
+
+💡 <span class="hook">Memory hook: Memory leak = forgot to clean up. Always pair setup with teardown.</span>`
+    },
+    {
+      q: "Explain worker threads vs child processes. When to use which?",
+      a: `<strong>Child Processes:</strong>
+- Separate OS process with its own memory space
+- Communicate via IPC
+- Heavyweight, more memory overhead
+- Good for CPU-intensive tasks, running external commands
+- Crash isolation
+
+<pre><code>const { fork } = require('child_process');
+
+// Parent
+const child = fork('worker.js');
+child.send({ task: 'heavy-computation' });
+child.on('message', result => {
+  console.log('Result:', result);
+});
+
+// worker.js (separate file)
+process.on('message', msg => {
+  const result = heavyComputation(msg.task);
+  process.send(result);
+});</code></pre>
+
+<strong>Worker Threads:</strong>
+- Threads within the same process, shared memory
+- Communicate via message ports or SharedArrayBuffer
+- Lightweight, less memory overhead
+- Good for CPU-intensive JavaScript tasks
+- Share the same event loop
+
+<pre><code>const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
+
+if (isMainThread) {
+  const worker = new Worker(__filename, {
+    workerData: { numbers: [1, 2, 3, 4, 5] }
+  });
+  
+  worker.on('message', result => {
+    console.log('Sum:', result);
+  });
+} else {
+  const sum = workerData.numbers.reduce((a, b) => a + b, 0);
+  parentPort.postMessage(sum);
+}</code></pre>
+
+<strong>When to use:</strong>
+- <strong>Child processes:</strong> Running shell commands, CPU-intensive native code, need crash isolation
+- <strong>Worker threads:</strong> CPU-intensive JavaScript (image processing, data parsing, cryptography)
+
+💡 <span class="hook">Memory hook: Child process = separate house. Worker thread = room in same house.</span>`
+    },
+    {
+      q: "What is clustering in Node.js? How does it help with performance?",
+      a: `Clustering allows Node.js to use multiple CPU cores by creating multiple worker processes that share the same port.
+
+<pre><code>const cluster = require('cluster');
+const os = require('os');
+const express = require('express');
+
+if (cluster.isMaster) {
+  const numCPUs = os.cpus().length;
+  console.log('Master process running. Forking', numCPUs, 'workers');
+  
+  for (let i = 0; i < numCPUs; i++) {
+    cluster.fork();
+  }
+  
+  cluster.on('exit', (worker, code, signal) => {
+    console.log('Worker', worker.process.pid, 'died. Restarting...');
+    cluster.fork();
+  });
+} else {
+  const app = express();
+  
+  app.get('/', (req, res) => {
+    res.send('Hello from worker ' + process.pid);
+  });
+  
+  app.listen(3000, () => {
+    console.log('Worker', process.pid, 'started');
+  });
+}</code></pre>
+
+<strong>How it works:</strong>
+- Master process manages workers
+- Workers share the same port (load balanced by OS)
+- Each worker has its own event loop and memory
+- If a worker crashes, master can restart it
+
+<strong>Production alternatives:</strong>
+- PM2 (process manager with clustering)
+- Kubernetes (container orchestration)
+- Load balancer (NGINX, AWS ALB) with multiple Node instances
+
+💡 <span class="hook">Memory hook: Clustering = one Node app, multiple workers, all cores used.</span>`
+    },
+    {
+      q: "How do you implement graceful shutdown in Node.js?",
+      a: `<pre><code>const express = require('express');
+const app = express();
+
+const server = app.listen(3000);
+
+let isShuttingDown = false;
+
+async function gracefulShutdown(signal) {
+  console.log(signal + ' received. Starting graceful shutdown...');
+  isShuttingDown = true;
+  
+  server.close(async () => {
+    console.log('HTTP server closed');
+    
+    try {
+      await db.disconnect();
+      console.log('Database disconnected');
+    } catch (err) {
+      console.error('Error closing database:', err);
+    }
+    
+    try {
+      await redis.quit();
+      console.log('Redis disconnected');
+    } catch (err) {
+      console.error('Error closing Redis:', err);
+    }
+    
+    console.log('Graceful shutdown completed');
+    process.exit(0);
+  });
+  
+  setTimeout(() => {
+    console.error('Could not close connections in time, forcefully shutting down');
+    process.exit(1);
+  }, 30000);
+}
+
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err);
+  gracefulShutdown('uncaughtException');
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+  gracefulShutdown('unhandledRejection');
+});
+
+app.use((req, res, next) => {
+  if (isShuttingDown) {
+    return res.status(503).json({ error: 'Server is shutting down' });
+  }
+  next();
+});</code></pre>
+
+💡 <span class="hook">Memory hook: Graceful shutdown = finish current work, reject new work, clean up, exit.</span>`
+    },
+    {
+      q: "How do you implement background jobs and task queues?",
+      a: `<pre><code>// Using Bull (Redis-based queue)
+const Queue = require('bull');
+
+// Create queues
+const emailQueue = new Queue('email', {
+  redis: { port: 6379, host: 'localhost' }
+});
+
+const reportQueue = new Queue('report', {
+  redis: { port: 6379, host: 'localhost' }
+});
+
+// Add job to queue
+async function sendWelcomeEmail(userId) {
+  await emailQueue.add('welcome', {
+    userId: userId,
+    timestamp: new Date()
+  }, {
+    attempts: 3,
+    backoff: {
+      type: 'exponential',
+      delay: 2000
+    },
+    removeOnComplete: true,
+    removeOnFail: false
+  });
+}
+
+// Process jobs
+emailQueue.process('welcome', async (job) => {
+  console.log('Processing welcome email for user:', job.data.userId);
+  
+  const user = await User.findById(job.data.userId);
+  await sendEmail({
+    to: user.email,
+    subject: 'Welcome!',
+    template: 'welcome'
+  });
+  
+  return { success: true };
+});
+
+// Job events
+emailQueue.on('completed', (job, result) => {
+  console.log('Job completed:', job.id);
+});
+
+emailQueue.on('failed', (job, err) => {
+  console.log('Job failed:', job.id, err.message);
+});
+
+emailQueue.on('stalled', (job) => {
+  console.log('Job stalled:', job.id);
+});
+
+// Scheduled jobs (cron)
+const schedule = require('node-schedule');
+
+schedule.scheduleJob('0 0 * * *', async () => {
+  console.log('Running daily cleanup');
+  await cleanupOldSessions();
+});
+
+// Delayed jobs
+async function scheduleReminder(userId, delayMs) {
+  await emailQueue.add('reminder', { userId }, {
+    delay: delayMs,
+    jobId: 'reminder-' + userId
+  });
+}
+
+// Repeatable jobs
+await reportQueue.add('generate', {}, {
+  repeat: {
+    cron: '0 9 * * 1' // Every Monday at 9 AM
+  }
+});
+
+// Priority queues
+const priorityQueue = new Queue('priority');
+
+await priorityQueue.add('low', { data: 'low' }, { priority: 10 });
+await priorityQueue.add('high', { data: 'high' }, { priority: 1 });
+
+// Job management
+const waiting = await emailQueue.getWaiting();
+const active = await emailQueue.getActive();
+const completed = await emailQueue.getCompleted();
+const failed = await emailQueue.getFailed();
+
+// Retry failed jobs
+const failedJobs = await emailQueue.getFailed();
+for (const job of failedJobs) {
+  await job.retry();
+}
+
+// Clean old jobs
+await emailQueue.clean(1000 * 60 * 60 * 24, 'completed'); // Clean jobs older than 1 day</code></pre>
+
+💡 <span class="hook">Memory hook: Queues = background workers. Add jobs, process asynchronously, handle failures.</span>`
+    },
+    {
+      q: "How do you implement polling and long-polling for real-time updates?",
+      a: `<strong>1. Short Polling (basic):</strong>
+
+<pre><code>// Client
+setInterval(async () => {
+  const response = await fetch('/api/updates');
+  const data = await response.json();
+  if (data.hasUpdates) {
+    updateUI(data.updates);
+  }
+}, 5000); // Every 5 seconds
+
+// Server
+app.get('/api/updates', async (req, res) => {
+  const updates = await getUpdatesSince(req.query.lastCheck);
+  res.json({
+    hasUpdates: updates.length > 0,
+    updates: updates,
+    timestamp: Date.now()
+  });
+});</code></pre>
+
+<strong>2. Long Polling (more efficient):</strong>
+
+<pre><code>// Client
+async function poll() {
+  try {
+    const response = await fetch('/api/updates/long-poll');
+    const data = await response.json();
+    updateUI(data.updates);
+    poll(); // Immediately start next poll
+  } catch (error) {
+    setTimeout(poll, 5000); // Retry after error
+  }
+}
+
+poll();
+
+// Server
+const pendingRequests = new Map();
+
+app.get('/api/updates/long-poll', async (req, res) => {
+  const clientId = req.query.clientId;
+  const lastCheck = req.query.lastCheck || Date.now() - 60000;
+  
+  // Check for immediate updates
+  const updates = await getUpdatesSince(lastCheck);
+  
+  if (updates.length > 0) {
+    return res.json({ updates, timestamp: Date.now() });
+  }
+  
+  // No updates - hold the request
+  const timeout = setTimeout(() => {
+    pendingRequests.delete(clientId);
+    res.json({ updates: [], timestamp: Date.now() });
+  }, 30000); // 30 second timeout
+  
+  pendingRequests.set(clientId, { res, timeout });
+  
+  req.on('close', () => {
+    clearTimeout(timeout);
+    pendingRequests.delete(clientId);
+  });
+});
+
+// When new data arrives
+function notifyClients(updates) {
+  for (const [clientId, { res, timeout }] of pendingRequests) {
+    clearTimeout(timeout);
+    res.json({ updates, timestamp: Date.now() });
+    pendingRequests.delete(clientId);
+  }
+}
+
+// Example: When new message arrives
+app.post('/api/messages', async (req, res) => {
+  const message = await saveMessage(req.body);
+  notifyClients([message]); // Notify all waiting clients
+  res.status(201).json(message);
+});</code></pre>
+
+<strong>Comparison:</strong>
+- <strong>Short polling:</strong> Simple, but wasteful (many empty responses)
+- <strong>Long polling:</strong> More efficient, but still HTTP overhead
+- <strong>WebSockets:</strong> Best for real-time, but more complex
+- <strong>SSE:</strong> Good for server-to-client only, simpler than WebSockets
+
+💡 <span class="hook">Memory hook: Long polling = hold request until data ready. Better than constant polling.</span>`
+    }
+  ]
+},
+{
+  title: "5. Very Advanced and Remaining Topics",
+  questions: [
+    {
+      q: "Explain Node.js streams. What are the types and when to use them?",
+      a: `Streams are collections of data that are processed chunk by chunk instead of all at once.
+
+<strong>Types of streams:</strong>
+1. <strong>Readable:</strong> Read data from a source (fs.createReadStream, http request)
+2. <strong>Writable:</strong> Write data to a destination (fs.createWriteStream, http response)
+3. <strong>Duplex:</strong> Both readable and writable (TCP sockets, WebSockets)
+4. <strong>Transform:</strong> Modify data as it's read/written (zlib, crypto)
+
+<pre><code>const fs = require('fs');
+const zlib = require('zlib');
+
+// BAD: Loads entire file into memory
+const data = fs.readFileSync('large-file.txt');
+
+// GOOD: Process file chunk by chunk
+const readStream = fs.createReadStream('large-file.txt');
+const writeStream = fs.createWriteStream('large-file.txt.gz');
+const gzip = zlib.createGzip();
+
+readStream
+  .pipe(gzip)
+  .pipe(writeStream)
+  .on('finish', () => {
+    console.log('File compressed successfully');
+  });
+
+// Using async iterators (modern approach)
+async function processFile() {
+  const readStream = fs.createReadStream('large-file.txt', {
+    highWaterMark: 64 * 1024
+  });
+  
+  for await (const chunk of readStream) {
+    console.log('Processing chunk of', chunk.length, 'bytes');
+  }
+}
+
+// Custom readable stream
+const { Readable } = require('stream');
+
+class NumberStream extends Readable {
+  constructor(options) {
+    super(options);
+    this.currentNumber = 0;
+    this.maxNumbers = 100;
+  }
+  
+  _read(size) {
+    if (this.currentNumber >= this.maxNumbers) {
+      this.push(null);
+      return;
+    }
+    
+    this.push(String(this.currentNumber++));
+  }
+}
+
+const numberStream = new NumberStream();
+numberStream.pipe(process.stdout);</code></pre>
+
+<strong>Backpressure:</strong> When writable stream can't keep up with readable stream, it signals to slow down. pipe() handles this automatically.
+
+💡 <span class="hook">Memory hook: Streams = water pipe. Data flows continuously, not all at once.</span>`
+    },
+    {
+      q: "How does Node.js handle concurrency if it's single-threaded?",
+      a: `Node.js uses an event-driven, non-blocking I/O model with the event loop and libuv thread pool.
+
+<strong>How it works:</strong>
+
+1. <strong>Single JavaScript thread:</strong> Your code runs on one thread
+2. <strong>Event loop:</strong> Manages async operations and callbacks
+3. <strong>libuv thread pool:</strong> Handles I/O operations in background threads
+4. <strong>Non-blocking I/O:</strong> When I/O starts, Node doesn't wait
+
+<pre><code>// This doesn't block the event loop
+fs.readFile('file.txt', (err, data) => {
+  console.log(data);
+});
+
+// Meanwhile, this runs immediately
+console.log('This runs first');
+
+// Multiple I/O operations run in parallel
+fs.readFile('file1.txt', callback1);
+fs.readFile('file2.txt', callback2);
+fs.readFile('file3.txt', callback3);
+// All three start at the same time</code></pre>
+
+<strong>libuv thread pool:</strong>
+- Default size: 4 threads (configurable via UV_THREADPOOL_SIZE)
+- Used for: file system, DNS, crypto, compression
+- NOT used for: HTTP requests, database queries (they use OS-level async I/O)
+
+<strong>Why this model works:</strong>
+- Most backend apps are I/O bound
+- While waiting for I/O, Node can handle other requests
+- One thread can handle thousands of concurrent connections
+
+<strong>When single-threaded is a problem:</strong>
+- CPU-intensive tasks
+- Solution: Use worker threads, child processes, or clustering
+
+💡 <span class="hook">Memory hook: Node = one chef, many orders. Chef doesn't wait for oven, starts next order.</span>`
+    },
+    {
+      q: "What are the best practices for structuring a production Node.js application?",
+      a: `<strong>Project structure:</strong>
+
+<pre>src/
+├── config/
+├── controllers/
+├── services/
+├── models/
+├── middlewares/
+├── routes/
+├── utils/
+├── jobs/
+├── app.js
+└── server.js</pre>
+
+<strong>Best practices:</strong>
+
+<pre><code>// 1. Use environment variables
+const config = {
+  port: process.env.PORT || 3000,
+  dbUrl: process.env.DATABASE_URL,
+  jwtSecret: process.env.JWT_SECRET
+};
+
+// 2. Centralized error handling
+class AppError extends Error {
+  constructor(message, statusCode, isOperational = true) {
+    super(message);
+    this.statusCode = statusCode;
+    this.isOperational = isOperational;
+  }
+}
+
+// 3. Input validation middleware
+const validate = (schema) => (req, res, next) => {
+  const { error } = schema.validate(req.body);
+  if (error) {
+    return res.status(400).json({ error: error.details[0].message });
+  }
+  next();
+};
+
+// 4. Async wrapper
+const asyncHandler = (fn) => (req, res, next) => {
+  Promise.resolve(fn(req, res, next)).catch(next);
+};
+
+app.get('/users', asyncHandler(async (req, res) => {
+  const users = await User.find();
+  res.json(users);
+}));
+
+// 5. Structured logging
+const logger = {
+  info: (msg, meta) => console.log(JSON.stringify({ level: 'info', msg, ...meta })),
+  error: (msg, meta) => console.error(JSON.stringify({ level: 'error', msg, ...meta }))
+};
+
+// 6. Health check
+app.get('/health', (req, res) => {
+  res.json({
+    status: 'healthy',
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime()
+  });
+});
+
+// 7. Security headers
+const helmet = require('helmet');
+app.use(helmet());
+
+// 8. Request ID
+app.use((req, res, next) => {
+  req.requestId = req.headers['x-request-id'] || crypto.randomUUID();
+  res.setHeader('X-Request-Id', req.requestId);
+  next();
+});</code></pre>
+
+💡 <span class="hook">Memory hook: Production app = organized, secure, monitored, maintainable.</span>`
+    },
+    {
+      q: "How do you test a Node.js API? What tools and strategies do you use?",
+      a: `<strong>Testing tools:</strong>
+- <strong>Jest:</strong> Test runner, assertions, mocking
+- <strong>Supertest:</strong> HTTP assertions for Express
+
+<strong>Test structure:</strong>
+
+<pre><code>const request = require('supertest');
+const app = require('../app');
+const User = require('../models/User');
+
+beforeEach(async () => {
+  await User.deleteMany();
+});
+
+describe('POST /api/users', () => {
+  it('should create a new user', async () => {
+    const res = await request(app)
+      .post('/api/users')
+      .send({
+        name: 'John Doe',
+        email: 'john@example.com',
+        password: 'password123'
+      });
+    
+    expect(res.statusCode).toBe(201);
+    expect(res.body).toHaveProperty('id');
+    expect(res.body.name).toBe('John Doe');
+  });
+  
+  it('should return 400 if email is missing', async () => {
+    const res = await request(app)
+      .post('/api/users')
+      .send({
+        name: 'John Doe',
+        password: 'password123'
+      });
+    
+    expect(res.statusCode).toBe(400);
+  });
+  
+  it('should return 409 if email already exists', async () => {
+    await request(app)
+      .post('/api/users')
+      .send({
+        name: 'John Doe',
+        email: 'john@example.com',
+        password: 'password123'
+      });
+    
+    const res = await request(app)
+      .post('/api/users')
+      .send({
+        name: 'Jane Doe',
+        email: 'john@example.com',
+        password: 'password456'
+      });
+    
+    expect(res.statusCode).toBe(409);
+  });
+});
+
+describe('GET /api/users/:id', () => {
+  it('should return user by id', async () => {
+    const createUser = await request(app)
+      .post('/api/users')
+      .send({
+        name: 'John Doe',
+        email: 'john@example.com',
+        password: 'password123'
+      });
+    
+    const userId = createUser.body.id;
+    
+    const res = await request(app)
+      .get('/api/users/' + userId);
+    
+    expect(res.statusCode).toBe(200);
+    expect(res.body.id).toBe(userId);
+  });
+  
+  it('should return 404 if user not found', async () => {
+    const res = await request(app)
+      .get('/api/users/999999');
+    
+    expect(res.statusCode).toBe(404);
+  });
+});</code></pre>
+
+<strong>Testing strategies:</strong>
+1. Unit tests: Test individual functions
+2. Integration tests: Test API endpoints
+3. Mock external services
+4. Test edge cases
+5. Test authentication
+
+💡 <span class="hook">Memory hook: Test like a user. What would they try? What could go wrong?</span>`
+    },
+    {
+      q: "How do you send emails in Node.js?",
+      a: `<pre><code>const nodemailer = require('nodemailer');
+
+// Create transporter
+const transporter = nodemailer.createTransport({
+  host: process.env.SMTP_HOST,
+  port: process.env.SMTP_PORT || 587,
+  secure: false,
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS
+  }
+});
+
+// Send email
+async function sendEmail({ to, subject, html, text }) {
+  try {
+    const info = await transporter.sendMail({
+      from: process.env.FROM_EMAIL,
+      to,
+      subject,
+      html,
+      text
+    });
+    
+    console.log('Email sent:', info.messageId);
+    return info;
+  } catch (error) {
+    console.error('Failed to send email:', error);
+    throw error;
+  }
+}
+
+// Usage
+await sendEmail({
+  to: 'user@example.com',
+  subject: 'Welcome to our app',
+  html: '<h1>Welcome!</h1><p>Thanks for signing up.</p>',
+  text: 'Welcome! Thanks for signing up.'
+});
+
+// Email templates
+const templates = {
+  welcome: (name) => ({
+    subject: 'Welcome to MyApp',
+    html: '<h1>Welcome ' + name + '!</h1>',
+    text: 'Welcome ' + name + '!'
+  }),
+  
+  resetPassword: (resetUrl) => ({
+    subject: 'Password Reset Request',
+    html: '<p>Click <a href="' + resetUrl + '">here</a> to reset your password.</p>',
+    text: 'Reset your password: ' + resetUrl
+  })
+};
+
+// Send templated email
+async function sendWelcomeEmail(user) {
+  const template = templates.welcome(user.name);
+  await sendEmail({
+    to: user.email,
+    ...template
+  });
+}
+
+// Using EmailJS (alternative)
+const Email = require('emailjs');
+
+const emailServer = Email.SMTP.connect({
+  host: process.env.SMTP_HOST,
+  port: 587,
+  user: process.env.SMTP_USER,
+  password: process.env.SMTP_PASS,
+  tls: true
+});
+
+await emailServer.send({
+  from: process.env.FROM_EMAIL,
+  to: 'user@example.com',
+  subject: 'Test',
+  text: 'Hello'
+});</code></pre>
+
+💡 <span class="hook">Memory hook: Emails = transporter + template + send. Use queues for bulk sending.</span>`
+    },
+    {
+      q: "How do you debug and profile a Node.js application?",
+      a: `<strong>1. Debugging with --inspect:</strong>
+
+<pre><code># Start with debugger
+node --inspect app.js
+
+# Or with break on first line
+node --inspect-brk app.js
+
+# Open Chrome DevTools
+# chrome://inspect</code></pre>
+
+<strong>2. Logging and tracing:</strong>
+
+<pre><code>// Add request ID for tracing
+app.use((req, res, next) => {
+  req.requestId = crypto.randomUUID();
+  res.setHeader('X-Request-Id', req.requestId);
+  next();
+});
+
+// Log with context
+const logger = {
+  info: (msg, meta) => {
+    console.log(JSON.stringify({
+      timestamp: new Date().toISOString(),
+      level: 'info',
+      message: msg,
+      ...meta
+    }));
+  }
+};
+
+logger.info('Processing request', {
+  requestId: req.requestId,
+  userId: req.user?.id,
+  action: 'createUser'
+});</code></pre>
+
+<strong>3. Performance profiling:</strong>
+
+<pre><code># CPU profiling
+node --prof app.js
+node --prof-process isolate-*.log > profile.txt
+
+# Heap snapshot
+node --inspect app.js
+# Take heap snapshot in Chrome DevTools
+
+# Clinic.js (comprehensive profiling)
+npx clinic doctor -- node app.js
+npx clinic flame -- node app.js
+npx clinic bubbleprof -- node app.js</code></pre>
+
+<strong>4. Memory monitoring:</strong>
+
+<pre><code>setInterval(() => {
+  const usage = process.memoryUsage();
+  console.log({
+    rss: Math.round(usage.rss / 1024 / 1024) + 'MB',
+    heapTotal: Math.round(usage.heapTotal / 1024 / 1024) + 'MB',
+    heapUsed: Math.round(usage.heapUsed / 1024 / 1024) + 'MB'
+  });
+}, 5000);</code></pre>
+
+<strong>5. APM tools (production):</strong>
+- New Relic
+- Datadog
+- AppDynamics
+- Elastic APM
+
+💡 <span class="hook">Memory hook: Debug = inspect + logs. Profile = measure before optimizing.</span>`
+    }
+  ]
+}
+];
+
+let currentSection = 0;
+
+function renderSections() {
+  const container = document.getElementById('sections');
+  container.innerHTML = '';
+  
+  sections.forEach((section, index) => {
+    const sectionDiv = document.createElement('div');
+    sectionDiv.className = 'section' + (index === 0 ? ' active' : '');
+    sectionDiv.id = 'section-' + index;
+    
+    let html = '<button class="show-all" onclick="showAllAnswers(' + index + ')">Show All Answers</button>';
+    
+    section.questions.forEach((q, qIndex) => {
+      html += '<div class="question-card">';
+      html += '<div class="question">' + q.q + '</div>';
+      html += '<button class="toggle-btn" onclick="toggleAnswer(' + index + ',' + qIndex + ')">Show Answer</button>';
+      html += '<div class="answer" id="answer-' + index + '-' + qIndex + '">' + q.a + '</div>';
+      html += '</div>';
+    });
+    
+    sectionDiv.innerHTML = html;
+    container.appendChild(sectionDiv);
+  });
+}
+
+function showSection(index) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + index).classList.add('active');
+  document.querySelectorAll('.tab')[index].classList.add('active');
+  window.scrollTo(0, 0);
+  currentSection = index;
+}
+
+function toggleAnswer(sectionIndex, questionIndex) {
+  const answer = document.getElementById('answer-' + sectionIndex + '-' + questionIndex);
+  const btn = answer.previousElementSibling;
+  answer.classList.toggle('show');
+  btn.textContent = answer.classList.contains('show') ? 'Hide Answer' : 'Show Answer';
+}
+
+function showAllAnswers(sectionIndex) {
+  const section = document.getElementById('section-' + sectionIndex);
+  section.querySelectorAll('.answer').forEach(a => {
+    a.classList.add('show');
+    a.previousElementSibling.textContent = 'Hide Answer';
+  });
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  const newTheme = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', newTheme);
+  localStorage.setItem('theme', newTheme);
+}
+
+const savedTheme = localStorage.getItem('theme') || 
+  (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+document.documentElement.setAttribute('data-theme', savedTheme);
+
+renderSections();
+</script>
+</body>
+</html>

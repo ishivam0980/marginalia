@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>14. Microservices, Messaging and Distributed Systems Basics</title>
+  <style>
+    :root {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f1f5f9;
+      --bg-header: rgba(255, 255, 255, 0.92);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --hook-bg: #fffbeb;
+      --hook-border: #f59e0b;
+      --hook-text: #78350f;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --code-border: #1e293b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #0b1120;
+      --bg-secondary: #111827;
+      --bg-tertiary: #1e293b;
+      --bg-header: rgba(17, 24, 39, 0.92);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #1f2937;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --hook-bg: rgba(245, 158, 11, 0.12);
+      --hook-border: #d97706;
+      --hook-text: #fde68a;
+      --code-bg: #060a14;
+      --code-text: #e2e8f0;
+      --code-border: #1e293b;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.65;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Sticky Top Header & Navigation */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-header);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 16px 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .guide-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .guide-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent);
+    }
+
+    /* Navigation Tabs */
+    .tabs-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 1px;
+    }
+
+    .tabs-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-tertiary);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .tab-count {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background-color: var(--bg-tertiary);
+      color: var(--text-secondary);
+    }
+
+    .tab-btn.active .tab-count {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-title-group h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .show-all-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .show-all-btn:hover {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Question Cards */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .question-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .question-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .question-heading {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 1.03rem;
+      font-weight: 650;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .q-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 7px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .toggle-answer-btn {
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-answer-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .toggle-answer-btn.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Answer Content */
+    .answer-panel {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-color);
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .answer-panel.open {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .answer-text {
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+      line-height: 1.7;
+    }
+
+    .answer-text code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.86em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background-color: var(--bg-tertiary);
+      color: var(--accent);
+    }
+
+    .code-block-wrapper {
+      margin-top: 14px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--code-border);
+      background-color: var(--code-bg);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background-color: rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid var(--code-border);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .copy-code-btn {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-code-btn:hover {
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--code-text);
+    }
+
+    .memory-hook {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-left: 4px solid var(--hook-border);
+      background-color: var(--hook-bg);
+      color: var(--hook-text);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .memory-hook strong {
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .guide-title {
+        font-size: 1rem;
+      }
+
+      .card-top {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toggle-answer-btn {
+        align-self: flex-start;
+      }
+
+      .question-card {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="title-row">
+        <div>
+          <h1 class="guide-title">14. Microservices, Messaging and Distributed Systems Basics</h1>
+          <p class="guide-subtitle">38 Interview &amp; Architecture Questions with Code Snippets &amp; Memory Hooks</p>
+        </div>
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle color theme">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+      <nav id="tabsNav" class="tabs-nav" role="tablist" aria-label="Study Guide Sections"></nav>
+    </div>
+  </header>
+
+  <main id="mainContent" class="main-container"></main>
+
+  <script>
+    const sections = [
+      { id: "core", title: "1. Core", description: "Foundational concepts, patterns, resilience, and distributed data basics." },
+      { id: "tricky", title: "2. Tricky Scenarios", description: "Edge cases, duplicate delivery, transactional outbox, consistency, and tracing." },
+      { id: "practical", title: "3. Practical Implementation", description: "Hands-on Node.js implementations for Kafka, Sagas, DLQs, Redis locks, and API Gateways." },
+      { id: "advanced", title: "4. Advanced", description: "Event sourcing, consistent hashing, leader election, backpressure, and messaging topologies." }
+    ];
+
+    const questionsData = [
+      // Section 1: 1. Core (1-23)
+      {
+        id: 1,
+        section: "core",
+        question: "What are microservices? How are they different from monoliths?",
+        answer: "Monoliths are single codebases with shared databases and tight coupling. Microservices are small, independent services with their own codebases and databases, communicating over a network. Use microservices for large teams and independent scaling; stick to monoliths for small teams and simple apps.",
+        hook: "Microservices = small independent teams owning small independent services. Monolith = one team, one codebase."
+      },
+      {
+        id: 2,
+        section: "core",
+        question: "What are the benefits and trade-offs of microservices?",
+        answer: "Benefits include independent deployment, technology flexibility, and fault isolation. Trade-offs include network complexity, data consistency challenges, distributed tracing difficulties, and higher operational overhead.",
+        hook: "Microservices trade operational complexity for team scalability. Don't start with microservices unless you have to."
+      },
+      {
+        id: 3,
+        section: "core",
+        question: "What is an API Gateway? Why do you need one?",
+        answer: "An API Gateway is a single entry point that routes client requests to appropriate microservices. It handles routing, authentication, rate limiting, and request aggregation, preventing clients from needing to know multiple service endpoints.",
+        hook: "API Gateway = receptionist. All visitors come through one door, get directed to right department."
+      },
+      {
+        id: 4,
+        section: "core",
+        question: "What is service discovery? Why is it needed?",
+        answer: "Service discovery helps services find each other in dynamic environments where IP addresses change due to scaling or failures. It uses a registry (like Consul or Eureka) where services register themselves and others look them up.",
+        hook: "Service discovery = phone book for services. Services register themselves, others look them up."
+      },
+      {
+        id: 5,
+        section: "core",
+        question: "What are message brokers? Compare Kafka, RabbitMQ, and Redis.",
+        answer: "Message brokers enable async communication. RabbitMQ is good for complex routing and task queues. Kafka is for high-throughput event streaming and replay. Redis is for low-latency, simple pub/sub or caching.",
+        hook: "RabbitMQ = smart router. Kafka = event log. Redis = fast messenger."
+      },
+      {
+        id: 6,
+        section: "core",
+        question: "What is event-driven architecture?",
+        answer: "A pattern where services communicate by producing and consuming events (facts like \"OrderPlaced\"). It enables loose coupling and scalability but introduces eventual consistency and duplicate handling challenges.",
+        hook: "Event-driven = services react to things that happened. Loose coupling, eventual consistency."
+      },
+      {
+        id: 7,
+        section: "core",
+        question: "What are the different message delivery guarantees?",
+        answer: "At-most-once (may lose), at-least-once (may duplicate, most common), and exactly-once (hardest, requires idempotency).",
+        hook: "At-most-once = may lose. At-least-once = may duplicate. Exactly-once = perfect (hard)."
+      },
+      {
+        id: 8,
+        section: "core",
+        question: "What is the Saga pattern? How does it solve distributed transactions?",
+        answer: "Sagas manage consistency across services by breaking transactions into local steps with compensating actions to undo changes if a step fails. Choreography uses events; Orchestration uses a central coordinator.",
+        hook: "Saga = local transactions + compensations. Choreography = events. Orchestration = coordinator."
+      },
+      {
+        id: 9,
+        section: "core",
+        question: "What is CQRS? When should you use it?",
+        answer: "CQRS separates read (query) and write (command) models, often using different databases. Use it when read/write ratios differ significantly or complex queries slow down writes.",
+        hook: "CQRS = separate read and write paths. Optimize each independently. Eventual consistency."
+      },
+      {
+        id: 10,
+        section: "core",
+        question: "What is the CAP theorem?",
+        answer: "In a distributed system, you can only guarantee two of three: Consistency, Availability, and Partition Tolerance. Since partitions are inevitable, you must choose between CP (consistent but may fail) and AP (always responds but may be stale).",
+        hook: "CAP = pick 2 of 3. P is mandatory, so choose C or A during partitions."
+      },
+      {
+        id: 11,
+        section: "core",
+        question: "What is idempotency and why is it important in distributed systems?",
+        answer: "Idempotency ensures that making the same request multiple times produces the same result. It’s crucial for handling retries and duplicates safely using idempotency keys or unique constraints.",
+        codeLang: "javascript",
+        code: `async function processPayment({ idempotencyKey, orderId, amount }) {
+  const existing = await db.payments.findUnique({ where: { idempotencyKey } });
+  if (existing) return existing; // Safe duplicate response
+
+  return db.payments.create({
+    data: { idempotencyKey, orderId, amount, status: "COMPLETED" }
+  });
+}`,
+        hook: "Idempotency = safe to retry. Use idempotency keys, unique constraints, or check-before-action."
+      },
+      {
+        id: 12,
+        section: "core",
+        question: "What is the bulkhead pattern and how does it prevent cascading failures?",
+        answer: "The bulkhead pattern isolates resources (like thread pools) for different operations so that a failure or slowdown in one area doesn't exhaust resources for the entire application.",
+        hook: "Bulkhead = isolate resources. Slow service can't take down entire app. Separate pools for separate concerns."
+      },
+      {
+        id: 13,
+        section: "core",
+        question: "How do you implement retry with exponential backoff?",
+        answer: "Retry failed transient operations with increasing delays (e.g., 1s, 2s, 4s) and jitter to avoid overwhelming the failing service. Only retry safe, transient errors like timeouts or 5xx codes.",
+        codeLang: "javascript",
+        code: `async function retryWithBackoff(fn, maxRetries = 3, baseDelayMs = 1000) {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      const isTransient = err.status >= 500 || err.code === "ETIMEDOUT";
+      if (!isTransient || attempt === maxRetries) throw err;
+
+      const exponential = baseDelayMs * Math.pow(2, attempt);
+      const jitter = Math.random() * 250; // Prevent thundering herd
+      await new Promise((res) => setTimeout(res, exponential + jitter));
+    }
+  }
+}`,
+        hook: "Retry = try again with increasing delays. Exponential backoff + jitter = don't overwhelm."
+      },
+      {
+        id: 14,
+        section: "core",
+        question: "What are health checks and readiness probes? How do you implement them?",
+        answer: "Liveness checks determine if a service is alive (restart if not). Readiness probes determine if it's ready to accept traffic (check dependencies like DB/Cache). Implement them as lightweight HTTP endpoints.",
+        codeLang: "javascript",
+        code: `// Liveness: confirms event loop / process is responsive
+app.get("/healthz", (req, res) => {
+  res.status(200).json({ status: "alive" });
+});
+
+// Readiness: confirms downstream dependencies are reachable
+app.get("/readyz", async (req, res) => {
+  try {
+    await db.query("SELECT 1");
+    await redis.ping();
+    res.status(200).json({ status: "ready" });
+  } catch (err) {
+    res.status(503).json({ status: "not_ready", error: err.message });
+  }
+});`,
+        hook: "Health check = am I alive? Readiness = am I ready? Liveness restarts, readiness stops traffic."
+      },
+      {
+        id: 15,
+        section: "core",
+        question: "What is the database per service pattern? Why is it important?",
+        answer: "Each microservice owns its own database, accessed only via its API. This ensures loose coupling, independent scaling, and clear ownership, though it makes cross-service queries and consistency harder.",
+        hook: "Database per service = each service owns its data. Loose coupling, independent scaling."
+      },
+      {
+        id: 16,
+        section: "core",
+        question: "How do you handle service versioning and backward compatibility?",
+        answer: "Use URL or header versioning. Maintain backward compatibility by adding optional fields rather than removing them. Deprecate old versions with a clear timeline before retiring them.",
+        hook: "Versioning = evolve without breaking. URL versioning = simple. Non-breaking = no version bump."
+      },
+      {
+        id: 17,
+        section: "core",
+        question: "What is observability in distributed systems? How do you achieve it?",
+        answer: "Observability is understanding internal state via external outputs: Logs (what happened), Metrics (how much/many), and Traces (where it went). Use tools like ELK, Prometheus, and Jaeger.",
+        hook: "Observability = logs + metrics + traces. All three needed for full picture."
+      },
+      {
+        id: 18,
+        section: "core",
+        question: "How do you implement timeouts in distributed systems?",
+        answer: "Set timeouts at every level (client, gateway, service, DB) to prevent hanging requests. Use shorter timeouts for critical paths and combine with circuit breakers for resilience.",
+        codeLang: "javascript",
+        code: `async function fetchWithTimeout(url, timeoutMs = 2000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}`,
+        hook: "Timeouts = prevent hanging requests. Set at every level. Hierarchy: client > gateway > service > DB."
+      },
+      {
+        id: 19,
+        section: "core",
+        question: "What are the different load balancing strategies?",
+        answer: "Round Robin (simple rotation), Weighted (by capacity), Least Connections (adaptive), IP Hash (sticky sessions), and Response Time (fastest first).",
+        hook: "Load balancing = distribute requests. Round Robin = simple. Least Connections = adaptive."
+      },
+      {
+        id: 20,
+        section: "core",
+        question: "What are canary and blue-green deployments?",
+        answer: "Blue-Green uses two identical environments for instant switching and rollback. Canary releases to a small % of users first, gradually increasing. Rolling updates instances one by one.",
+        hook: "Blue-Green = instant switch. Canary = gradual %. Rolling = one by one."
+      },
+      {
+        id: 21,
+        section: "core",
+        question: "What is the Strangler Fig pattern for migrating monoliths?",
+        answer: "A strategy to gradually replace a monolith by building new features as microservices and routing traffic away from the monolith over time until it can be retired.",
+        hook: "Strangler Fig = gradual replacement. Add gateway, extract features one by one."
+      },
+      {
+        id: 22,
+        section: "core",
+        question: "How do you implement distributed rate limiting?",
+        answer: "Use shared storage like Redis to track request counts across multiple instances. Algorithms include sliding window (accurate), fixed window (simple), and token bucket (flexible).",
+        codeLang: "javascript",
+        code: `async function isAllowed(redis, clientId, limit = 100, windowSec = 60) {
+  const key = \`ratelimit:\${clientId}:\${Math.floor(Date.now() / (windowSec * 1000))}\`;
+  const count = await redis.incr(key);
+  if (count === 1) await redis.expire(key, windowSec);
+  return count <= limit;
+}`,
+        hook: "Distributed rate limit = Redis counters shared across instances. Sliding window = accurate."
+      },
+      {
+        id: 23,
+        section: "core",
+        question: "How do you handle cache invalidation in distributed systems?",
+        answer: "Use TTL as a safety net. For immediate consistency, use write-through or event-based invalidation (publishing events when data changes) to clear caches across services.",
+        hook: "Cache invalidation = hard. TTL = safety net. Event-based = distributed. Always invalidate on write."
+      },
+
+      // Section 2: 2. Tricky Scenarios (24-28)
+      {
+        id: 24,
+        section: "tricky",
+        question: "What happens when a message is processed twice? How do you handle it?",
+        answer: "Duplicate processing can cause double charges or data corruption. Handle it by making consumers idempotent: check if the message ID was already processed before taking action.",
+        codeLang: "javascript",
+        code: `async function handleOrderEvent(event) {
+  // Atomic check-and-insert using unique message_id constraint
+  const inserted = await db.processedMessages.insertIgnore({
+    messageId: event.id,
+    processedAt: new Date()
+  });
+  if (!inserted) return; // Already processed, safely skip
+
+  await chargeCustomer(event.orderId, event.amount);
+}`,
+        hook: "Duplicate messages WILL happen. Always check if already processed before taking action."
+      },
+      {
+        id: 25,
+        section: "tricky",
+        question: "What is the outbox pattern? Why is it needed?",
+        answer: "The outbox pattern saves events to the database in the same transaction as business data, then a separate process publishes them. This ensures atomicity and prevents lost events if the publisher fails.",
+        codeLang: "javascript",
+        code: `// 1. Save business data + outbox event in ONE local DB transaction
+await db.transaction(async (tx) => {
+  const order = await tx.orders.create({ data: orderPayload });
+  await tx.outbox.create({
+    data: {
+      aggregateId: order.id,
+      type: "OrderCreated",
+      payload: JSON.stringify(order),
+      published: false
+    }
+  });
+});
+// 2. Background worker polls unpublished rows -> publishes to broker -> marks published`,
+        hook: "Outbox = write event to DB first, publish later. Atomic with business data. No lost events."
+      },
+      {
+        id: 26,
+        section: "tricky",
+        question: "What is eventual consistency? How is it different from strong consistency?",
+        answer: "Strong consistency means reads always return the latest write. Eventual consistency means reads may return stale data temporarily but will converge. Use eventual consistency for performance and availability in distributed systems.",
+        hook: "Eventual consistency = fast but temporarily stale. Strong consistency = slow but always accurate."
+      },
+      {
+        id: 27,
+        section: "tricky",
+        question: "What is a circuit breaker? How does it prevent cascading failures?",
+        answer: "A circuit breaker detects failures and stops calling a failing service temporarily (Open state) to prevent resource exhaustion. It tests the service periodically (Half-Open) before resuming normal flow (Closed).",
+        codeLang: "javascript",
+        code: `class CircuitBreaker {
+  constructor(fn, threshold = 5, resetTimeoutMs = 10000) {
+    this.fn = fn;
+    this.threshold = threshold;
+    this.resetTimeoutMs = resetTimeoutMs;
+    this.failures = 0;
+    this.state = "CLOSED";
+    this.nextAttempt = 0;
+  }
+
+  async call(...args) {
+    if (this.state === "OPEN") {
+      if (Date.now() < this.nextAttempt) throw new Error("Circuit OPEN");
+      this.state = "HALF_OPEN";
+    }
+    try {
+      const result = await this.fn(...args);
+      this.failures = 0;
+      this.state = "CLOSED";
+      return result;
+    } catch (err) {
+      this.failures++;
+      if (this.failures >= this.threshold) {
+        this.state = "OPEN";
+        this.nextAttempt = Date.now() + this.resetTimeoutMs;
+      }
+      throw err;
+    }
+  }
+}`,
+        hook: "Circuit breaker = electrical circuit breaker. Detects failure, stops flow, prevents damage."
+      },
+      {
+        id: 28,
+        section: "tricky",
+        question: "What are the challenges of distributed tracing? How do you solve them?",
+        answer: "Debugging across services is hard because logs are scattered. Solve it by passing a unique Trace ID through all services and using tools like Jaeger or Zipkin to visualize the full request flow.",
+        hook: "Distributed tracing = GPS for requests. Trace ID = journey ID. See full flow, find bottlenecks."
+      },
+
+      // Section 3: 3. Practical Implementation (29-33)
+      {
+        id: 29,
+        section: "practical",
+        question: "Implement a basic event publisher and consumer with Kafka.",
+        answer: "Use <code>kafkajs</code> to create a producer that sends JSON messages to a topic and a consumer with a <code>groupId</code> that subscribes to the topic and processes messages asynchronously.",
+        codeLang: "javascript",
+        code: `const { Kafka } = require("kafkajs");
+
+const kafka = new Kafka({ clientId: "order-service", brokers: ["localhost:9092"] });
+
+// Producer
+async function publishOrderPlaced(order) {
+  const producer = kafka.producer();
+  await producer.connect();
+  await producer.send({
+    topic: "order-events",
+    messages: [{ key: order.id, value: JSON.stringify({ type: "OrderPlaced", order }) }]
+  });
+  await producer.disconnect();
+}
+
+// Consumer
+async function startInventoryConsumer() {
+  const consumer = kafka.consumer({ groupId: "inventory-group" });
+  await consumer.connect();
+  await consumer.subscribe({ topic: "order-events", fromBeginning: false });
+
+  await consumer.run({
+    eachMessage: async ({ message }) => {
+      const event = JSON.parse(message.value.toString());
+      console.log("Reserving inventory for:", event.order.id);
+    }
+  });
+}`,
+        hook: "Kafka producer = publish to topic. Consumer = subscribe with group ID. Same group = load balance."
+      },
+      {
+        id: 30,
+        section: "practical",
+        question: "Implement the Saga pattern with orchestration.",
+        answer: "Create a central orchestrator class that calls each service step-by-step. If a step fails, the orchestrator triggers compensation methods in reverse order to undo previous changes.",
+        codeLang: "javascript",
+        code: `class OrderSagaOrchestrator {
+  constructor(steps) {
+    // steps: [{ name, execute: async (ctx) => {}, compensate: async (ctx) => {} }]
+    this.steps = steps;
+  }
+
+  async run(context) {
+    const completed = [];
+    for (const step of this.steps) {
+      try {
+        await step.execute(context);
+        completed.push(step);
+      } catch (err) {
+        // Compensate completed steps in reverse order
+        for (const doneStep of completed.reverse()) {
+          await doneStep.compensate(context);
+        }
+        throw new Error(\`Saga failed at \${step.name}: \${err.message}\`);
+      }
+    }
+    return context;
+  }
+}`,
+        hook: "Saga orchestrator = conductor. Steps forward on success, steps backward (compensate) on failure."
+      },
+      {
+        id: 31,
+        section: "practical",
+        question: "Implement a dead letter queue for failed messages.",
+        answer: "After N retries, move failed messages to a DLQ topic. Provide an admin interface to inspect, retry, or discard these messages manually to prevent data loss.",
+        codeLang: "javascript",
+        code: `async function processWithDLQ(message, handler, dlqProducer, maxRetries = 3) {
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      await handler(message);
+      return;
+    } catch (err) {
+      if (attempt === maxRetries) {
+        await dlqProducer.send({
+          topic: "order-events.dlq",
+          messages: [{
+            key: message.key,
+            value: message.value,
+            headers: { error: err.message, failedAt: new Date().toISOString() }
+          }]
+        });
+      }
+    }
+  }
+}`,
+        hook: "DLQ = parking lot for broken messages. Retry N times, then park. Admin can retry or discard later."
+      },
+      {
+        id: 32,
+        section: "practical",
+        question: "Implement a distributed lock with Redis.",
+        answer: "Use <code>SET key value NX PX ttl</code> to acquire a lock atomically. Use a unique token to ensure only the owner can release it, and use a Lua script for atomic check-and-delete.",
+        codeLang: "javascript",
+        code: `const crypto = require("crypto");
+
+async function acquireLock(redis, key, ttlMs = 5000) {
+  const token = crypto.randomUUID();
+  const acquired = await redis.set(key, token, "NX", "PX", ttlMs);
+  return acquired === "OK" ? token : null;
+}
+
+async function releaseLock(redis, key, token) {
+  const luaScript = \`
+    if redis.call("GET", KEYS[1]) == ARGV[1] then
+      return redis.call("DEL", KEYS[1])
+    else
+      return 0
+    end
+  \`;
+  return redis.eval(luaScript, 1, key, token);
+}`,
+        hook: "Distributed lock = Redis SET NX PX. Token = owner ID. TTL = auto-expire. Lua script = atomic release."
+      },
+      {
+        id: 33,
+        section: "practical",
+        question: "Implement a simple API Gateway with routing and rate limiting.",
+        answer: "Use Express with <code>http-proxy-middleware</code> to route requests to backend services. Add JWT authentication, rate limiting middleware, and request ID tracing headers.",
+        codeLang: "javascript",
+        code: `const express = require("express");
+const crypto = require("crypto");
+const rateLimit = require("express-rate-limit");
+const { createProxyMiddleware } = require("http-proxy-middleware");
+
+const app = express();
+
+// 1. Tracing ID & Rate Limiting
+app.use((req, res, next) => {
+  req.headers["x-request-id"] = req.headers["x-request-id"] || crypto.randomUUID();
+  next();
+});
+app.use(rateLimit({ windowMs: 60 * 1000, max: 100 }));
+
+// 2. Auth Guard
+app.use("/api", (req, res, next) => {
+  if (!req.headers.authorization) return res.status(401).json({ error: "Unauthorized" });
+  next();
+});
+
+// 3. Service Routing
+app.use("/api/orders", createProxyMiddleware({ target: "http://orders-svc:4001", changeOrigin: true }));
+app.use("/api/users", createProxyMiddleware({ target: "http://users-svc:4002", changeOrigin: true }));
+
+app.listen(8080);`,
+        hook: "API Gateway = single entry point. Auth, rate limit, route, trace. Pass context to services."
+      },
+
+      // Section 4: 4. Advanced (34-38)
+      {
+        id: 34,
+        section: "advanced",
+        question: "What is event sourcing? How is it different from traditional CRUD?",
+        answer: "Event sourcing stores a sequence of events (changes) instead of current state. Current state is derived by replaying events. It provides a full audit trail but adds complexity.",
+        codeLang: "javascript",
+        code: `// Derive current account balance by replaying immutable domain events
+function replayAccountEvents(events) {
+  return events.reduce((state, event) => {
+    switch (event.type) {
+      case "AccountOpened": return { balance: event.initialDeposit };
+      case "FundsDeposited": return { balance: state.balance + event.amount };
+      case "FundsWithdrawn": return { balance: state.balance - event.amount };
+      default: return state;
+    }
+  }, { balance: 0 });
+}`,
+        hook: "Event sourcing = store changes, not state. Full history, but complex. State = replay of events."
+      },
+      {
+        id: 35,
+        section: "advanced",
+        question: "What is consistent hashing and where is it used?",
+        answer: "Consistent hashing maps keys and servers to a circle. Adding/removing a server only affects nearby keys, minimizing remapping. Used in distributed caching and load balancing.",
+        hook: "Consistent hashing = circle with servers and keys. Add/remove server = minimal remapping."
+      },
+      {
+        id: 36,
+        section: "advanced",
+        question: "What is leader election and how do you implement it?",
+        answer: "Leader election ensures only one instance performs a specific task (like scheduled jobs). Implement it using Redis with a TTL-based lock that instances compete for and renew.",
+        codeLang: "javascript",
+        code: `// Periodically compete for leadership and renew lease if leader
+async function runLeaderLoop(redis, instanceId, onLeaderTick) {
+  const lockKey = "scheduler:leader";
+  setInterval(async () => {
+    const acquired = await redis.set(lockKey, instanceId, "NX", "PX", 10000);
+    const currentLeader = await redis.get(lockKey);
+
+    if (acquired === "OK" || currentLeader === instanceId) {
+      await redis.pexpire(lockKey, 10000); // Renew heartbeat lease
+      await onLeaderTick();
+    }
+  }, 4000);
+}`,
+        hook: "Leader election = distributed lock with renewal. One instance is leader, others wait."
+      },
+      {
+        id: 37,
+        section: "advanced",
+        question: "What is backpressure and how do you handle it in message queues?",
+        answer: "Backpressure occurs when producers send faster than consumers can process. Handle it by limiting queue size, using prefetch limits, batching, or auto-scaling consumers.",
+        hook: "Backpressure = flow control. Limit queue size, prefetch, slow producer, scale consumer."
+      },
+      {
+        id: 38,
+        section: "advanced",
+        question: "What are the different types of messaging patterns?",
+        answer: "Point-to-Point (one worker), Publish-Subscribe (broadcast), Request-Reply (RPC), Competing Consumers (parallel processing), and Message Router (content-based routing).",
+        hook: "Point-to-point = one worker. Pub-sub = broadcast. Request-reply = need response."
+      }
+    ];
+
+    // State
+    let activeSectionId = sections[0].id;
+    const revealedAnswers = new Set();
+
+    // Theme Management (defaults to system preference)
+    const themeToggleBtn = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+    const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      if (theme === "dark") {
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = "Light";
+      } else {
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "Dark";
+      }
+    }
+
+    const savedTheme = localStorage.getItem("guide14-theme");
+    applyTheme(savedTheme || (systemDarkQuery.matches ? "dark" : "light"));
+
+    systemDarkQuery.addEventListener("change", (e) => {
+      if (!localStorage.getItem("guide14-theme")) {
+        applyTheme(e.matches ? "dark" : "light");
+      }
+    });
+
+    themeToggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      const next = current === "dark" ? "light" : "dark";
+      localStorage.setItem("guide14-theme", next);
+      applyTheme(next);
+    });
+
+    // Helper: Escape HTML for safe code block rendering
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Render Navigation Tabs
+    function renderTabs() {
+      const tabsNav = document.getElementById("tabsNav");
+      tabsNav.innerHTML = sections
+        .map((sec) => {
+          const count = questionsData.filter((q) => q.section === sec.id).length;
+          const isActive = sec.id === activeSectionId;
+          return `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${isActive}"
+              class="tab-btn ${isActive ? "active" : ""}"
+              data-section="${sec.id}"
+            >
+              <span>${sec.title}</span>
+              <span class="tab-count">${count}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      tabsNav.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeSectionId = btn.dataset.section;
+          renderTabs();
+          renderActiveSection();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    // Render Active Section & Question Cards
+    function renderActiveSection() {
+      const mainContent = document.getElementById("mainContent");
+      const section = sections.find((s) => s.id === activeSectionId);
+      const sectionQuestions = questionsData.filter((q) => q.section === activeSectionId);
+      const allShown = sectionQuestions.every((q) => revealedAnswers.has(q.id));
+
+      const cardsHtml = sectionQuestions
+        .map((item) => {
+          const isOpen = revealedAnswers.has(item.id);
+          const codeHtml = item.code
+            ? `
+              <div class="code-block-wrapper">
+                <div class="code-header">
+                  <span>${item.codeLang || "code"}</span>
+                  <button type="button" class="copy-code-btn" data-id="${item.id}">Copy</button>
+                </div>
+                <pre><code>${escapeHtml(item.code)}</code></pre>
+              </div>
+            `
+            : "";
+
+          return `
+            <article class="question-card" id="question-${item.id}">
+              <div class="card-top">
+                <h3 class="question-heading">
+                  <span class="q-number">Q${item.id}</span>
+                  <span>${item.question}</span>
+                </h3>
+                <button
+                  type="button"
+                  class="toggle-answer-btn ${isOpen ? "active" : ""}"
+                  data-id="${item.id}"
+                  aria-expanded="${isOpen}"
+                >
+                  ${isOpen ? "Hide Answer" : "Show Answer"}
+                </button>
+              </div>
+              <div class="answer-panel ${isOpen ? "open" : ""}" id="answer-${item.id}">
+                <p class="answer-text">${item.answer}</p>
+                ${codeHtml}
+                <div class="memory-hook">
+                  💡 <strong>Memory hook:</strong> ${item.hook}
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      mainContent.innerHTML = `
+        <section aria-label="${section.title}">
+          <div class="section-header">
+            <div class="section-title-group">
+              <h2>${section.title}</h2>
+              <p class="section-meta">${section.description} (${sectionQuestions.length} questions)</p>
+            </div>
+            <button type="button" id="showAllBtn" class="show-all-btn">
+              ${allShown ? "Hide All Answers" : "Show All Answers"}
+            </button>
+          </div>
+          <div class="cards-list">
+            ${cardsHtml}
+          </div>
+        </section>
+      `;
+
+      // Bind Show/Hide All button
+      document.getElementById("showAllBtn").addEventListener("click", () => {
+        if (allShown) {
+          sectionQuestions.forEach((q) => revealedAnswers.delete(q.id));
+        } else {
+          sectionQuestions.forEach((q) => revealedAnswers.add(q.id));
+        }
+        renderActiveSection();
+      });
+
+      // Bind Individual Toggle Answer buttons
+      mainContent.querySelectorAll(".toggle-answer-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.id);
+          if (revealedAnswers.has(id)) {
+            revealedAnswers.delete(id);
+          } else {
+            revealedAnswers.add(id);
+          }
+          renderActiveSection();
+        });
+      });
+
+      // Bind Copy Code buttons
+      mainContent.querySelectorAll(".copy-code-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = Number(btn.dataset.id);
+          const item = questionsData.find((q) => q.id === id);
+          if (!item || !item.code) return;
+          try {
+            await navigator.clipboard.writeText(item.code);
+            btn.textContent = "Copied!";
+            setTimeout(() => {
+              btn.textContent = "Copy";
+            }, 1500);
+          } catch (_) {
+            btn.textContent = "Failed";
+          }
+        });
+      });
+    }
+
+    // Initialize
+    renderTabs();
+    renderActiveSection();
+  </script>
+</body>
+</html>

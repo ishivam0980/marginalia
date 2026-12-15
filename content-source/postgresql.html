@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>12. SQL and PostgreSQL</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #ffffff; --text: #1a1a1a; --card-bg: #f8f9fa; --border: #e0e0e0;
+  --primary: #0066cc; --hover: #0052a3; --code-bg: #f4f4f4;
+}
+[data-theme="dark"] {
+  --bg: #1a1a1a; --text: #e0e0e0; --card-bg: #2a2a2a; --border: #3a3a3a;
+  --primary: #4a9eff; --hover: #3a8eef; --code-bg: #2d2d2d;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.6; padding: 20px;
+  transition: background 0.3s, color 0.3s;
+}
+.container { max-width: 900px; margin: 0 auto; }
+h1 { font-size: 2em; margin-bottom: 20px; }
+.tabs {
+  position: sticky; top: 0; background: var(--bg); z-index: 100;
+  display: flex; gap: 10px; padding: 15px 0; border-bottom: 2px solid var(--border);
+  margin-bottom: 20px; overflow-x: auto; flex-wrap: nowrap;
+}
+.tab {
+  padding: 10px 20px; background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 8px; cursor: pointer; white-space: nowrap; font-weight: 500;
+  transition: all 0.2s;
+}
+.tab:hover { background: var(--primary); color: white; }
+.tab.active { background: var(--primary); color: white; }
+.theme-toggle {
+  position: fixed; top: 20px; right: 20px; padding: 10px 15px;
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+  cursor: pointer; z-index: 101;
+}
+.section { display: none; }
+.section.active { display: block; }
+.show-all {
+  padding: 10px 20px; background: var(--primary); color: white; border: none;
+  border-radius: 8px; cursor: pointer; margin-bottom: 20px; font-weight: 500;
+}
+.show-all:hover { background: var(--hover); }
+.question-card {
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 20px; margin-bottom: 15px;
+}
+.question { font-weight: 600; font-size: 1.1em; margin-bottom: 10px; }
+.toggle-btn {
+  padding: 8px 16px; background: var(--primary); color: white; border: none;
+  border-radius: 6px; cursor: pointer; font-size: 0.9em;
+}
+.toggle-btn:hover { background: var(--hover); }
+.answer { display: none; margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--border); }
+.answer.show { display: block; }
+.hook { background: #fff3cd; padding: 8px 12px; border-radius: 6px; margin: 10px 0; font-style: italic; }
+[data-theme="dark"] .hook { background: #3d3520; }
+pre {
+  background: var(--code-bg); padding: 15px; border-radius: 6px;
+  overflow-x: auto; margin: 10px 0; font-size: 0.9em;
+}
+code { font-family: 'Courier New', monospace; }
+ul, ol { margin: 10px 0 10px 20px; }
+li { margin: 5px 0; }
+strong { color: var(--primary); }
+table { border-collapse: collapse; margin: 10px 0; width: 100%; }
+th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+th { background: var(--card-bg); }
+</style>
+</head>
+<body>
+<button class="theme-toggle" onclick="toggleTheme()">🌓 Theme</button>
+<div class="container">
+<h1>12. SQL and PostgreSQL</h1>
+<div class="tabs">
+<div class="tab active" onclick="showSection(0)">1. Core</div>
+<div class="tab" onclick="showSection(1)">2. Output-Based/Tricky</div>
+<div class="tab" onclick="showSection(2)">3. Practical Problems</div>
+<div class="tab" onclick="showSection(3)">4. Advanced</div>
+</div>
+<div id="sections"></div>
+</div>
+
+<script>
+const sections = [
+{
+  title: "1. Must-Know Core",
+  questions: [
+    {
+      q: "What is the order of execution in a SQL query?",
+      a: `SQL is written in one order but executed in a different order. Understanding this is critical for debugging.
+
+<strong>Written order:</strong>
+<pre><code>SELECT ...
+FROM ...
+JOIN ...
+WHERE ...
+GROUP BY ...
+HAVING ...
+ORDER BY ...
+LIMIT ...</code></pre>
+
+<strong>Execution order:</strong>
+1. <strong>FROM / JOIN</strong> - Tables are loaded and joined
+2. <strong>WHERE</strong> - Rows are filtered
+3. <strong>GROUP BY</strong> - Rows are grouped
+4. <strong>HAVING</strong> - Groups are filtered
+5. <strong>SELECT</strong> - Columns are chosen and expressions computed
+6. <strong>DISTINCT</strong> - Duplicates removed
+7. <strong>ORDER BY</strong> - Results sorted
+8. <strong>LIMIT / OFFSET</strong> - Rows are limited
+
+<strong>Why this matters:</strong>
+- You can't use a SELECT alias in WHERE (WHERE runs before SELECT)
+- You CAN use a SELECT alias in ORDER BY (ORDER BY runs after SELECT)
+- HAVING filters groups, WHERE filters rows
+
+💡 <span class="hook">Memory hook: FROM → WHERE → GROUP → HAVING → SELECT → ORDER → LIMIT. Like a factory assembly line.</span>`
+    },
+    {
+      q: "Explain all types of JOINs with examples.",
+      a: `<strong>Setup:</strong>
+<pre><code>employees: id, name, dept_id
+departments: id, name</code></pre>
+
+<strong>1. INNER JOIN:</strong> Only matching rows from both tables
+<pre><code>SELECT e.name, d.name AS department
+FROM employees e
+INNER JOIN departments d ON e.dept_id = d.id;</code></pre>
+Returns: Employees who have a department.
+
+<strong>2. LEFT JOIN (LEFT OUTER JOIN):</strong> All rows from left table + matching from right
+<pre><code>SELECT e.name, d.name AS department
+FROM employees e
+LEFT JOIN departments d ON e.dept_id = d.id;</code></pre>
+Returns: All employees. If no department, department is NULL.
+
+<strong>3. RIGHT JOIN:</strong> All rows from right table + matching from left
+<pre><code>SELECT e.name, d.name AS department
+FROM employees e
+RIGHT JOIN departments d ON e.dept_id = d.id;</code></pre>
+Returns: All departments. If no employees, employee is NULL.
+
+<strong>4. FULL OUTER JOIN:</strong> All rows from both tables
+<pre><code>SELECT e.name, d.name AS department
+FROM employees e
+FULL OUTER JOIN departments d ON e.dept_id = d.id;</code></pre>
+Returns: All employees AND all departments, with NULLs where no match.
+
+<strong>5. CROSS JOIN:</strong> Cartesian product (every row with every row)
+<pre><code>SELECT e.name, d.name
+FROM employees e
+CROSS JOIN departments d;</code></pre>
+Returns: employees × departments rows.
+
+<strong>6. SELF JOIN:</strong> Table joined with itself
+<pre><code>SELECT e.name AS employee, m.name AS manager
+FROM employees e
+LEFT JOIN employees m ON e.manager_id = m.id;</code></pre>
+Returns: Each employee with their manager.
+
+💡 <span class="hook">Memory hook: INNER = intersection. LEFT = keep all left. FULL = keep both. CROSS = all combinations.</span>`
+    },
+    {
+      q: "What are aggregate functions and how does GROUP BY work?",
+      a: `<strong>Aggregate functions:</strong> Operate on a set of rows and return a single value.
+- <strong>COUNT(*):</strong> Count all rows
+- <strong>COUNT(column):</strong> Count non-NULL values
+- <strong>SUM(column):</strong> Sum of values
+- <strong>AVG(column):</strong> Average
+- <strong>MIN(column):</strong> Minimum
+- <strong>MAX(column):</strong> Maximum
+
+<strong>GROUP BY:</strong> Groups rows that have the same values into summary rows.
+
+<pre><code>SELECT dept_id, COUNT(*) AS employee_count, AVG(salary) AS avg_salary
+FROM employees
+GROUP BY dept_id;</code></pre>
+
+<strong>Rule:</strong> Every column in SELECT that isn't inside an aggregate function MUST appear in GROUP BY.
+
+<strong>HAVING vs WHERE:</strong>
+- WHERE filters rows BEFORE grouping
+- HAVING filters groups AFTER grouping
+
+<pre><code>SELECT dept_id, COUNT(*) AS cnt
+FROM employees
+WHERE salary > 50000
+GROUP BY dept_id
+HAVING COUNT(*) > 5;</code></pre>
+
+This query:
+1. Filters employees with salary > 50000 (WHERE)
+2. Groups by department
+3. Keeps only departments with more than 5 such employees (HAVING)
+
+💡 <span class="hook">Memory hook: WHERE filters rows. HAVING filters groups. GROUP BY creates groups.</span>`
+    },
+    {
+      q: "What are CASE statements and conditional expressions?",
+      a: `CASE statements allow if-then-else logic in SQL queries.
+
+<strong>Basic CASE:</strong>
+<pre><code>SELECT name, salary,
+  CASE
+    WHEN salary > 100000 THEN 'High'
+    WHEN salary > 50000 THEN 'Medium'
+    ELSE 'Low'
+  END AS salary_category
+FROM employees;</code></pre>
+
+<strong>CASE with aggregate functions:</strong>
+<pre><code>SELECT dept_id,
+  COUNT(*) AS total_employees,
+  COUNT(CASE WHEN salary > 100000 THEN 1 END) AS high_earners,
+  COUNT(CASE WHEN salary < 50000 THEN 1 END) AS low_earners,
+  SUM(CASE WHEN status = 'active' THEN salary ELSE 0 END) AS active_salary_total
+FROM employees
+GROUP BY dept_id;</code></pre>
+
+<strong>CASE in ORDER BY:</strong>
+<pre><code>SELECT name, status
+FROM users
+ORDER BY
+  CASE status
+    WHEN 'active' THEN 1
+    WHEN 'pending' THEN 2
+    WHEN 'inactive' THEN 3
+    ELSE 4
+  END;</code></pre>
+
+<strong>COALESCE:</strong> Returns first non-NULL value
+<pre><code>SELECT name,
+  COALESCE(phone, mobile, 'No contact') AS contact
+FROM users;</code></pre>
+
+<strong>NULLIF:</strong> Returns NULL if two expressions are equal
+<pre><code>SELECT name,
+  NULLIF(division_denominator, 0) AS safe_divisor
+FROM calculations;</code></pre>
+
+<strong>GREATEST and LEAST:</strong>
+<pre><code>SELECT name,
+  GREATEST(salary, bonus, 50000) AS max_value,
+  LEAST(salary, bonus, 50000) AS min_value
+FROM employees;</code></pre>
+
+💡 <span class="hook">Memory hook: CASE = if-then-else in SQL. COALESCE = first non-NULL. NULLIF = prevent division by zero.</span>`
+    },
+    {
+      q: "What are PostgreSQL date/time functions?",
+      a: `<strong>Extracting parts:</strong>
+<pre><code>SELECT
+  EXTRACT(YEAR FROM order_date) AS year,
+  EXTRACT(MONTH FROM order_date) AS month,
+  EXTRACT(DAY FROM order_date) AS day,
+  EXTRACT(DOW FROM order_date) AS day_of_week,
+  EXTRACT(HOUR FROM created_at) AS hour
+FROM orders;</code></pre>
+
+<strong>Date truncation:</strong>
+<pre><code>SELECT
+  DATE_TRUNC('year', order_date) AS year_start,
+  DATE_TRUNC('month', order_date) AS month_start,
+  DATE_TRUNC('week', order_date) AS week_start,
+  DATE_TRUNC('day', created_at) AS day_start
+FROM orders;</code></pre>
+
+<strong>Date arithmetic:</strong>
+<pre><code>SELECT
+  order_date + INTERVAL '7 days' AS one_week_later,
+  order_date - INTERVAL '1 month' AS one_month_earlier,
+  order_date + INTERVAL '2 hours' AS two_hours_later,
+  CURRENT_DATE + 30 AS thirty_days_from_now
+FROM orders;</code></pre>
+
+<strong>Age and differences:</strong>
+<pre><code>SELECT
+  AGE(CURRENT_DATE, birth_date) AS age,
+  AGE(end_date, start_date) AS duration,
+  order_date - ship_date AS days_to_ship
+FROM orders;</code></pre>
+
+<strong>Current date/time:</strong>
+<pre><code>SELECT
+  CURRENT_DATE AS today,
+  CURRENT_TIME AS now_time,
+  CURRENT_TIMESTAMP AS now_timestamp,
+  NOW() AS now,
+  LOCALTIMESTAMP AS local_now;</code></pre>
+
+<strong>Formatting:</strong>
+<pre><code>SELECT
+  TO_CHAR(order_date, 'YYYY-MM-DD') AS formatted_date,
+  TO_CHAR(order_date, 'Month DD, YYYY') AS readable_date,
+  TO_CHAR(created_at, 'HH24:MI:SS') AS time_only
+FROM orders;</code></pre>
+
+<strong>Parsing:</strong>
+<pre><code>SELECT
+  TO_DATE('2024-01-15', 'YYYY-MM-DD') AS parsed_date,
+  TO_TIMESTAMP('2024-01-15 14:30:00', 'YYYY-MM-DD HH24:MI:SS') AS parsed_timestamp;</code></pre>
+
+💡 <span class="hook">Memory hook: EXTRACT = get part. DATE_TRUNC = round down. AGE = difference. INTERVAL = time span.</span>`
+    },
+    {
+      q: "What are PostgreSQL string functions?",
+      a: `<strong>Basic functions:</strong>
+<pre><code>SELECT
+  LENGTH(name) AS name_length,
+  CHAR_LENGTH(name) AS char_count,
+  UPPER(name) AS uppercase,
+  LOWER(name) AS lowercase,
+  INITCAP(name) AS capitalized,
+  TRIM(name) AS trimmed,
+  LTRIM(name) AS left_trimmed,
+  RTRIM(name) AS right_trimmed
+FROM users;</code></pre>
+
+<strong>Substring and positioning:</strong>
+<pre><code>SELECT
+  SUBSTRING(name FROM 1 FOR 5) AS first_five,
+  SUBSTRING(email FROM POSITION('@' IN email) + 1) AS domain,
+  LEFT(name, 3) AS left_three,
+  RIGHT(name, 3) AS right_three,
+  POSITION('test' IN email) AS test_position,
+  STRPOS(email, '@') AS at_position
+FROM users;</code></pre>
+
+<strong>Pattern matching:</strong>
+<pre><code>SELECT * FROM users
+WHERE name LIKE 'John%';
+
+SELECT * FROM users
+WHERE name ILIKE 'john%';
+
+SELECT * FROM users
+WHERE email ~ '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$';
+
+SELECT * FROM users
+WHERE email ~* 'gmail\.com$';</code></pre>
+
+LIKE vs ILIKE:
+- LIKE: case-sensitive
+- ILIKE: case-insensitive (PostgreSQL-specific)
+
+<strong>Replace and split:</strong>
+<pre><code>SELECT
+  REPLACE(phone, '-', '') AS clean_phone,
+  TRANSLATE(name, 'áéíóú', 'aeiou') AS normalized,
+  SPLIT_PART(email, '@', 1) AS username,
+  SPLIT_PART(email, '@', 2) AS domain
+FROM users;</code></pre>
+
+<strong>Concatenation:</strong>
+<pre><code>SELECT
+  first_name || ' ' || last_name AS full_name,
+  CONCAT(first_name, ' ', last_name) AS full_name_concat,
+  CONCAT_WS(', ', last_name, first_name) AS formal_name
+FROM users;</code></pre>
+
+<strong>Padding:</strong>
+<pre><code>SELECT
+  LPAD(id::TEXT, 5, '0') AS padded_id,
+  RPAD(name, 20, '.') AS padded_name
+FROM users;</code></pre>
+
+💡 <span class="hook">Memory hook: LIKE = pattern. ~ = regex. ILIKE = case-insensitive LIKE. || = concatenate.</span>`
+    },
+    {
+      q: "What are subqueries? Types and examples.",
+      a: `<strong>1. Scalar subquery:</strong> Returns a single value
+<pre><code>SELECT name, salary
+FROM employees
+WHERE salary > (SELECT AVG(salary) FROM employees);</code></pre>
+
+<strong>2. Column subquery:</strong> Returns a single column (multiple rows)
+<pre><code>SELECT name
+FROM employees
+WHERE dept_id IN (SELECT id FROM departments WHERE name = 'Engineering');</code></pre>
+
+<strong>3. Table subquery:</strong> Returns a table (used in FROM)
+<pre><code>SELECT dept_avg.department, dept_avg.avg_salary
+FROM (
+  SELECT dept_id AS department, AVG(salary) AS avg_salary
+  FROM employees
+  GROUP BY dept_id
+) AS dept_avg
+WHERE dept_avg.avg_salary > 70000;</code></pre>
+
+<strong>4. Correlated subquery:</strong> References outer query (runs once per row)
+<pre><code>SELECT e.name, e.salary
+FROM employees e
+WHERE e.salary > (
+  SELECT AVG(salary)
+  FROM employees
+  WHERE dept_id = e.dept_id
+);</code></pre>
+For each employee, calculates the average salary of their department and checks if they earn more.
+
+<strong>EXISTS vs IN:</strong>
+<pre><code>Using IN:
+SELECT name FROM employees
+WHERE dept_id IN (SELECT id FROM departments WHERE location = 'NYC');
+
+Using EXISTS:
+SELECT name FROM employees e
+WHERE EXISTS (
+  SELECT 1 FROM departments d
+  WHERE d.id = e.dept_id AND d.location = 'NYC'
+);</code></pre>
+
+EXISTS is often faster because it stops as soon as it finds a match.
+
+💡 <span class="hook">Memory hook: Subquery = query inside a query. Correlated = depends on outer row.</span>`
+    },
+    {
+      q: "What are PostgreSQL constraints? Explain with examples.",
+      a: `<strong>1. PRIMARY KEY:</strong> Uniquely identifies each row. NOT NULL + UNIQUE.
+<pre><code>CREATE TABLE users (
+  id SERIAL PRIMARY KEY,
+  email VARCHAR(255) UNIQUE NOT NULL
+);</code></pre>
+
+<strong>2. FOREIGN KEY:</strong> References a column in another table.
+<pre><code>CREATE TABLE orders (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  total DECIMAL(10, 2)
+);</code></pre>
+
+ON DELETE options:
+- CASCADE: Delete child rows when parent is deleted
+- SET NULL: Set foreign key to NULL
+- RESTRICT: Prevent deletion if child rows exist
+- NO ACTION: Similar to RESTRICT
+
+<strong>3. UNIQUE:</strong> All values in column must be different
+<pre><code>CREATE TABLE users (
+  id SERIAL PRIMARY KEY,
+  email VARCHAR(255) UNIQUE,
+  username VARCHAR(50) UNIQUE
+);</code></pre>
+
+<strong>4. NOT NULL:</strong> Column cannot have NULL values
+<pre><code>CREATE TABLE products (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  price DECIMAL(10, 2) NOT NULL
+);</code></pre>
+
+<strong>5. CHECK:</strong> Validates values against a condition
+<pre><code>CREATE TABLE products (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  price DECIMAL(10, 2) CHECK (price > 0),
+  discount DECIMAL(3, 2) CHECK (discount >= 0 AND discount <= 1)
+);</code></pre>
+
+<strong>6. DEFAULT:</strong> Default value if not provided
+<pre><code>CREATE TABLE users (
+  id SERIAL PRIMARY KEY,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  status VARCHAR(20) DEFAULT 'active'
+);</code></pre>
+
+💡 <span class="hook">Memory hook: Constraints = rules that protect data integrity. Define them at table creation.</span>`
+    },
+    {
+      q: "What are indexes in PostgreSQL? When should you use them?",
+      a: `An index is a data structure that speeds up data retrieval, like a book's index.
+
+<strong>How it works:</strong> Without index, database scans every row (sequential scan). With index, it jumps directly to matching rows (index scan).
+
+<strong>Creating indexes:</strong>
+<pre><code>CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_orders_user_id ON orders(user_id);</code></pre>
+
+<strong>When to use indexes:</strong>
+- Columns in WHERE clauses (frequently filtered)
+- Columns in JOIN conditions
+- Columns in ORDER BY
+- Columns in GROUP BY
+
+<strong>When NOT to use indexes:</strong>
+- Small tables (sequential scan is faster)
+- Columns with low cardinality (e.g., boolean, gender)
+- Tables with more writes than reads
+- Columns that are rarely queried
+
+<strong>Trade-offs:</strong>
+- ✅ Faster reads
+- ❌ Slower writes (index must be updated)
+- ❌ Uses disk space
+- ❌ Maintenance overhead
+
+<strong>Composite index:</strong>
+<pre><code>CREATE INDEX idx_orders_user_date ON orders(user_id, order_date);</code></pre>
+Useful for: WHERE user_id = ? AND order_date > ?
+Follows leftmost prefix rule: works for user_id alone, but NOT for order_date alone.
+
+💡 <span class="hook">Memory hook: Index = book index. Speeds up finding, slows down writing.</span>`
+    },
+    {
+      q: "Explain set operations in SQL: UNION, INTERSECT, EXCEPT.",
+      a: `<strong>UNION:</strong> Combines results of two queries, removes duplicates
+<pre><code>SELECT name FROM customers
+UNION
+SELECT name FROM suppliers;</code></pre>
+Returns: All unique names from both tables.
+
+<strong>UNION ALL:</strong> Combines results, keeps duplicates (faster)
+<pre><code>SELECT name FROM customers
+UNION ALL
+SELECT name FROM suppliers;</code></pre>
+
+<strong>INTERSECT:</strong> Returns only rows present in both queries
+<pre><code>SELECT user_id FROM orders WHERE order_date >= '2024-01-01'
+INTERSECT
+SELECT user_id FROM orders WHERE order_date < '2024-07-01';</code></pre>
+Returns: Users who ordered in both halves of 2024.
+
+<strong>EXCEPT (MINUS in some DBs):</strong> Returns rows in first query but not in second
+<pre><code>SELECT id FROM users
+EXCEPT
+SELECT user_id FROM orders;</code></pre>
+Returns: Users who have never placed an order.
+
+<strong>Rules:</strong>
+- Both queries must have the same number of columns
+- Corresponding columns must have compatible data types
+- Column names come from the first query
+- ORDER BY can only be used at the end (applies to final result)
+
+💡 <span class="hook">Memory hook: UNION = combine. INTERSECT = common. EXCEPT = difference.</span>`
+    },
+    {
+      q: "What are common PostgreSQL data types?",
+      a: `<strong>Numeric:</strong>
+- <strong>INTEGER / INT:</strong> Whole numbers (-2B to 2B)
+- <strong>BIGINT:</strong> Large integers
+- <strong>SMALLINT:</strong> Small integers
+- <strong>SERIAL:</strong> Auto-incrementing integer (for IDs)
+- <strong>NUMERIC(p, s) / DECIMAL(p, s):</strong> Exact precision (p=total digits, s=decimal places)
+- <strong>REAL / DOUBLE PRECISION:</strong> Floating point (approximate)
+
+<strong>Character:</strong>
+- <strong>VARCHAR(n):</strong> Variable length, max n characters
+- <strong>CHAR(n):</strong> Fixed length, padded with spaces
+- <strong>TEXT:</strong> Unlimited length (preferred in PostgreSQL)
+
+<strong>Date/Time:</strong>
+- <strong>DATE:</strong> YYYY-MM-DD
+- <strong>TIME:</strong> HH:MM:SS
+- <strong>TIMESTAMP:</strong> Date + time (without timezone)
+- <strong>TIMESTAMPTZ:</strong> Date + time with timezone (preferred)
+- <strong>INTERVAL:</strong> Time span (e.g., '1 year 2 months')
+
+<strong>Boolean:</strong>
+- <strong>BOOLEAN:</strong> true, false, NULL
+
+<strong>Binary:</strong>
+- <strong>BYTEA:</strong> Binary data
+
+<strong>JSON:</strong>
+- <strong>JSON:</strong> Stores JSON as text (preserves formatting)
+- <strong>JSONB:</strong> Stores JSON in binary (faster queries, supports indexing)
+
+<strong>Array:</strong>
+- <strong>INTEGER[]:</strong> Array of integers
+- <strong>TEXT[]:</strong> Array of text
+
+<strong>UUID:</strong>
+- <strong>UUID:</strong> Universally unique identifier
+
+💡 <span class="hook">Memory hook: Use TEXT over VARCHAR in Postgres. Use TIMESTAMPTZ over TIMESTAMP. Use JSONB over JSON.</span>`
+    }
+  ]
+},
+{
+  title: "2. Output-Based/Tricky",
+  questions: [
+    {
+      q: "What will be the output?",
+      a: `<strong>Table: employees</strong>
+<table>
+<tr><th>id</th><th>name</th><th>salary</th><th>dept_id</th></tr>
+<tr><td>1</td><td>Alice</td><td>50000</td><td>1</td></tr>
+<tr><td>2</td><td>Bob</td><td>60000</td><td>1</td></tr>
+<tr><td>3</td><td>Charlie</td><td>NULL</td><td>2</td></tr>
+<tr><td>4</td><td>Diana</td><td>70000</td><td>NULL</td></tr>
+</table>
+
+<pre><code>SELECT COUNT(*), COUNT(salary), COUNT(dept_id)
+FROM employees;</code></pre>
+
+<strong>Output:</strong>
+<table>
+<tr><th>count</th><th>count</th><th>count</th></tr>
+<tr><td>4</td><td>3</td><td>3</td></tr>
+</table>
+
+<strong>Explanation:</strong>
+- COUNT(*) counts ALL rows (including NULLs) = 4
+- COUNT(column) counts only NON-NULL values
+- salary has 1 NULL → count = 3
+- dept_id has 1 NULL → count = 3
+
+💡 <span class="hook">Memory hook: COUNT(*) counts rows. COUNT(column) counts non-NULL values.</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<strong>Table: employees</strong>
+<table>
+<tr><th>id</th><th>name</th><th>salary</th></tr>
+<tr><td>1</td><td>Alice</td><td>50000</td></tr>
+<tr><td>2</td><td>Bob</td><td>60000</td></tr>
+<tr><td>3</td><td>Charlie</td><td>NULL</td></tr>
+</table>
+
+<pre><code>SELECT name, salary,
+  salary + 1000 AS with_bonus,
+  COALESCE(salary, 0) + 1000 AS safe_bonus
+FROM employees;</code></pre>
+
+<strong>Output:</strong>
+<table>
+<tr><th>name</th><th>salary</th><th>with_bonus</th><th>safe_bonus</th></tr>
+<tr><td>Alice</td><td>50000</td><td>51000</td><td>51000</td></tr>
+<tr><td>Bob</td><td>60000</td><td>61000</td><td>61000</td></tr>
+<tr><td>Charlie</td><td>NULL</td><td>NULL</td><td>1000</td></tr>
+</table>
+
+<strong>Explanation:</strong>
+- Any arithmetic with NULL returns NULL (NULL + 1000 = NULL)
+- COALESCE returns the first non-NULL value
+- COALESCE(NULL, 0) = 0, so 0 + 1000 = 1000
+
+💡 <span class="hook">Memory hook: NULL poisons arithmetic. Use COALESCE to handle it.</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<strong>Table A:</strong>
+<table>
+<tr><th>id</th><th>name</th></tr>
+<tr><td>1</td><td>Alice</td></tr>
+<tr><td>2</td><td>Bob</td></tr>
+<tr><td>3</td><td>Charlie</td></tr>
+</table>
+
+<strong>Table B:</strong>
+<table>
+<tr><th>id</th><th>a_id</th><th>value</th></tr>
+<tr><td>1</td><td>1</td><td>100</td></tr>
+<tr><td>2</td><td>1</td><td>200</td></tr>
+<tr><td>3</td><td>2</td><td>300</td></tr>
+</table>
+
+<pre><code>SELECT A.name, SUM(B.value) AS total
+FROM A
+LEFT JOIN B ON A.id = B.a_id
+GROUP BY A.id, A.name;</code></pre>
+
+<strong>Output:</strong>
+<table>
+<tr><th>name</th><th>total</th></tr>
+<tr><td>Alice</td><td>300</td></tr>
+<tr><td>Bob</td><td>300</td></tr>
+<tr><td>Charlie</td><td>NULL</td></tr>
+</table>
+
+<strong>Explanation:</strong>
+- Alice matches 2 rows in B: 100 + 200 = 300
+- Bob matches 1 row: 300
+- Charlie has no matches → LEFT JOIN gives NULL → SUM(NULL) = NULL
+
+💡 <span class="hook">Memory hook: LEFT JOIN + GROUP BY keeps all left rows. Aggregates on NULL = NULL.</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<strong>Table: employees</strong>
+<table>
+<tr><th>id</th><th>name</th><th>dept_id</th><th>salary</th></tr>
+<tr><td>1</td><td>Alice</td><td>1</td><td>50000</td></tr>
+<tr><td>2</td><td>Bob</td><td>1</td><td>60000</td></tr>
+<tr><td>3</td><td>Charlie</td><td>2</td><td>70000</td></tr>
+<tr><td>4</td><td>Diana</td><td>2</td><td>80000</td></tr>
+<tr><td>5</td><td>Eve</td><td>2</td><td>90000</td></tr>
+</table>
+
+<pre><code>SELECT dept_id, AVG(salary)
+FROM employees
+WHERE AVG(salary) > 60000
+GROUP BY dept_id;</code></pre>
+
+<strong>Output:</strong> ERROR
+
+<strong>Explanation:</strong>
+You cannot use aggregate functions (AVG) in WHERE clause. WHERE runs before GROUP BY, so aggregates aren't computed yet.
+
+<strong>Correct version:</strong>
+<pre><code>SELECT dept_id, AVG(salary)
+FROM employees
+GROUP BY dept_id
+HAVING AVG(salary) > 60000;</code></pre>
+
+This would return:
+<table>
+<tr><th>dept_id</th><th>avg</th></tr>
+<tr><td>2</td><td>80000</td></tr>
+</table>
+
+💡 <span class="hook">Memory hook: WHERE filters rows (no aggregates). HAVING filters groups (aggregates OK).</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<strong>Table: employees</strong>
+<table>
+<tr><th>id</th><th>name</th><th>salary</th></tr>
+<tr><td>1</td><td>Alice</td><td>50000</td></tr>
+<tr><td>2</td><td>Bob</td><td>50000</td></tr>
+<tr><td>3</td><td>Charlie</td><td>60000</td></tr>
+<tr><td>4</td><td>Diana</td><td>70000</td></tr>
+</table>
+
+<pre><code>SELECT DISTINCT salary
+FROM employees
+ORDER BY salary DESC;</code></pre>
+
+<strong>Output:</strong>
+<table>
+<tr><th>salary</th></tr>
+<tr><td>70000</td></tr>
+<tr><td>60000</td></tr>
+<tr><td>50000</td></tr>
+</table>
+
+<strong>Explanation:</strong>
+- DISTINCT removes duplicate salaries (50000 appears once)
+- ORDER BY sorts in descending order
+- Note: You can ORDER BY a column not in SELECT only if it's functionally dependent
+
+💡 <span class="hook">Memory hook: DISTINCT removes duplicates. ORDER BY can reference SELECT columns or expressions.</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<strong>Table: employees</strong>
+<table>
+<tr><th>id</th><th>name</th><th>manager_id</th></tr>
+<tr><td>1</td><td>Alice</td><td>NULL</td></tr>
+<tr><td>2</td><td>Bob</td><td>1</td></tr>
+<tr><td>3</td><td>Charlie</td><td>1</td></tr>
+<tr><td>4</td><td>Diana</td><td>2</td></tr>
+</table>
+
+<pre><code>SELECT e.name AS employee, m.name AS manager
+FROM employees e
+LEFT JOIN employees m ON e.manager_id = m.id;</code></pre>
+
+<strong>Output:</strong>
+<table>
+<tr><th>employee</th><th>manager</th></tr>
+<tr><td>Alice</td><td>NULL</td></tr>
+<tr><td>Bob</td><td>Alice</td></tr>
+<tr><td>Charlie</td><td>Alice</td></tr>
+<tr><td>Diana</td><td>Bob</td></tr>
+</table>
+
+<strong>Explanation:</strong>
+- Self join: employees table joined with itself
+- e = employee, m = manager
+- Alice has manager_id = NULL → no match → manager is NULL
+- Bob's manager_id = 1 → matches Alice (id=1)
+- Diana's manager_id = 2 → matches Bob (id=2)
+
+💡 <span class="hook">Memory hook: Self join = table joined with itself using aliases. Use LEFT JOIN to keep all rows.</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<strong>Table: employees</strong>
+<table>
+<tr><th>id</th><th>name</th><th>salary</th></tr>
+<tr><td>1</td><td>Alice</td><td>50000</td></tr>
+<tr><td>2</td><td>Bob</td><td>60000</td></tr>
+<tr><td>3</td><td>Charlie</td><td>70000</td></tr>
+</table>
+
+<pre><code>SELECT name, salary
+FROM employees
+WHERE salary = (SELECT MAX(salary) FROM employees);</code></pre>
+
+<strong>Output:</strong>
+<table>
+<tr><th>name</th><th>salary</th></tr>
+<tr><td>Charlie</td><td>70000</td></tr>
+</table>
+
+<strong>Now with this data:</strong>
+<table>
+<tr><th>id</th><th>name</th><th>salary</th></tr>
+<tr><td>1</td><td>Alice</td><td>70000</td></tr>
+<tr><td>2</td><td>Bob</td><td>60000</td></tr>
+<tr><td>3</td><td>Charlie</td><td>70000</td></tr>
+</table>
+
+<pre><code>SELECT name, salary
+FROM employees
+WHERE salary = (SELECT MAX(salary) FROM employees);</code></pre>
+
+<strong>Output:</strong>
+<table>
+<tr><th>name</th><th>salary</th></tr>
+<tr><td>Alice</td><td>70000</td></tr>
+<tr><td>Charlie</td><td>70000</td></tr>
+</table>
+
+<strong>Explanation:</strong>
+- Subquery returns 70000 (MAX salary)
+- Outer query returns ALL employees with salary = 70000
+- If multiple rows have the max, all are returned
+
+💡 <span class="hook">Memory hook: Scalar subquery returns one value. Outer query can match multiple rows.</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<strong>Table: orders</strong>
+<table>
+<tr><th>id</th><th>user_id</th><th>amount</th><th>order_date</th></tr>
+<tr><td>1</td><td>1</td><td>100</td><td>2024-01-15</td></tr>
+<tr><td>2</td><td>1</td><td>200</td><td>2024-02-20</td></tr>
+<tr><td>3</td><td>2</td><td>150</td><td>2024-01-10</td></tr>
+<tr><td>4</td><td>2</td><td>NULL</td><td>2024-03-05</td></tr>
+</table>
+
+<pre><code>SELECT user_id,
+  SUM(amount) AS total,
+  COUNT(*) AS order_count,
+  COUNT(amount) AS paid_count,
+  AVG(amount) AS avg_amount
+FROM orders
+GROUP BY user_id;</code></pre>
+
+<strong>Output:</strong>
+<table>
+<tr><th>user_id</th><th>total</th><th>order_count</th><th>paid_count</th><th>avg_amount</th></tr>
+<tr><td>1</td><td>300</td><td>2</td><td>2</td><td>150.00</td></tr>
+<tr><td>2</td><td>150</td><td>2</td><td>1</td><td>150.00</td></tr>
+</table>
+
+<strong>Explanation:</strong>
+- User 1: 100 + 200 = 300, 2 orders, both paid, avg = 150
+- User 2: 150 + NULL = 150 (NULL ignored in SUM), 2 orders total, 1 paid (non-NULL), avg = 150/1 = 150
+- SUM, AVG, COUNT(column) all ignore NULLs
+- COUNT(*) counts all rows including NULLs
+
+💡 <span class="hook">Memory hook: Aggregates ignore NULLs except COUNT(*). SUM of NULLs = NULL only if ALL values are NULL.</span>`
+    },
+    {
+      q: "What will be the output?",
+      a: `<strong>Table: employees</strong>
+<table>
+<tr><th>id</th><th>name</th><th>salary</th><th>bonus</th></tr>
+<tr><td>1</td><td>Alice</td><td>50000</td><td>5000</td></tr>
+<tr><td>2</td><td>Bob</td><td>60000</td><td>NULL</td></tr>
+<tr><td>3</td><td>Charlie</td><td>70000</td><td>7000</td></tr>
+</table>
+
+<pre><code>SELECT name,
+  GREATEST(salary, COALESCE(bonus, 0) + 10000) AS max_value,
+  LEAST(salary, COALESCE(bonus, 0) + 10000) AS min_value
+FROM employees;</code></pre>
+
+<strong>Output:</strong>
+<table>
+<tr><th>name</th><th>max_value</th><th>min_value</th></tr>
+<tr><td>Alice</td><td>50000</td><td>15000</td></tr>
+<tr><td>Bob</td><td>60000</td><td>10000</td></tr>
+<tr><td>Charlie</td><td>70000</td><td>17000</td></tr>
+</table>
+
+<strong>Explanation:</strong>
+- COALESCE(bonus, 0) handles NULL bonus
+- GREATEST returns the larger of the two values
+- LEAST returns the smaller of the two values
+- For Alice: GREATEST(50000, 15000) = 50000, LEAST(50000, 15000) = 15000
+
+💡 <span class="hook">Memory hook: GREATEST = max of values. LEAST = min of values. COALESCE handles NULLs first.</span>`
+    }
+  ]
+},
+{
+  title: "3. Practical Problems",
+  questions: [
+    {
+      q: "Find the second highest salary from the employees table.",
+      a: `<strong>Method 1: Using ORDER BY and LIMIT (PostgreSQL)</strong>
+<pre><code>SELECT salary
+FROM employees
+WHERE salary IS NOT NULL
+ORDER BY salary DESC
+LIMIT 1 OFFSET 1;</code></pre>
+
+<strong>Method 2: Using subquery</strong>
+<pre><code>SELECT MAX(salary) AS second_highest
+FROM employees
+WHERE salary < (SELECT MAX(salary) FROM employees);</code></pre>
+
+<strong>Method 3: Using DENSE_RANK (handles ties correctly)</strong>
+<pre><code>SELECT salary
+FROM (
+  SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk
+  FROM employees
+  WHERE salary IS NOT NULL
+) ranked
+WHERE rnk = 2
+LIMIT 1;</code></pre>
+
+<strong>Method 4: Using NTH_VALUE</strong>
+<pre><code>SELECT DISTINCT
+  NTH_VALUE(salary, 2) OVER (ORDER BY salary DESC) AS second_highest
+FROM employees
+WHERE salary IS NOT NULL
+LIMIT 1;</code></pre>
+
+<strong>Edge case handling:</strong>
+- If there's no second highest (only 1 unique salary), queries return NULL or empty
+- Method 3 with DENSE_RANK handles duplicates correctly (two people with same highest salary → next unique is rank 2)
+
+💡 <span class="hook">Memory hook: Second highest = ORDER BY DESC + OFFSET 1. For ties, use DENSE_RANK.</span>`
+    },
+    {
+      q: "Find duplicate emails in the users table.",
+      a: `<strong>Table: users</strong>
+<pre><code>id, name, email</code></pre>
+
+<strong>Find duplicate emails:</strong>
+<pre><code>SELECT email, COUNT(*) AS count
+FROM users
+GROUP BY email
+HAVING COUNT(*) > 1;</code></pre>
+
+<strong>Get all rows with duplicate emails:</strong>
+<pre><code>SELECT *
+FROM users
+WHERE email IN (
+  SELECT email
+  FROM users
+  GROUP BY email
+  HAVING COUNT(*) > 1
+)
+ORDER BY email;</code></pre>
+
+<strong>Delete duplicates (keep the one with lowest id):</strong>
+<pre><code>DELETE FROM users
+WHERE id NOT IN (
+  SELECT MIN(id)
+  FROM users
+  GROUP BY email
+);</code></pre>
+
+<strong>Better approach using window function:</strong>
+<pre><code>DELETE FROM users
+WHERE id IN (
+  SELECT id
+  FROM (
+    SELECT id,
+      ROW_NUMBER() OVER (PARTITION BY email ORDER BY id) AS rn
+    FROM users
+  ) dup
+  WHERE rn > 1
+);</code></pre>
+
+💡 <span class="hook">Memory hook: Duplicates = GROUP BY + HAVING COUNT(*) > 1. Delete with ROW_NUMBER.</span>`
+    },
+    {
+      q: "Find employees who earn more than their managers.",
+      a: `<strong>Table: employees</strong>
+<pre><code>id, name, salary, manager_id</code></pre>
+
+<strong>Solution using self join:</strong>
+<pre><code>SELECT e.name AS employee, e.salary AS employee_salary,
+  m.name AS manager, m.salary AS manager_salary
+FROM employees e
+JOIN employees m ON e.manager_id = m.id
+WHERE e.salary > m.salary;</code></pre>
+
+<strong>Alternative using subquery:</strong>
+<pre><code>SELECT name, salary
+FROM employees e
+WHERE salary > (
+  SELECT salary
+  FROM employees m
+  WHERE m.id = e.manager_id
+);</code></pre>
+
+<strong>Find employees with no manager:</strong>
+<pre><code>SELECT name
+FROM employees
+WHERE manager_id IS NULL;</code></pre>
+
+💡 <span class="hook">Memory hook: Hierarchy = self join. Employee joins with employee on manager_id = id.</span>`
+    },
+    {
+      q: "Calculate running total of orders by date.",
+      a: `<strong>Table: orders</strong>
+<pre><code>id, order_date, amount</code></pre>
+
+<strong>Solution using window function:</strong>
+<pre><code>SELECT order_date, amount,
+  SUM(amount) OVER (ORDER BY order_date) AS running_total
+FROM orders
+ORDER BY order_date;</code></pre>
+
+<strong>Running total per customer:</strong>
+<pre><code>SELECT user_id, order_date, amount,
+  SUM(amount) OVER (
+    PARTITION BY user_id
+    ORDER BY order_date
+  ) AS customer_running_total
+FROM orders
+ORDER BY user_id, order_date;</code></pre>
+
+<strong>Running total with reset each month:</strong>
+<pre><code>SELECT order_date, amount,
+  SUM(amount) OVER (
+    PARTITION BY DATE_TRUNC('month', order_date)
+    ORDER BY order_date
+  ) AS monthly_running_total
+FROM orders;</code></pre>
+
+<strong>Running total without window functions (using correlated subquery):</strong>
+<pre><code>SELECT o1.order_date, o1.amount,
+  (SELECT SUM(o2.amount)
+   FROM orders o2
+   WHERE o2.order_date <= o1.order_date) AS running_total
+FROM orders o1
+ORDER BY o1.order_date;</code></pre>
+
+💡 <span class="hook">Memory hook: Running total = SUM() OVER (ORDER BY ...). PARTITION BY resets the sum.</span>`
+    },
+    {
+      q: "Find the top 3 highest-paid employees in each department.",
+      a: `<strong>Table: employees</strong>
+<pre><code>id, name, dept_id, salary</code></pre>
+
+<strong>Solution using DENSE_RANK:</strong>
+<pre><code>SELECT dept_id, name, salary
+FROM (
+  SELECT dept_id, name, salary,
+    DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk
+  FROM employees
+) ranked
+WHERE rnk <= 3
+ORDER BY dept_id, rnk;</code></pre>
+
+<strong>Why DENSE_RANK over ROW_NUMBER?</strong>
+- ROW_NUMBER: 1, 2, 3, 4... (unique ranks, breaks ties arbitrarily)
+- RANK: 1, 1, 3, 4... (ties get same rank, next rank skips)
+- DENSE_RANK: 1, 1, 2, 3... (ties get same rank, next rank continues)
+
+Example with salaries [100, 100, 90, 80]:
+- ROW_NUMBER: 1, 2, 3, 4
+- RANK: 1, 1, 3, 4
+- DENSE_RANK: 1, 1, 2, 3
+
+For "top 3 salaries", DENSE_RANK gives the top 3 unique salary values.
+
+<strong>Alternative using LATERAL (PostgreSQL):</strong>
+<pre><code>SELECT d.name AS department, e.name, e.salary
+FROM departments d
+CROSS JOIN LATERAL (
+  SELECT name, salary
+  FROM employees
+  WHERE dept_id = d.id
+  ORDER BY salary DESC
+  LIMIT 3
+) e;</code></pre>
+
+💡 <span class="hook">Memory hook: Top N per group = window function with PARTITION BY + filter on rank.</span>`
+    },
+    {
+      q: "Find consecutive available dates (gaps and islands problem).",
+      a: `<strong>Table: availability</strong>
+<pre><code>date, is_available (boolean)</code></pre>
+
+<strong>Find consecutive available date ranges:</strong>
+<pre><code>WITH available AS (
+  SELECT date,
+    date - (ROW_NUMBER() OVER (ORDER BY date))::INTEGER AS grp
+  FROM availability
+  WHERE is_available = true
+)
+SELECT MIN(date) AS start_date,
+  MAX(date) AS end_date,
+  COUNT(*) AS days
+FROM available
+GROUP BY grp
+HAVING COUNT(*) >= 3
+ORDER BY start_date;</code></pre>
+
+<strong>How it works:</strong>
+1. Filter only available dates
+2. Assign row numbers (1, 2, 3, ...)
+3. Subtract row number from date → consecutive dates get the same group
+4. Group by this value to find consecutive ranges
+
+Example:
+<table>
+<tr><th>date</th><th>row_number</th><th>date - row_number (grp)</th></tr>
+<tr><td>2024-01-01</td><td>1</td><td>2023-12-31</td></tr>
+<tr><td>2024-01-02</td><td>2</td><td>2023-12-31</td></tr>
+<tr><td>2024-01-03</td><td>3</td><td>2023-12-31</td></tr>
+<tr><td>2024-01-05</td><td>4</td><td>2024-01-01</td></tr>
+<tr><td>2024-01-06</td><td>5</td><td>2024-01-01</td></tr>
+</table>
+
+First 3 dates have same grp → consecutive range.
+
+💡 <span class="hook">Memory hook: Gaps and islands = date - row_number creates groups for consecutive sequences.</span>`
+    },
+    {
+      q: "Find customers who ordered in January but NOT in February.",
+      a: `<strong>Table: orders</strong>
+<pre><code>id, user_id, order_date</code></pre>
+
+<strong>Method 1: Using EXCEPT</strong>
+<pre><code>SELECT user_id FROM orders
+WHERE order_date >= '2024-01-01' AND order_date < '2024-02-01'
+EXCEPT
+SELECT user_id FROM orders
+WHERE order_date >= '2024-02-01' AND order_date < '2024-03-01';</code></pre>
+
+<strong>Method 2: Using NOT EXISTS</strong>
+<pre><code>SELECT DISTINCT user_id
+FROM orders o1
+WHERE order_date >= '2024-01-01' AND order_date < '2024-02-01'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM orders o2
+    WHERE o2.user_id = o1.user_id
+      AND o2.order_date >= '2024-02-01' AND o2.order_date < '2024-03-01'
+  );</code></pre>
+
+<strong>Method 3: Using LEFT JOIN</strong>
+<pre><code>SELECT DISTINCT jan.user_id
+FROM orders jan
+LEFT JOIN orders feb
+  ON jan.user_id = feb.user_id
+  AND feb.order_date >= '2024-02-01'
+  AND feb.order_date < '2024-03-01'
+WHERE jan.order_date >= '2024-01-01'
+  AND jan.order_date < '2024-02-01'
+  AND feb.id IS NULL;</code></pre>
+
+<strong>Method 4: Using GROUP BY and HAVING</strong>
+<pre><code>SELECT user_id
+FROM orders
+WHERE order_date >= '2024-01-01' AND order_date < '2024-03-01'
+GROUP BY user_id
+HAVING COUNT(CASE WHEN order_date < '2024-02-01' THEN 1 END) > 0
+   AND COUNT(CASE WHEN order_date >= '2024-02-01' THEN 1 END) = 0;</code></pre>
+
+💡 <span class="hook">Memory hook: "In A but not B" = EXCEPT, NOT EXISTS, LEFT JOIN + IS NULL, or conditional HAVING.</span>`
+    },
+    {
+      q: "Calculate year-over-year growth in revenue.",
+      a: `<strong>Table: orders</strong>
+<pre><code>id, order_date, amount</code></pre>
+
+<strong>Step 1: Get yearly totals</strong>
+<pre><code>WITH yearly AS (
+  SELECT
+    EXTRACT(YEAR FROM order_date) AS year,
+    SUM(amount) AS revenue
+  FROM orders
+  GROUP BY EXTRACT(YEAR FROM order_date)
+)
+SELECT year, revenue;</code></pre>
+
+<strong>Step 2: Use LAG to get previous year's revenue</strong>
+<pre><code>WITH yearly AS (
+  SELECT
+    EXTRACT(YEAR FROM order_date) AS year,
+    SUM(amount) AS revenue
+  FROM orders
+  GROUP BY EXTRACT(YEAR FROM order_date)
+)
+SELECT year, revenue,
+  LAG(revenue) OVER (ORDER BY year) AS prev_year_revenue,
+  ROUND(
+    (revenue - LAG(revenue) OVER (ORDER BY year)) * 100.0
+    / LAG(revenue) OVER (ORDER BY year),
+    2
+  ) AS growth_percentage
+FROM yearly
+ORDER BY year;</code></pre>
+
+<strong>Alternative using self join:</strong>
+<pre><code>WITH yearly AS (
+  SELECT
+    EXTRACT(YEAR FROM order_date) AS year,
+    SUM(amount) AS revenue
+  FROM orders
+  GROUP BY EXTRACT(YEAR FROM order_date)
+)
+SELECT
+  curr.year,
+  curr.revenue,
+  prev.revenue AS prev_year_revenue,
+  ROUND((curr.revenue - prev.revenue) * 100.0 / prev.revenue, 2) AS growth_pct
+FROM yearly curr
+LEFT JOIN yearly prev ON curr.year = prev.year + 1
+ORDER BY curr.year;</code></pre>
+
+💡 <span class="hook">Memory hook: YoY growth = LAG() to get previous value, then calculate percentage change.</span>`
+    },
+    {
+      q: "Pivot rows to columns (convert categories to columns).",
+      a: `<strong>Table: sales</strong>
+<pre><code>product, quarter, revenue</code></pre>
+
+<strong>Using CASE with GROUP BY:</strong>
+<pre><code>SELECT product,
+  SUM(CASE WHEN quarter = 'Q1' THEN revenue ELSE 0 END) AS q1_revenue,
+  SUM(CASE WHEN quarter = 'Q2' THEN revenue ELSE 0 END) AS q2_revenue,
+  SUM(CASE WHEN quarter = 'Q3' THEN revenue ELSE 0 END) AS q3_revenue,
+  SUM(CASE WHEN quarter = 'Q4' THEN revenue ELSE 0 END) AS q4_revenue,
+  SUM(revenue) AS total_revenue
+FROM sales
+GROUP BY product
+ORDER BY product;</code></pre>
+
+<strong>Using FILTER clause (PostgreSQL-specific, cleaner):</strong>
+<pre><code>SELECT product,
+  SUM(revenue) FILTER (WHERE quarter = 'Q1') AS q1_revenue,
+  SUM(revenue) FILTER (WHERE quarter = 'Q2') AS q2_revenue,
+  SUM(revenue) FILTER (WHERE quarter = 'Q3') AS q3_revenue,
+  SUM(revenue) FILTER (WHERE quarter = 'Q4') AS q4_revenue,
+  SUM(revenue) AS total_revenue
+FROM sales
+GROUP BY product
+ORDER BY product;</code></pre>
+
+<strong>Result:</strong>
+<table>
+<tr><th>product</th><th>q1_revenue</th><th>q2_revenue</th><th>q3_revenue</th><th>q4_revenue</th><th>total_revenue</th></tr>
+<tr><td>Laptop</td><td>10000</td><td>12000</td><td>15000</td><td>18000</td><td>55000</td></tr>
+<tr><td>Phone</td><td>8000</td><td>9000</td><td>11000</td><td>13000</td><td>41000</td></tr>
+</table>
+
+💡 <span class="hook">Memory hook: Pivot = CASE or FILTER with GROUP BY. FILTER is cleaner in PostgreSQL.</span>`
+    }
+  ]
+},
+{
+  title: "4. Advanced",
+  questions: [
+    {
+      q: "Explain window functions with examples.",
+      a: `Window functions perform calculations across a set of rows related to the current row, WITHOUT collapsing them like GROUP BY.
+
+<strong>Syntax:</strong>
+<pre><code>function(...) OVER (
+  PARTITION BY column
+  ORDER BY column
+  ROWS BETWEEN ... AND ...
+)</code></pre>
+
+<strong>Ranking functions:</strong>
+<pre><code>SELECT name, salary, dept_id,
+  ROW_NUMBER() OVER (ORDER BY salary DESC) AS row_num,
+  RANK() OVER (ORDER BY salary DESC) AS rank,
+  DENSE_RANK() OVER (ORDER BY salary DESC) AS dense_rank,
+  NTILE(4) OVER (ORDER BY salary DESC) AS quartile
+FROM employees;</code></pre>
+
+<strong>Offset functions:</strong>
+<pre><code>SELECT name, salary,
+  LAG(salary) OVER (ORDER BY hire_date) AS prev_salary,
+  LEAD(salary) OVER (ORDER BY hire_date) AS next_salary,
+  FIRST_VALUE(salary) OVER (PARTITION BY dept_id ORDER BY salary DESC) AS highest_in_dept,
+  LAST_VALUE(salary) OVER (
+    PARTITION BY dept_id
+    ORDER BY salary
+    ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+  ) AS highest_in_dept_correct
+FROM employees;</code></pre>
+
+<strong>Aggregate window functions:</strong>
+<pre><code>SELECT name, salary, dept_id,
+  SUM(salary) OVER (PARTITION BY dept_id) AS dept_total,
+  AVG(salary) OVER () AS company_avg,
+  COUNT(*) OVER (PARTITION BY dept_id) AS dept_count,
+  SUM(salary) OVER (
+    PARTITION BY dept_id
+    ORDER BY hire_date
+    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+  ) AS running_total
+FROM employees;</code></pre>
+
+<strong>Frame clauses:</strong>
+- ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW (default for ORDER BY)
+- ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING
+- RANGE BETWEEN ... (groups by value, not position)
+
+💡 <span class="hook">Memory hook: Window functions = GROUP BY without collapsing. PARTITION BY = groups. ORDER BY = order within group.</span>`
+    },
+    {
+      q: "What are CTEs (Common Table Expressions) and recursive CTEs?",
+      a: `<strong>CTE (WITH clause):</strong> Temporary named result set.
+
+<pre><code>WITH high_earners AS (
+  SELECT id, name, salary
+  FROM employees
+  WHERE salary > 100000
+)
+SELECT d.name AS department, COUNT(*) AS count
+FROM high_earners h
+JOIN departments d ON h.dept_id = d.id
+GROUP BY d.name;</code></pre>
+
+Benefits:
+- More readable than nested subqueries
+- Can be referenced multiple times
+- Can be recursive
+
+<strong>Multiple CTEs:</strong>
+<pre><code>WITH dept_stats AS (
+  SELECT dept_id, AVG(salary) AS avg_salary, COUNT(*) AS emp_count
+  FROM employees
+  GROUP BY dept_id
+),
+high_performers AS (
+  SELECT e.*
+  FROM employees e
+  JOIN dept_stats d ON e.dept_id = d.dept_id
+  WHERE e.salary > d.avg_salary
+)
+SELECT * FROM high_performers;</code></pre>
+
+<strong>Recursive CTE:</strong> References itself. Used for hierarchical data.
+
+<pre><code>WITH RECURSIVE employee_hierarchy AS (
+  -- Base case: top-level managers (no manager)
+  SELECT id, name, manager_id, 1 AS level
+  FROM employees
+  WHERE manager_id IS NULL
+
+  UNION ALL
+
+  -- Recursive case: employees who report to previous level
+  SELECT e.id, e.name, e.manager_id, eh.level + 1
+  FROM employees e
+  JOIN employee_hierarchy eh ON e.manager_id = eh.id
+)
+SELECT * FROM employee_hierarchy
+ORDER BY level, name;</code></pre>
+
+<strong>Generate a series of dates:</strong>
+<pre><code>WITH RECURSIVE dates AS (
+  SELECT DATE '2024-01-01' AS date
+  UNION ALL
+  SELECT date + INTERVAL '1 day'
+  FROM dates
+  WHERE date < DATE '2024-01-31'
+)
+SELECT * FROM dates;</code></pre>
+
+💡 <span class="hook">Memory hook: CTE = named temporary result. Recursive CTE = base case + UNION ALL + self-reference.</span>`
+    },
+    {
+      q: "How do you read and interpret EXPLAIN output?",
+      a: `<strong>EXPLAIN shows the query execution plan:</strong>
+
+<pre><code>EXPLAIN ANALYZE
+SELECT * FROM orders
+WHERE user_id = 123
+  AND order_date > '2024-01-01';</code></pre>
+
+<strong>Sample output:</strong>
+<pre><code>Index Scan using idx_orders_user_date on orders  (cost=0.42..8.44 rows=1 width=100) (actual time=0.015..0.016 rows=5 loops=1)
+  Index Cond: ((user_id = 123) AND (order_date > '2024-01-01'::date))
+Planning Time: 0.200 ms
+Execution Time: 0.050 ms</code></pre>
+
+<strong>Key elements to read:</strong>
+
+<strong>1. Node types:</strong>
+- <strong>Seq Scan:</strong> Sequential scan (reads all rows) - bad on large tables
+- <strong>Index Scan:</strong> Uses index to find rows - good
+- <strong>Index Only Scan:</strong> Uses index, doesn't read table - best
+- <strong>Bitmap Heap Scan:</strong> Uses bitmap index scan - good for multiple conditions
+- <strong>Hash Join:</strong> Builds hash table for join - good for large tables
+- <strong>Nested Loop:</strong> For each row in one table, scan the other - bad for large tables
+- <strong>Sort:</strong> Sorting operation - check if index could help
+
+<strong>2. Cost:</strong>
+- <strong>cost=0.42..8.44:</strong> Startup cost..Total cost (arbitrary units)
+- Lower is better
+- Compare costs between different query versions
+
+<strong>3. Actual time:</strong>
+- <strong>actual time=0.015..0.016:</strong> Startup..Total time in milliseconds
+- <strong>loops=1:</strong> How many times this node executed
+
+<strong>4. Rows:</strong>
+- <strong>rows=1:</strong> Estimated rows
+- <strong>rows=5 (actual):</strong> Actual rows returned
+- Large difference = statistics are outdated → run ANALYZE
+
+<strong>5. Planning Time vs Execution Time:</strong>
+- Planning Time: Time to create the plan
+- Execution Time: Time to run the query
+
+<strong>Common issues and fixes:</strong>
+
+<strong>Problem:</strong> Seq Scan on large table
+<pre><code>Fix: Add appropriate index</code></pre>
+
+<strong>Problem:</strong> Nested Loop with large tables
+<pre><code>Fix: Ensure proper indexes, consider rewriting query</code></pre>
+
+<strong>Problem:</strong> Sort operation
+<pre><code>Fix: Add index on ORDER BY columns</code></pre>
+
+<strong>Problem:</strong> High actual time
+<pre><code>Fix: Check indexes, query structure, table statistics</code></pre>
+
+💡 <span class="hook">Memory hook: EXPLAIN = query X-ray. Look for Seq Scan (bad), check actual time, compare costs.</span>`
+    },
+    {
+      q: "What are views and how do they differ from materialized views?",
+      a: `<strong>Regular View:</strong> Stored query that runs each time it's accessed.
+
+<pre><code>CREATE VIEW active_users AS
+SELECT id, name, email, last_login
+FROM users
+WHERE status = 'active';
+
+-- Use it like a table
+SELECT * FROM active_users WHERE last_login > CURRENT_DATE - INTERVAL '7 days';</code></pre>
+
+<strong>Benefits:</strong>
+- Simplifies complex queries
+- Encapsulates business logic
+- Provides security (hide columns)
+- No storage overhead
+
+<strong>Drawbacks:</strong>
+- Runs underlying query each time (can be slow)
+- Cannot be indexed
+
+<strong>Materialized View:</strong> Stores query result physically.
+
+<pre><code>CREATE MATERIALIZED VIEW daily_sales AS
+SELECT
+  DATE(order_date) AS sale_date,
+  COUNT(*) AS order_count,
+  SUM(amount) AS total_revenue
+FROM orders
+GROUP BY DATE(order_date);
+
+-- Refresh the data
+REFRESH MATERIALIZED VIEW daily_sales;
+
+-- Refresh concurrently (allows reads during refresh)
+CREATE UNIQUE INDEX idx_daily_sales_date ON daily_sales(sale_date);
+REFRESH MATERIALIZED VIEW CONCURRENTLY daily_sales;</code></pre>
+
+<strong>Benefits:</strong>
+- Fast reads (data is pre-computed)
+- Can be indexed
+- Good for expensive aggregations
+
+<strong>Drawbacks:</strong>
+- Takes storage space
+- Data can be stale
+- Needs refresh (overhead)
+
+<strong>When to use:</strong>
+- <strong>Regular view:</strong> Simplify queries, hide complexity, security
+- <strong>Materialized view:</strong> Expensive aggregations, reports, dashboards, read-heavy workloads
+
+💡 <span class="hook">Memory hook: View = saved query (runs each time). Materialized view = cached result (needs refresh).</span>`
+    },
+    {
+      q: "What is LATERAL join and when to use it?",
+      a: `LATERAL allows a subquery in FROM to reference columns from preceding tables in the FROM clause.
+
+<strong>Without LATERAL (doesn't work):</strong>
+<pre><code>-- This fails: subquery can't reference d.id
+SELECT d.name, latest_order.order_date
+FROM departments d,
+  (SELECT order_date FROM orders WHERE dept_id = d.id ORDER BY order_date DESC LIMIT 1) latest_order;</code></pre>
+
+<strong>With LATERAL (works):</strong>
+<pre><code>SELECT d.name, latest_order.order_date, latest_order.amount
+FROM departments d
+CROSS JOIN LATERAL (
+  SELECT order_date, amount
+  FROM orders
+  WHERE dept_id = d.id
+  ORDER BY order_date DESC
+  LIMIT 1
+) latest_order;</code></pre>
+
+<strong>LATERAL with LEFT JOIN (keeps all departments):</strong>
+<pre><code>SELECT d.name, latest_order.order_date, latest_order.amount
+FROM departments d
+LEFT JOIN LATERAL (
+  SELECT order_date, amount
+  FROM orders
+  WHERE dept_id = d.id
+  ORDER BY order_date DESC
+  LIMIT 1
+) latest_order ON true;</code></pre>
+
+<strong>Common use cases:</strong>
+
+<strong>1. Top N per group:</strong>
+<pre><code>SELECT d.name, e.name, e.salary
+FROM departments d
+CROSS JOIN LATERAL (
+  SELECT name, salary
+  FROM employees
+  WHERE dept_id = d.id
+  ORDER BY salary DESC
+  LIMIT 3
+) e;</code></pre>
+
+<strong>2. Latest record per group:</strong>
+<pre><code>SELECT u.name, latest_login.login_time, latest_login.ip_address
+FROM users u
+LEFT JOIN LATERAL (
+  SELECT login_time, ip_address
+  FROM login_history
+  WHERE user_id = u.id
+  ORDER BY login_time DESC
+  LIMIT 1
+) latest_login ON true;</code></pre>
+
+<strong>3. Running calculations:</strong>
+<pre><code>SELECT o.order_date, o.amount,
+  prev_orders.avg_amount AS prev_avg
+FROM orders o
+LEFT JOIN LATERAL (
+  SELECT AVG(amount) AS avg_amount
+  FROM orders
+  WHERE order_date < o.order_date
+) prev_orders ON true;</code></pre>
+
+💡 <span class="hook">Memory hook: LATERAL = subquery can reference outer table. Like a correlated subquery but in FROM.</span>`
+    },
+    {
+      q: "What are GROUPING SETS, ROLLUP, and CUBE?",
+      a: `Advanced aggregation that generates multiple grouping levels in a single query.
+
+<strong>GROUPING SETS:</strong> Explicitly define grouping combinations.
+
+<pre><code>SELECT dept_id, role, AVG(salary) AS avg_salary
+FROM employees
+GROUP BY GROUPING SETS (
+  (dept_id, role),  -- Group by both
+  (dept_id),        -- Group by dept only
+  ()                -- Grand total
+);</code></pre>
+
+Equivalent to:
+<pre><code>SELECT dept_id, role, AVG(salary) FROM employees GROUP BY dept_id, role
+UNION ALL
+SELECT dept_id, NULL, AVG(salary) FROM employees GROUP BY dept_id
+UNION ALL
+SELECT NULL, NULL, AVG(salary) FROM employees;</code></pre>
+
+<strong>ROLLUP:</strong> Hierarchical grouping (subtotals + grand total).
+
+<pre><code>SELECT dept_id, role, AVG(salary) AS avg_salary
+FROM employees
+GROUP BY ROLLUP (dept_id, role);</code></pre>
+
+Generates:
+- (dept_id, role) - detailed
+- (dept_id) - subtotal per department
+- () - grand total
+
+<strong>CUBE:</strong> All possible combinations.
+
+<pre><code>SELECT dept_id, role, AVG(salary) AS avg_salary
+FROM employees
+GROUP BY CUBE (dept_id, role);</code></pre>
+
+Generates:
+- (dept_id, role) - detailed
+- (dept_id) - subtotal per department
+- (role) - subtotal per role
+- () - grand total
+
+<strong>Identifying NULLs from grouping vs actual NULLs:</strong>
+<pre><code>SELECT
+  COALESCE(dept_id::TEXT, 'All') AS dept,
+  COALESCE(role, 'All') AS role,
+  AVG(salary) AS avg_salary,
+  GROUPING(dept_id) AS dept_grouped,
+  GROUPING(role) AS role_grouped
+FROM employees
+GROUP BY ROLLUP (dept_id, role);</code></pre>
+
+GROUPING() returns 1 if the column is aggregated (NULL from grouping), 0 otherwise.
+
+💡 <span class="hook">Memory hook: GROUPING SETS = explicit. ROLLUP = hierarchical. CUBE = all combinations.</span>`
+    },
+    {
+      q: "What is DISTINCT ON and how is it different from DISTINCT?",
+      a: `DISTINCT ON is PostgreSQL-specific. It returns the first row of each group based on ORDER BY.
+
+<strong>Regular DISTINCT:</strong> Removes duplicate rows
+<pre><code>SELECT DISTINCT dept_id, role
+FROM employees;</code></pre>
+Returns unique combinations of (dept_id, role).
+
+<strong>DISTINCT ON:</strong> Returns first row per group
+<pre><code>SELECT DISTINCT ON (dept_id) dept_id, name, salary
+FROM employees
+ORDER BY dept_id, salary DESC;</code></pre>
+
+Returns: For each department, the employee with the highest salary.
+
+<strong>How it works:</strong>
+1. ORDER BY must start with the DISTINCT ON columns
+2. For each unique combination of DISTINCT ON columns, returns the FIRST row
+3. The ORDER BY determines which row is "first"
+
+<strong>Example:</strong>
+<pre><code>-- Get the most recent order for each customer
+SELECT DISTINCT ON (user_id)
+  user_id, order_date, amount, status
+FROM orders
+ORDER BY user_id, order_date DESC;</code></pre>
+
+Returns: The latest order for each user.
+
+<strong>Alternative without DISTINCT ON:</strong>
+<pre><code>-- Using window function
+SELECT user_id, order_date, amount, status
+FROM (
+  SELECT *,
+    ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY order_date DESC) AS rn
+  FROM orders
+) ranked
+WHERE rn = 1;</code></pre>
+
+<strong>When to use DISTINCT ON:</strong>
+- PostgreSQL-specific (not portable)
+- Cleaner syntax for "first/last per group" queries
+- Often faster than window function approach
+
+💡 <span class="hook">Memory hook: DISTINCT ON = first row per group. ORDER BY must start with DISTINCT ON columns.</span>`
+    },
+    {
+      q: "What is SELECT FOR UPDATE and when to use it?",
+      a: `SELECT FOR UPDATE locks the selected rows, preventing other transactions from modifying them until the current transaction completes.
+
+<strong>Basic usage:</strong>
+<pre><code>BEGIN;
+
+-- Lock the row
+SELECT * FROM accounts
+WHERE id = 1
+FOR UPDATE;
+
+-- Now other transactions trying to update this row will wait
+UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+
+COMMIT;</code></pre>
+
+<strong>FOR UPDATE vs FOR SHARE:</strong>
+- <strong>FOR UPDATE:</strong> Exclusive lock. Other transactions can't read FOR UPDATE or modify.
+- <strong>FOR SHARE:</strong> Shared lock. Other transactions can read but not modify.
+
+<strong>NOWAIT:</strong> Don't wait if row is locked, fail immediately
+<pre><code>SELECT * FROM accounts WHERE id = 1 FOR UPDATE NOWAIT;</code></pre>
+
+<strong>SKIP LOCKED:</strong> Skip rows that are locked (useful for job queues)
+<pre><code>SELECT * FROM jobs
+WHERE status = 'pending'
+ORDER BY created_at
+LIMIT 1
+FOR UPDATE SKIP LOCKED;</code></pre>
+
+Multiple workers can each grab a different pending job without blocking each other.
+
+<strong>Common use case: Preventing race conditions</strong>
+<pre><code>-- Transaction 1
+BEGIN;
+SELECT balance FROM accounts WHERE id = 1 FOR UPDATE;
+-- balance = 1000
+
+-- Transaction 2 (waits)
+BEGIN;
+SELECT balance FROM accounts WHERE id = 1 FOR UPDATE;
+-- Waits until Transaction 1 commits
+
+-- Transaction 1
+UPDATE accounts SET balance = balance - 200 WHERE id = 1;
+COMMIT;
+
+-- Transaction 2 (now proceeds)
+-- balance = 800 (sees updated value)
+UPDATE accounts SET balance = balance - 300 WHERE id = 1;
+COMMIT;</code></pre>
+
+Without FOR UPDATE, both transactions might read 1000 and both subtract, resulting in incorrect balance.
+
+<strong>OF table_name:</strong> Lock only specific tables in a JOIN
+<pre><code>SELECT o.*, u.name
+FROM orders o
+JOIN users u ON o.user_id = u.id
+WHERE o.id = 1
+FOR UPDATE OF o;</code></pre>
+Only locks the orders table, not users.
+
+💡 <span class="hook">Memory hook: FOR UPDATE = lock rows for writing. Prevents race conditions. SKIP LOCKED = job queues.</span>`
+    },
+    {
+      q: "What are triggers in PostgreSQL? How do you create them?",
+      a: `Triggers automatically execute functions when certain events occur on a table.
+
+<strong>Create trigger function:</strong>
+<pre><code>CREATE OR REPLACE FUNCTION update_timestamp()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = CURRENT_TIMESTAMP;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;</code></pre>
+
+<strong>Create trigger:</strong>
+<pre><code>CREATE TRIGGER update_users_timestamp
+  BEFORE UPDATE ON users
+  FOR EACH ROW
+  EXECUTE FUNCTION update_timestamp();</code></pre>
+
+Now every time a row in users is updated, the updated_at column is automatically set.
+
+<strong>Trigger types:</strong>
+- <strong>BEFORE:</strong> Runs before the operation (can modify NEW row)
+- <strong>AFTER:</strong> Runs after the operation (can't modify NEW row)
+- <strong>INSTEAD OF:</strong> For views, replaces the operation
+
+<strong>Trigger events:</strong>
+- INSERT
+- UPDATE
+- DELETE
+- TRUNCATE
+
+<strong>Trigger timing:</strong>
+- <strong>FOR EACH ROW:</strong> Runs once per affected row
+- <strong>FOR EACH STATEMENT:</strong> Runs once per statement
+
+<strong>Example: Audit log trigger</strong>
+<pre><code>CREATE TABLE audit_log (
+  id SERIAL PRIMARY KEY,
+  table_name TEXT,
+  operation TEXT,
+  old_data JSONB,
+  new_data JSONB,
+  changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE OR REPLACE FUNCTION log_changes()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    INSERT INTO audit_log (table_name, operation, old_data)
+    VALUES (TG_TABLE_NAME, TG_OP, to_jsonb(OLD));
+    RETURN OLD;
+  ELSIF TG_OP = 'UPDATE' THEN
+    INSERT INTO audit_log (table_name, operation, old_data, new_data)
+    VALUES (TG_TABLE_NAME, TG_OP, to_jsonb(OLD), to_jsonb(NEW));
+    RETURN NEW;
+  ELSIF TG_OP = 'INSERT' THEN
+    INSERT INTO audit_log (table_name, operation, new_data)
+    VALUES (TG_TABLE_NAME, TG_OP, to_jsonb(NEW));
+    RETURN NEW;
+  END IF;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER users_audit
+  AFTER INSERT OR UPDATE OR DELETE ON users
+  FOR EACH ROW
+  EXECUTE FUNCTION log_changes();</code></pre>
+
+<strong>Special variables in trigger functions:</strong>
+- <strong>NEW:</strong> New row (for INSERT/UPDATE)
+- <strong>OLD:</strong> Old row (for UPDATE/DELETE)
+- <strong>TG_OP:</strong> Operation (INSERT, UPDATE, DELETE, TRUNCATE)
+- <strong>TG_TABLE_NAME:</strong> Table name
+- <strong>TG_WHEN:</strong> BEFORE or AFTER
+
+💡 <span class="hook">Memory hook: Trigger = automatic function on table events. Use for audit logs, timestamps, validation.</span>`
+    },
+    {
+      q: "How do you optimize a slow SQL query?",
+      a: `<strong>Step 1: Analyze with EXPLAIN ANALYZE</strong>
+<pre><code>EXPLAIN ANALYZE
+SELECT * FROM orders
+WHERE user_id = 123
+  AND order_date > '2024-01-01';</code></pre>
+
+Look for:
+- Sequential Scan (bad on large tables) → needs index
+- High cost numbers
+- Nested loops on large tables
+- Sort operations (might need index)
+
+<strong>Step 2: Add appropriate indexes</strong>
+<pre><code>CREATE INDEX idx_orders_user_date ON orders(user_id, order_date);</code></pre>
+
+<strong>Step 3: Query optimization techniques</strong>
+
+<strong>Avoid SELECT *:</strong>
+<pre><code>BAD: SELECT * FROM users WHERE id = 1;
+GOOD: SELECT id, name, email FROM users WHERE id = 1;</code></pre>
+
+<strong>Use EXISTS instead of IN for subqueries:</strong>
+<pre><code>BAD: SELECT * FROM orders WHERE user_id IN (SELECT id FROM users WHERE active = true);
+GOOD: SELECT * FROM orders o WHERE EXISTS (SELECT 1 FROM users u WHERE u.id = o.user_id AND u.active = true);</code></pre>
+
+<strong>Avoid functions on indexed columns in WHERE:</strong>
+<pre><code>BAD: SELECT * FROM users WHERE LOWER(email) = 'test@example.com';
+GOOD: Create functional index or store lowercase version</code></pre>
+
+<strong>Use LIMIT for large result sets:</strong>
+<pre><code>SELECT id, name FROM users LIMIT 100;</code></pre>
+
+<strong>Avoid OR conditions (use UNION instead):</strong>
+<pre><code>BAD: SELECT * FROM users WHERE name = 'John' OR name = 'Jane';
+GOOD: SELECT * FROM users WHERE name = 'John' UNION SELECT * FROM users WHERE name = 'Jane';</code></pre>
+
+<strong>Use appropriate JOIN types:</strong>
+- INNER JOIN when you only need matches
+- LEFT JOIN only when you need all from left
+
+<strong>Avoid DISTINCT when not needed:</strong>
+<pre><code>BAD: SELECT DISTINCT user_id FROM orders;
+GOOD: Use EXISTS or proper JOINs</code></pre>
+
+💡 <span class="hook">Memory hook: Optimize = EXPLAIN → add indexes → rewrite query → test again.</span>`
+    },
+    {
+      q: "Explain PostgreSQL index types and when to use each.",
+      a: `<strong>1. B-Tree (default):</strong>
+<pre><code>CREATE INDEX idx_name ON users(name);</code></pre>
+- Best for: equality (=), range (<, >, BETWEEN), sorting (ORDER BY)
+- Works with: most data types
+- Most common index type
+
+<strong>2. Hash:</strong>
+<pre><code>CREATE INDEX idx_email ON users USING HASH(email);</code></pre>
+- Best for: equality only (=)
+- Smaller than B-Tree for single-column equality
+- Cannot do range queries
+
+<strong>3. GiST (Generalized Search Tree):</strong>
+<pre><code>CREATE INDEX idx_location ON places USING GIST(geom);</code></pre>
+- Best for: geometric data, full-text search, range types
+- Supports: nearest neighbor, containment, overlap
+
+<strong>4. GIN (Generalized Inverted Index):</strong>
+<pre><code>CREATE INDEX idx_tags ON posts USING GIN(tags);
+CREATE INDEX idx_content ON posts USING GIN(to_tsvector('english', content));</code></pre>
+- Best for: arrays, JSONB, full-text search
+- Good when searching for values WITHIN a column
+
+<strong>5. BRIN (Block Range Index):</strong>
+<pre><code>CREATE INDEX idx_created ON orders USING BRIN(created_at);</code></pre>
+- Best for: very large tables where data is naturally ordered (e.g., timestamps)
+- Tiny index size
+- Works when data is inserted in order
+
+<strong>6. SP-GiST:</strong>
+- For unbalanced data structures (IP addresses, phone numbers)
+
+<strong>Composite indexes:</strong>
+<pre><code>CREATE INDEX idx_user_date ON orders(user_id, order_date);</code></pre>
+- Follows leftmost prefix rule
+- Works for: user_id = ?, user_id = ? AND order_date > ?
+- Does NOT work for: order_date > ? alone
+
+<strong>Partial indexes:</strong>
+<pre><code>CREATE INDEX idx_active_users ON users(email) WHERE active = true;</code></pre>
+- Only indexes rows matching condition
+- Smaller, faster
+
+<strong>Functional indexes:</strong>
+<pre><code>CREATE INDEX idx_lower_email ON users(LOWER(email));</code></pre>
+- Indexes expression result
+- Useful for case-insensitive searches
+
+💡 <span class="hook">Memory hook: B-Tree = default, most cases. GIN = arrays/JSONB/full-text. BRIN = large ordered data.</span>`
+    },
+    {
+      q: "What are PostgreSQL-specific features? JSONB, arrays, full-text search.",
+      a: `<strong>1. JSONB (binary JSON):</strong>
+<pre><code>CREATE TABLE products (
+  id SERIAL PRIMARY KEY,
+  name TEXT,
+  attributes JSONB
+);
+
+INSERT INTO products (name, attributes) VALUES
+('Laptop', '{"brand": "Dell", "ram": 16, "features": ["ssd", "touchscreen"]}');
+
+Query JSONB:
+SELECT name, attributes->>'brand' AS brand
+FROM products
+WHERE attributes @> '{"brand": "Dell"}';
+
+SELECT name
+FROM products
+WHERE attributes->'features' ? 'ssd';
+
+Index JSONB:
+CREATE INDEX idx_attrs ON products USING GIN(attributes);</code></pre>
+
+<strong>2. Arrays:</strong>
+<pre><code>CREATE TABLE posts (
+  id SERIAL PRIMARY KEY,
+  title TEXT,
+  tags TEXT[]
+);
+
+INSERT INTO posts (title, tags) VALUES
+('SQL Tips', ARRAY['sql', 'database', 'tutorial']);
+
+Query arrays:
+SELECT * FROM posts WHERE 'sql' = ANY(tags);
+SELECT * FROM posts WHERE tags @> ARRAY['sql', 'database'];
+SELECT * FROM posts WHERE tags && ARRAY['sql', 'python'];
+
+Index arrays:
+CREATE INDEX idx_tags ON posts USING GIN(tags);</code></pre>
+
+<strong>3. Full-text search:</strong>
+<pre><code>CREATE TABLE articles (
+  id SERIAL PRIMARY KEY,
+  title TEXT,
+  content TEXT,
+  search_vector tsvector
+);
+
+Create search vector:
+UPDATE articles SET search_vector =
+  to_tsvector('english', coalesce(title, '') || ' ' || coalesce(content, ''));
+
+Search:
+SELECT title
+FROM articles
+WHERE search_vector @@ to_tsquery('english', 'sql & database');
+
+Rank results:
+SELECT title, ts_rank(search_vector, query) AS rank
+FROM articles, to_tsquery('english', 'sql | postgres') query
+WHERE search_vector @@ query
+ORDER BY rank DESC;
+
+Index for fast search:
+CREATE INDEX idx_search ON articles USING GIN(search_vector);</code></pre>
+
+<strong>4. UPSERT (INSERT ... ON CONFLICT):</strong>
+<pre><code>INSERT INTO users (email, name)
+VALUES ('test@example.com', 'John')
+ON CONFLICT (email)
+DO UPDATE SET name = EXCLUDED.name;</code></pre>
+
+<strong>5. RETURNING clause:</strong>
+<pre><code>INSERT INTO users (name, email)
+VALUES ('John', 'john@example.com')
+RETURNING id, created_at;</code></pre>
+
+💡 <span class="hook">Memory hook: Postgres superpowers = JSONB for flexible data, arrays for lists, full-text search for content.</span>`
+    },
+    {
+      q: "Explain transactions and isolation levels in PostgreSQL.",
+      a: `<strong>Transaction:</strong> Group of SQL statements executed as a single unit. Either all succeed or all fail.
+
+<strong>ACID properties:</strong>
+- <strong>Atomicity:</strong> All or nothing
+- <strong>Consistency:</strong> Database moves from one valid state to another
+- <strong>Isolation:</strong> Concurrent transactions don't interfere
+- <strong>Durability:</strong> Once committed, data persists
+
+<strong>Transaction control:</strong>
+<pre><code>BEGIN;
+UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+COMMIT;
+
+-- Or rollback on error
+BEGIN;
+UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+-- Something goes wrong
+ROLLBACK;</code></pre>
+
+<strong>Isolation levels (weakest to strongest):</strong>
+
+<strong>1. READ UNCOMMITTED:</strong>
+- Can read uncommitted changes from other transactions (dirty reads)
+- PostgreSQL treats it as READ COMMITTED
+
+<strong>2. READ COMMITTED (default):</strong>
+- Can only read committed data
+- Non-repeatable reads possible (same query returns different results)
+- Phantom reads possible (new rows appear)
+
+<strong>3. REPEATABLE READ:</strong>
+- Same query returns same results within transaction
+- Prevents non-repeatable reads
+- Phantom reads still possible in some cases
+
+<strong>4. SERIALIZABLE:</strong>
+- Strictest isolation
+- Transactions appear to run sequentially
+- Prevents all anomalies
+- Most overhead
+
+<strong>Setting isolation level:</strong>
+<pre><code>BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+-- or
+BEGIN;
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;</code></pre>
+
+<strong>Common problems:</strong>
+- <strong>Dirty read:</strong> Reading uncommitted data
+- <strong>Non-repeatable read:</strong> Same row returns different values
+- <strong>Phantom read:</strong> New rows appear in subsequent queries
+- <strong>Serialization anomaly:</strong> Result as if transactions ran in different order
+
+💡 <span class="hook">Memory hook: Transactions = all or nothing. Isolation = how much transactions can see each other.</span>`
+    },
+    {
+      q: "What is table partitioning in PostgreSQL? When to use it?",
+      a: `Partitioning splits a large table into smaller pieces based on a column value.
+
+<strong>Types of partitioning:</strong>
+
+<strong>1. Range partitioning (by date):</strong>
+<pre><code>CREATE TABLE orders (
+  id SERIAL,
+  order_date DATE NOT NULL,
+  amount DECIMAL
+) PARTITION BY RANGE (order_date);
+
+CREATE TABLE orders_2024_q1 PARTITION OF orders
+  FOR VALUES FROM ('2024-01-01') TO ('2024-04-01');
+
+CREATE TABLE orders_2024_q2 PARTITION OF orders
+  FOR VALUES FROM ('2024-04-01') TO ('2024-07-01');
+
+CREATE TABLE orders_2024_q3 PARTITION OF orders
+  FOR VALUES FROM ('2024-07-01') TO ('2024-10-01');
+
+CREATE TABLE orders_2024_q4 PARTITION OF orders
+  FOR VALUES FROM ('2024-10-01') TO ('2025-01-01');</code></pre>
+
+<strong>2. List partitioning (by category):</strong>
+<pre><code>CREATE TABLE users (
+  id SERIAL,
+  country TEXT NOT NULL,
+  name TEXT
+) PARTITION BY LIST (country);
+
+CREATE TABLE users_usa PARTITION OF users
+  FOR VALUES IN ('USA', 'US');
+
+CREATE TABLE users_india PARTITION OF users
+  FOR VALUES IN ('India', 'IN');
+
+CREATE TABLE users_europe PARTITION OF users
+  FOR VALUES IN ('UK', 'Germany', 'France');</code></pre>
+
+<strong>3. Hash partitioning:</strong>
+<pre><code>CREATE TABLE sessions (
+  id UUID PRIMARY KEY,
+  user_id INTEGER,
+  data JSONB
+) PARTITION BY HASH (id);
+
+CREATE TABLE sessions_p0 PARTITION OF sessions
+  FOR VALUES WITH (MODULUS 4, REMAINDER 0);
+CREATE TABLE sessions_p1 PARTITION OF sessions
+  FOR VALUES WITH (MODULUS 4, REMAINDER 1);
+CREATE TABLE sessions_p2 PARTITION OF sessions
+  FOR VALUES WITH (MODULUS 4, REMAINDER 2);
+CREATE TABLE sessions_p3 PARTITION OF sessions
+  FOR VALUES WITH (MODULUS 4, REMAINDER 3);</code></pre>
+
+<strong>Benefits:</strong>
+- Faster queries (partition pruning - only scans relevant partitions)
+- Easier maintenance (drop old partitions instead of DELETE)
+- Better manageability (smaller indexes)
+
+<strong>When to use:</strong>
+- Tables larger than a few GB
+- Clear partitioning key (date, category)
+- Queries often filter by partition key
+- Need to archive/delete old data
+
+💡 <span class="hook">Memory hook: Partitioning = split big table into smaller ones. Queries only scan relevant partitions.</span>`
+    },
+    {
+      q: "What are materialized views and when to use them?",
+      a: `A materialized view stores the result of a query physically. Unlike regular views (which run the query each time), materialized views cache the result.
+
+<strong>Create materialized view:</strong>
+<pre><code>CREATE MATERIALIZED VIEW daily_sales AS
+SELECT
+  DATE(order_date) AS sale_date,
+  COUNT(*) AS order_count,
+  SUM(amount) AS total_revenue,
+  AVG(amount) AS avg_order_value
+FROM orders
+GROUP BY DATE(order_date);</code></pre>
+
+<strong>Query it like a table:</strong>
+<pre><code>SELECT * FROM daily_sales
+WHERE sale_date >= '2024-01-01'
+ORDER BY sale_date DESC;</code></pre>
+
+<strong>Refresh the data:</strong>
+<pre><code>REFRESH MATERIALIZED VIEW daily_sales;</code></pre>
+
+<strong>Refresh concurrently (allows reads during refresh):</strong>
+<pre><code>CREATE MATERIALIZED VIEW daily_sales AS
+SELECT ...
+WITH DATA;
+
+CREATE UNIQUE INDEX idx_daily_sales_date ON daily_sales(sale_date);
+
+REFRESH MATERIALIZED VIEW CONCURRENTLY daily_sales;</code></pre>
+
+<strong>When to use:</strong>
+- Complex aggregations that don't change frequently
+- Reports and dashboards
+- Data that's expensive to compute
+- Read-heavy workloads
+
+<strong>When NOT to use:</strong>
+- Data changes frequently (refresh overhead)
+- Need real-time data
+- Simple queries (regular views are fine)
+
+<strong>Automate refresh:</strong>
+<pre><code>-- Using pg_cron extension
+SELECT cron.schedule(
+  'refresh-daily-sales',
+  '0 2 * * *',
+  'REFRESH MATERIALIZED VIEW daily_sales'
+);</code></pre>
+
+💡 <span class="hook">Memory hook: Materialized view = cached query result. Fast reads, stale data, needs refresh.</span>`
+    }
+  ]
+}
+];
+
+let currentSection = 0;
+
+function renderSections() {
+  const container = document.getElementById('sections');
+  container.innerHTML = '';
+  
+  sections.forEach((section, index) => {
+    const sectionDiv = document.createElement('div');
+    sectionDiv.className = 'section' + (index === 0 ? ' active' : '');
+    sectionDiv.id = 'section-' + index;
+    
+    let html = '<button class="show-all" onclick="showAllAnswers(' + index + ')">Show All Answers</button>';
+    
+    section.questions.forEach((q, qIndex) => {
+      html += '<div class="question-card">';
+      html += '<div class="question">' + q.q + '</div>';
+      html += '<button class="toggle-btn" onclick="toggleAnswer(' + index + ',' + qIndex + ')">Show Answer</button>';
+      html += '<div class="answer" id="answer-' + index + '-' + qIndex + '">' + q.a + '</div>';
+      html += '</div>';
+    });
+    
+    sectionDiv.innerHTML = html;
+    container.appendChild(sectionDiv);
+  });
+}
+
+function showSection(index) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + index).classList.add('active');
+  document.querySelectorAll('.tab')[index].classList.add('active');
+  window.scrollTo(0, 0);
+  currentSection = index;
+}
+
+function toggleAnswer(sectionIndex, questionIndex) {
+  const answer = document.getElementById('answer-' + sectionIndex + '-' + questionIndex);
+  const btn = answer.previousElementSibling;
+  answer.classList.toggle('show');
+  btn.textContent = answer.classList.contains('show') ? 'Hide Answer' : 'Show Answer';
+}
+
+function showAllAnswers(sectionIndex) {
+  const section = document.getElementById('section-' + sectionIndex);
+  section.querySelectorAll('.answer').forEach(a => {
+    a.classList.add('show');
+    a.previousElementSibling.textContent = 'Hide Answer';
+  });
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  const newTheme = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', newTheme);
+  localStorage.setItem('theme', newTheme);
+}
+
+const savedTheme = localStorage.getItem('theme') || 
+  (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+document.documentElement.setAttribute('data-theme', savedTheme);
+
+renderSections();
+</script>
+</body>
+</html>

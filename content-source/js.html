@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guide 1: JavaScript Core</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --text: #1a1a1a;
+  --card-bg: #f9f9f9;
+  --border: #e0e0e0;
+  --accent: #0066cc;
+  --code-bg: #f4f4f4;
+  --tab-active: #0066cc;
+  --tab-text: #1a1a1a;
+}
+[data-theme="dark"] {
+  --bg: #121212;
+  --text: #e0e0e0;
+  --card-bg: #1e1e1e;
+  --border: #333333;
+  --accent: #4da6ff;
+  --code-bg: #2a2a2a;
+  --tab-active: #4da6ff;
+  --tab-text: #e0e0e0;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  line-height: 1.6;
+  transition: background 0.3s, color 0.3s;
+}
+header {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+h1 { margin: 0; font-size: 1.5rem; }
+.theme-toggle {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.5rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+nav {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  overflow-x: auto;
+  z-index: 10;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+.tab {
+  padding: 1rem 1.2rem;
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  color: var(--tab-text);
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.tab:hover { background: var(--card-bg); }
+.tab.active {
+  border-bottom-color: var(--tab-active);
+  color: var(--tab-active);
+}
+main {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+.section-header h2 { margin: 0; font-size: 1.25rem; }
+.show-all-btn {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+.card:hover { box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+.card-header {
+  padding: 1rem 1.2rem;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+}
+.card-body {
+  padding: 0 1.2rem 1.2rem;
+  display: none;
+  border-top: 1px solid var(--border);
+}
+.card.open .card-body { display: block; }
+.toggle-icon { font-size: 1.2rem; color: var(--accent); }
+pre {
+  background: var(--code-bg);
+  padding: 1rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 0.9rem;
+  margin: 0.8rem 0;
+  border: 1px solid var(--border);
+}
+code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+p code {
+  background: var(--code-bg);
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+.hook {
+  background: var(--accent);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  margin-top: 0.8rem;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+ul { padding-left: 1.2rem; margin: 0.5rem 0; }
+li { margin-bottom: 0.3rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Guide 1: JavaScript Core</h1>
+  <button class="theme-toggle" id="themeToggle">🌙</button>
+</header>
+
+<nav id="tabs"></nav>
+
+<main id="content"></main>
+
+<script>
+const data = {
+  1: {
+    title: "1. Must-Know Core",
+    questions: [
+      {
+        question: "What are the key characteristics of JavaScript?",
+        answer: `
+          <ul>
+            <li><strong>Single-threaded:</strong> It executes one command at a time on a single main thread.</li>
+            <li><strong>Dynamically typed:</strong> Variable types are determined at runtime, not compile time.</li>
+            <li><strong>Interpreted / JIT Compiled:</strong> Modern engines (like V8) compile code to machine code on the fly for speed.</li>
+            <li><strong>Event-driven & Non-blocking:</strong> Uses an event loop to handle asynchronous operations without blocking the main thread.</li>
+          </ul>
+          <div class="hook">💡 Hook: JS is a single-threaded, dynamically typed language that uses an event loop to fake multi-threading.</div>
+        `
+      },
+      {
+        question: "What are the differences between var, let, and const?",
+        answer: `
+          <ul>
+            <li><strong>Scope:</strong> <code>var</code> is function-scoped. <code>let</code> and <code>const</code> are block-scoped (inside <code>{}</code>).</li>
+            <li><strong>Hoisting:</strong> <code>var</code> is hoisted and initialized to <code>undefined</code>. <code>let</code> and <code>const</code> are hoisted but remain in the Temporal Dead Zone (TDZ) until declared.</li>
+            <li><strong>Reassignment:</strong> <code>var</code> and <code>let</code> can be reassigned. <code>const</code> cannot be reassigned (though object properties can be mutated).</li>
+          </ul>
+          <div class="hook">💡 Hook: var = function scope & undefined. let/const = block scope & TDZ. const = no reassignment.</div>
+        `
+      },
+      {
+        question: "What is the difference between == and ===?",
+        answer: `
+          <p><code>==</code> (loose equality) performs type coercion. It tries to convert both values to a common type before comparing. For example, <code>5 == "5"</code> is true.</p>
+          <p><code>===</code> (strict equality) checks both value and type. No coercion happens. <code>5 === "5"</code> is false.</p>
+          <div class="hook">💡 Hook: == converts then compares. === compares exactly as they are.</div>
+        `
+      },
+      {
+        question: "What is the difference between null and undefined?",
+        answer: `
+          <ul>
+            <li><strong>undefined:</strong> A variable has been declared but not yet assigned a value. It means "uninitialized".</li>
+            <li><strong>null:</strong> An assignment value that represents "nothing" or "empty". It is an intentional absence of a value.</li>
+          </ul>
+          <p>Think of an empty box. <code>undefined</code> means the box exists but you haven't put anything in it yet. <code>null</code> means you intentionally put a "null" label inside to show it's empty.</p>
+          <div class="hook">💡 Hook: undefined = forgot to assign. null = intentionally assigned nothing.</div>
+        `
+      },
+      {
+        question: "What is a closure? Give a real-life analogy.",
+        answer: `
+          <p>A closure is a function bundled together with its lexical environment. It allows a function to access variables from its outer scope even after the outer function has finished executing.</p>
+          <p><strong>Analogy:</strong> Imagine a function is a person, and the variables it can access are its backpack. When the function is created, it packs all the variables from its outer scope into its backpack. Even if the person leaves the original house (outer function finishes), they still have their backpack and can use those variables anywhere they go.</p>
+          <pre><code>function createCounter() {
+  let count = 0;
+  return function() {
+    count++;
+    return count;
+  };
+}
+const counter = createCounter();
+console.log(counter());
+console.log(counter());</code></pre>
+          <div class="hook">💡 Hook: Closure = Function + Backpack of outer variables.</div>
+        `
+      },
+      {
+        question: "How does the this keyword work in JavaScript?",
+        answer: `
+          <p>The value of <code>this</code> depends on <strong>how the function is called</strong>, not where it is written.</p>
+          <ul>
+            <li><strong>Implicit binding:</strong> When called as a method of an object (<code>obj.method()</code>), <code>this</code> is the object.</li>
+            <li><strong>Explicit binding:</strong> Using <code>call</code>, <code>apply</code>, or <code>bind</code> forces <code>this</code> to be a specific object.</li>
+            <li><strong>New binding:</strong> When using the <code>new</code> keyword, <code>this</code> is the newly created instance.</li>
+            <li><strong>Default/Lexical:</strong> In a regular function, <code>this</code> is the global object (or <code>undefined</code> in strict mode). Arrow functions don't have their own <code>this</code>; they inherit it from the surrounding scope.</li>
+          </ul>
+          <div class="hook">💡 Hook: this is determined by the caller, except in arrow functions where it's inherited.</div>
+        `
+      },
+      {
+        question: "What is the difference between arrow functions and regular functions?",
+        answer: `
+          <ul>
+            <li><strong>this binding:</strong> Arrow functions do not have their own <code>this</code>. They inherit it lexically from the parent scope. Regular functions define their own <code>this</code> based on how they are called.</li>
+            <li><strong>arguments object:</strong> Arrow functions do not have the <code>arguments</code> keyword. Use rest parameters (<code>...args</code>) instead.</li>
+            <li><strong>Constructor:</strong> Arrow functions cannot be used with the <code>new</code> keyword. They will throw an error.</li>
+          </ul>
+          <div class="hook">💡 Hook: Arrow functions = no own this, no arguments, not a constructor.</div>
+        `
+      },
+      {
+        question: "Explain call(), apply(), and bind().",
+        answer: `
+          <p>All three are used to explicitly set the <code>this</code> value for a function.</p>
+          <ul>
+            <li><strong>call():</strong> Invokes the function immediately. Takes arguments as a comma-separated list. <code>func.call(obj, arg1, arg2)</code></li>
+            <li><strong>apply():</strong> Invokes the function immediately. Takes arguments as an array. <code>func.apply(obj, [arg1, arg2])</code></li>
+            <li><strong>bind():</strong> Does not invoke immediately. Returns a new function with <code>this</code> permanently bound. <code>const newFunc = func.bind(obj)</code></li>
+          </ul>
+          <div class="hook">💡 Hook: call/apply = run now. bind = run later. call = list, apply = array.</div>
+        `
+      },
+      {
+        question: "What is prototypal inheritance?",
+        answer: `
+          <p>In JavaScript, objects inherit directly from other objects. Every object has a hidden property called <code>[[Prototype]]</code> (accessible via <code>__proto__</code>). When you try to access a property on an object, JS looks at the object itself. If not found, it looks at its prototype, then the prototype's prototype, and so on, until it reaches <code>null</code>.</p>
+          <p>This is different from classical inheritance (like in Java or C++) where classes inherit from classes. In JS, instances inherit from instances.</p>
+          <div class="hook">💡 Hook: Prototypal inheritance = objects inheriting directly from other objects via a prototype chain.</div>
+        `
+      },
+      {
+        question: "Explain the Event Loop in JavaScript.",
+        answer: `
+          <p>The Event Loop is the mechanism that allows JS to perform non-blocking operations despite being single-threaded.</p>
+          <p><strong>Analogy:</strong> Think of a restaurant. The Event Loop is the waiter. The Call Stack is the kitchen (one chef, does one thing at a time). Web APIs are the prep stations (oven, fridge). When the chef needs to bake something (<code>setTimeout</code>), he gives it to the prep station and moves on. When the food is ready, the waiter checks if the kitchen is empty. If yes, he brings the food to the kitchen.</p>
+          <ul>
+            <li><strong>Call Stack:</strong> Where synchronous code executes.</li>
+            <li><strong>Web APIs / Node APIs:</strong> Handles async operations (timers, fetch).</li>
+            <li><strong>Microtask Queue:</strong> Holds Promises and <code>MutationObserver</code>. Has higher priority.</li>
+            <li><strong>Macrotask Queue:</strong> Holds <code>setTimeout</code>, <code>setInterval</code>, I/O.</li>
+          </ul>
+          <p>The event loop processes all microtasks before moving to the next macrotask.</p>
+          <div class="hook">💡 Hook: Event loop = Waiter checking VIP queue (microtasks) then regular queue (macrotasks).</div>
+        `
+      },
+      {
+        question: "What are Promises and what are their states?",
+        answer: `
+          <p>A Promise is an object representing the eventual completion or failure of an asynchronous operation. It's like a receipt for a future value.</p>
+          <p><strong>Three states:</strong></p>
+          <ul>
+            <li><strong>Pending:</strong> Initial state, neither fulfilled nor rejected.</li>
+            <li><strong>Fulfilled:</strong> The operation completed successfully, and the promise has a resulting value.</li>
+            <li><strong>Rejected:</strong> The operation failed, and the promise has a reason for the failure (an error).</li>
+          </ul>
+          <p>Once a promise is fulfilled or rejected, it is <strong>settled</strong> and cannot change state again.</p>
+          <pre><code>const promise = new Promise((resolve, reject) => {
+  setTimeout(() => resolve("Done!"), 1000);
+});
+promise.then(result => console.log(result));</code></pre>
+          <div class="hook">💡 Hook: Promise = Pending → Fulfilled (value) or Rejected (error). Once settled, stays settled.</div>
+        `
+      },
+      {
+        question: "Explain Promise chaining and how .then() works.",
+        answer: `
+          <p><code>.then()</code> always returns a new Promise. This allows you to chain multiple <code>.then()</code> calls. Each <code>.then()</code> receives the resolved value from the previous promise.</p>
+          <pre><code>fetch('/api/user')
+  .then(response => response.json())
+  .then(user => fetch(\`/api/posts/\${user.id}\`))
+  .then(response => response.json())
+  .then(posts => console.log(posts))
+  .catch(error => console.error(error));</code></pre>
+          <p><strong>Key points:</strong></p>
+          <ul>
+            <li>If you return a value from <code>.then()</code>, it becomes the resolved value of the next promise.</li>
+            <li>If you return a promise from <code>.then()</code>, the chain waits for that promise to resolve.</li>
+            <li>If any promise rejects, it skips to the nearest <code>.catch()</code>.</li>
+          </ul>
+          <div class="hook">💡 Hook: .then() returns a new promise. Return value = next .then()'s input. Return promise = chain waits.</div>
+        `
+      },
+      {
+        question: "What is async/await and how does it relate to Promises?",
+        answer: `
+          <p><code>async/await</code> is syntactic sugar over Promises. It makes asynchronous code look and behave like synchronous code.</p>
+          <ul>
+            <li><strong>async function:</strong> Always returns a Promise. If you return a value, it's wrapped in <code>Promise.resolve()</code>.</li>
+            <li><strong>await:</strong> Pauses the async function execution until the promise settles. It can only be used inside an <code>async</code> function.</li>
+          </ul>
+          <pre><code>async function getUserData() {
+  try {
+    const response = await fetch('/api/user');
+    const user = await response.json();
+    return user;
+  } catch (error) {
+    console.error('Failed to fetch user:', error);
+    throw error;
+  }
+}</code></pre>
+          <p><strong>Under the hood:</strong> <code>await promise</code> is equivalent to <code>promise.then(value => ...)</code>. The async function automatically handles the chaining.</p>
+          <div class="hook">💡 Hook: async/await = Promises in disguise. Makes async code readable like sync code.</div>
+        `
+      },
+      {
+        question: "How do you handle errors in async/await?",
+        answer: `
+          <p>Use <code>try/catch</code> blocks inside async functions.</p>
+          <pre><code>async function fetchData() {
+  try {
+    const response = await fetch('/api/data');
+    if (!response.ok) {
+      throw new Error(\`HTTP error! status: \${response.status}\`);
+    }
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Fetch failed:', error);
+    throw error;
+  } finally {
+    console.log('Cleanup code here');
+  }
+}</code></pre>
+          <p><strong>Key points:</strong></p>
+          <ul>
+            <li>If the awaited promise rejects, it throws an error that you can catch.</li>
+            <li>You can also throw your own errors (e.g., checking <code>response.ok</code>).</li>
+            <li><code>finally</code> runs whether the operation succeeded or failed.</li>
+          </ul>
+          <div class="hook">💡 Hook: try/catch in async = catch promise rejections. finally = always runs.</div>
+        `
+      },
+      {
+        question: "What are ES6 Modules and how do import/export work?",
+        answer: `
+          <p>ES6 Modules allow you to split code into separate files and import/export functionality between them.</p>
+          <p><strong>Export:</strong></p>
+          <pre><code>export const add = (a, b) => a + b;
+export function multiply(a, b) { return a * b; }
+export default class Calculator { }
+export { subtract, divide };</code></pre>
+          <p><strong>Import:</strong></p>
+          <pre><code>import { add, multiply } from './math.js';
+import Calculator from './Calculator.js';
+import * as MathUtils from './math.js';
+import './styles.css';</code></pre>
+          <p><strong>Key points:</strong></p>
+          <ul>
+            <li><strong>Named exports:</strong> Can have multiple per file. Import with exact name in braces.</li>
+            <li><strong>Default export:</strong> Only one per file. Import without braces, can rename.</li>
+            <li>Modules are <strong>strict mode</strong> by default and have their own scope.</li>
+            <li>Imports are <strong>hoisted</strong> and <strong>read-only</strong> bindings.</li>
+          </ul>
+          <div class="hook">💡 Hook: Named exports = multiple, use braces. Default export = one per file, no braces.</div>
+        `
+      },
+      {
+        question: "What are the most important Array methods and when to use them?",
+        answer: `
+          <ul>
+            <li><strong>map():</strong> Transform each element. Returns new array of same length. <code>[1,2,3].map(x => x * 2)</code> → <code>[2,4,6]</code></li>
+            <li><strong>filter():</strong> Keep elements that pass a test. Returns new array (possibly shorter). <code>[1,2,3,4].filter(x => x > 2)</code> → <code>[3,4]</code></li>
+            <li><strong>reduce():</strong> Accumulate values into a single result. <code>[1,2,3].reduce((sum, x) => sum + x, 0)</code> → <code>6</code></li>
+            <li><strong>find():</strong> Return first element that passes test. <code>[1,2,3].find(x => x > 1)</code> → <code>2</code></li>
+            <li><strong>some():</strong> Check if at least one element passes test. Returns boolean.</li>
+            <li><strong>every():</strong> Check if all elements pass test. Returns boolean.</li>
+            <li><strong>forEach():</strong> Execute function for each element. Returns undefined (no new array).</li>
+            <li><strong>includes():</strong> Check if array contains a value. Returns boolean.</li>
+            <li><strong>slice():</strong> Extract a section of array (non-mutating). <code>arr.slice(1, 3)</code></li>
+            <li><strong>splice():</strong> Add/remove elements (mutating). <code>arr.splice(1, 2, 'new')</code></li>
+          </ul>
+          <div class="hook">💡 Hook: map = transform, filter = keep, reduce = accumulate, find = first match, slice = copy, splice = mutate.</div>
+        `
+      },
+      {
+        question: "What are Object.keys(), Object.values(), Object.entries(), and Object.assign()?",
+        answer: `
+          <ul>
+            <li><strong>Object.keys(obj):</strong> Returns array of property names. <code>Object.keys({a: 1, b: 2})</code> → <code>['a', 'b']</code></li>
+            <li><strong>Object.values(obj):</strong> Returns array of property values. <code>Object.values({a: 1, b: 2})</code> → <code>[1, 2]</code></li>
+            <li><strong>Object.entries(obj):</strong> Returns array of [key, value] pairs. <code>Object.entries({a: 1})</code> → <code>[['a', 1]]</code></li>
+            <li><strong>Object.assign(target, source):</strong> Copies properties from source to target (shallow copy). <code>Object.assign({}, obj1, obj2)</code> merges objects.</li>
+          </ul>
+          <p><strong>Object.freeze(obj):</strong> Makes object immutable (cannot add, delete, or modify properties). Shallow freeze only.</p>
+          <p><strong>Object.seal(obj):</strong> Prevents adding/deleting properties, but allows modifying existing ones.</p>
+          <div class="hook">💡 Hook: keys = property names, values = property values, entries = [key, value] pairs. freeze = fully locked, seal = no add/delete but can modify.</div>
+        `
+      },
+      {
+        question: "What is destructuring and the spread/rest operator?",
+        answer: `
+          <p><strong>Destructuring:</strong> Extract values from arrays or objects into variables.</p>
+          <pre><code>const [a, b] = [1, 2];
+const { name, age } = { name: 'Alice', age: 25 };
+const { name: userName } = { name: 'Bob' };
+const [first, ...rest] = [1, 2, 3, 4];</code></pre>
+          <p><strong>Spread operator (...):</strong> Expands an array/object into individual elements.</p>
+          <pre><code>const arr1 = [1, 2];
+const arr2 = [...arr1, 3, 4];
+const obj1 = { a: 1 };
+const obj2 = { ...obj1, b: 2 };</code></pre>
+          <p><strong>Rest parameter (...):</strong> Collects multiple elements into an array.</p>
+          <pre><code>function sum(...numbers) {
+  return numbers.reduce((a, b) => a + b, 0);
+}</code></pre>
+          <div class="hook">💡 Hook: Destructuring = unpack. Spread = expand. Rest = collect. Same syntax, different context.</div>
+        `
+      },
+      {
+        question: "What are optional chaining (?.) and nullish coalescing (??)?",
+        answer: `
+          <p><strong>Optional chaining (?.):</strong> Safely access nested properties without checking if each level exists.</p>
+          <pre><code>const user = { name: 'Alice', address: { city: 'NYC' } };
+console.log(user?.address?.city);
+console.log(user?.phone?.number);</code></pre>
+          <p>If any part is <code>null</code> or <code>undefined</code>, it returns <code>undefined</code> instead of throwing an error.</p>
+          <p><strong>Nullish coalescing (??):</strong> Returns the right operand only if the left is <code>null</code> or <code>undefined</code> (not for other falsy values like 0, '', false).</p>
+          <pre><code>const count = 0;
+console.log(count ?? 10);
+console.log(null ?? 10);
+console.log(undefined ?? 10);</code></pre>
+          <div class="hook">💡 Hook: ?. = safe property access. ?? = default for null/undefined only (not 0 or '').</div>
+        `
+      }
+    ]
+  },
+  2: {
+    title: "2. Output-Based & Tricky",
+    questions: [
+      {
+        question: "What is the output of this hoisting example?",
+        answer: `
+          <pre><code>console.log(a);
+var a = 5;
+console.log(b);
+let b = 10;</code></pre>
+          <p><strong>Output:</strong> <code>undefined</code>, then <code>ReferenceError: Cannot access 'b' before initialization</code>.</p>
+          <p><strong>Why:</strong> <code>var</code> declarations are hoisted and initialized to <code>undefined</code>. <code>let</code> declarations are hoisted but remain in the Temporal Dead Zone (TDZ) until the execution reaches the declaration line. Accessing them early throws an error.</p>
+        `
+      },
+      {
+        question: "What is the output of this closure in a loop?",
+        answer: `
+          <pre><code>for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 100);
+}
+for (let j = 0; j < 3; j++) {
+  setTimeout(() => console.log(j), 100);
+}</code></pre>
+          <p><strong>Output:</strong> <code>3, 3, 3</code> followed by <code>0, 1, 2</code>.</p>
+          <p><strong>Why:</strong> <code>var</code> is function-scoped, so all timeouts share the same <code>i</code>, which is 3 after the loop finishes. <code>let</code> is block-scoped, creating a new <code>j</code> for each iteration, so each timeout captures its own specific value.</p>
+        `
+      },
+      {
+        question: "What is the output of this this context example?",
+        answer: `
+          <pre><code>const obj = {
+  name: "Alice",
+  greet: function() {
+    setTimeout(function() {
+      console.log(this.name);
+    }, 100);
+  }
+};
+obj.greet();</code></pre>
+          <p><strong>Output:</strong> <code>undefined</code> (or throws an error in strict mode).</p>
+          <p><strong>Why:</strong> Inside <code>setTimeout</code>, the callback is a regular function. When executed by the timer, its <code>this</code> defaults to the global object (<code>window</code>), not <code>obj</code>. Since <code>window.name</code> is likely empty, it logs <code>undefined</code>.</p>
+        `
+      },
+      {
+        question: "What is the output of this event loop order?",
+        answer: `
+          <pre><code>console.log(1);
+setTimeout(() => console.log(2), 0);
+Promise.resolve().then(() => console.log(3));
+console.log(4);</code></pre>
+          <p><strong>Output:</strong> <code>1, 4, 3, 2</code>.</p>
+          <p><strong>Why:</strong> Synchronous code runs first (1, 4). Then the event loop processes the microtask queue (Promises) before the macrotask queue (setTimeout). So 3 runs before 2.</p>
+        `
+      },
+      {
+        question: "What is the output of this object reference example?",
+        answer: `
+          <pre><code>const a = { x: 1 };
+const b = a;
+b.x = 2;
+console.log(a.x);</code></pre>
+          <p><strong>Output:</strong> <code>2</code>.</p>
+          <p><strong>Why:</strong> Objects are passed by reference. <code>b</code> points to the exact same object in memory as <code>a</code>. Modifying <code>b.x</code> modifies the shared object, so <code>a.x</code> also changes.</p>
+        `
+      },
+      {
+        question: "What is the output of these typeof quirks?",
+        answer: `
+          <pre><code>console.log(typeof null);
+console.log(typeof NaN);
+console.log(typeof undefined);</code></pre>
+          <p><strong>Output:</strong> <code>"object"</code>, <code>"number"</code>, <code>"undefined"</code>.</p>
+          <p><strong>Why:</strong> <code>typeof null</code> is <code>"object"</code> due to a legacy bug in early JS engines that was never fixed. <code>NaN</code> (Not a Number) is technically of type number. <code>undefined</code> is its own type.</p>
+        `
+      },
+      {
+        question: "What is the output of this Promise chaining example?",
+        answer: `
+          <pre><code>Promise.resolve(1)
+  .then(x => x + 1)
+  .then(x => { throw new Error('Failed'); })
+  .then(x => x + 1)
+  .catch(x => 10)
+  .then(x => x + 1);</code></pre>
+          <p><strong>Output:</strong> The final promise resolves to <code>11</code>.</p>
+          <p><strong>Why:</strong></p>
+          <ul>
+            <li>Starts with 1</li>
+            <li>First .then: 1 + 1 = 2</li>
+            <li>Second .then: throws error, skips next .then</li>
+            <li>.catch: catches error, returns 10</li>
+            <li>Final .then: 10 + 1 = 11</li>
+          </ul>
+          <p>After a .catch(), the chain continues normally with the value returned from catch.</p>
+        `
+      },
+      {
+        question: "What is the output of this async/await example?",
+        answer: `
+          <pre><code>async function test() {
+  console.log(1);
+  const result = await Promise.resolve(2);
+  console.log(3);
+  return result;
+}
+console.log(4);
+test().then(x => console.log(x));
+console.log(5);</code></pre>
+          <p><strong>Output:</strong> <code>4, 1, 5, 3, 2</code>.</p>
+          <p><strong>Why:</strong></p>
+          <ul>
+            <li><code>console.log(4)</code> runs first (sync)</li>
+            <li><code>test()</code> starts, <code>console.log(1)</code> runs (sync)</li>
+            <li><code>await</code> pauses the function, returns control to caller</li>
+            <li><code>console.log(5)</code> runs (sync)</li>
+            <li>Promise resolves, microtask queue processes</li>
+            <li><code>console.log(3)</code> runs</li>
+            <li>Function returns 2, .then() logs it</li>
+          </ul>
+        `
+      },
+      {
+        question: "What is the output of this destructuring and spread example?",
+        answer: `
+          <pre><code>const obj1 = { a: 1, b: 2 };
+const obj2 = { b: 3, c: 4 };
+const merged = { ...obj1, ...obj2 };
+console.log(merged);
+
+const { a, ...rest } = { a: 1, b: 2, c: 3 };
+console.log(a, rest);</code></pre>
+          <p><strong>Output:</strong></p>
+          <ul>
+            <li><code>{ a: 1, b: 3, c: 4 }</code> - Later properties override earlier ones</li>
+            <li><code>1 { b: 2, c: 3 }</code> - Rest collects remaining properties</li>
+          </ul>
+          <p><strong>Why:</strong> When spreading objects with duplicate keys, the last one wins. Rest operator collects all properties not explicitly destructured.</p>
+        `
+      },
+      {
+        question: "What is the output of this type coercion example?",
+        answer: `
+          <pre><code>console.log(1 + "2");
+console.log("1" + 2);
+console.log(1 + 2 + "3");
+console.log("1" - 1);
+console.log([] + []);
+console.log([] + {});</code></pre>
+          <p><strong>Output:</strong></p>
+          <ul>
+            <li><code>"12"</code> - Number + string = string concatenation</li>
+            <li><code>"12"</code> - String + number = string concatenation</li>
+            <li><code>"33"</code> - Left to right: (1+2)=3, then 3+"3"="33"</li>
+            <li><code>0</code> - Subtraction converts strings to numbers</li>
+            <li><code>""</code> - Empty arrays convert to empty strings</li>
+            <li><code>"[object Object]"</code> - Array becomes "", object becomes "[object Object]"</li>
+          </ul>
+          <p><strong>Why:</strong> The <code>+</code> operator prefers string concatenation if either operand is a string. The <code>-</code> operator always converts to numbers.</p>
+        `
+      }
+    ]
+  },
+  3: {
+    title: "3. Practical Problems",
+    questions: [
+      {
+        question: "Implement a debounce function.",
+        answer: `
+          <p>Debounce ensures a function is not called again until a certain amount of time has passed since the last call. Useful for search inputs or resize events.</p>
+          <pre><code>function debounce(func, delay) {
+  let timer;
+  return function(...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => func.apply(this, args), delay);
+  };
+}</code></pre>
+          <p><strong>How it works:</strong> We store a <code>timer</code> variable in the closure. Every time the returned function is called, we clear the existing timer and start a new one. The original function only executes if the timer completes without being cleared.</p>
+        `
+      },
+      {
+        question: "Implement a throttle function.",
+        answer: `
+          <p>Throttle ensures a function is called at most once in a specified time period. Useful for scroll events or button clicks.</p>
+          <pre><code>function throttle(func, limit) {
+  let lastFunc;
+  let lastRan;
+  return function(...args) {
+    if (!lastRan) {
+      func.apply(this, args);
+      lastRan = Date.now();
+    } else {
+      clearTimeout(lastFunc);
+      lastFunc = setTimeout(() => {
+        if ((Date.now() - lastRan) >= limit) {
+          func.apply(this, args);
+          lastRan = Date.now();
+        }
+      }, limit - (Date.now() - lastRan));
+    }
+  };
+}</code></pre>
+          <p><strong>How it works:</strong> On first call, execute immediately and record the time. For subsequent calls, if enough time has passed, execute. Otherwise, schedule execution for when the limit expires.</p>
+        `
+      },
+      {
+        question: "Implement a deepClone function.",
+        answer: `
+          <p>A deep clone creates a completely independent copy of an object, including nested objects.</p>
+          <pre><code>function deepClone(obj, hash = new WeakMap()) {
+  if (obj === null || typeof obj !== 'object') return obj;
+  if (hash.has(obj)) return hash.get(obj);
+  
+  const clone = Array.isArray(obj) ? [] : {};
+  hash.set(obj, clone);
+  
+  for (let key in obj) {
+    if (Object.prototype.hasOwnProperty.call(obj, key)) {
+      clone[key] = deepClone(obj[key], hash);
+    }
+  }
+  return clone;
+}</code></pre>
+          <p><strong>How it works:</strong> We recursively copy properties. We use a <code>WeakMap</code> to keep track of objects we've already cloned to handle circular references and prevent infinite loops.</p>
+        `
+      },
+      {
+        question: "Implement Promise.all from scratch.",
+        answer: `
+          <p><code>Promise.all</code> takes an array of promises and returns a single promise that resolves when all input promises have resolved, or rejects if any promise rejects.</p>
+          <pre><code>Promise.all = function(promises) {
+  return new Promise((resolve, reject) => {
+    let results = [];
+    let completed = 0;
+    
+    if (promises.length === 0) {
+      resolve(results);
+      return;
+    }
+    
+    promises.forEach((promise, index) => {
+      Promise.resolve(promise).then(value => {
+        results[index] = value;
+        completed++;
+        if (completed === promises.length) {
+          resolve(results);
+        }
+      }).catch(reject);
+    });
+  });
+};</code></pre>
+          <p><strong>How it works:</strong> We wrap everything in a new Promise. We iterate through the input, converting each to a promise. We store results at their original index to maintain order. We only resolve when the count of completed promises matches the total length.</p>
+        `
+      },
+      {
+        question: "Implement Promise.race from scratch.",
+        answer: `
+          <p><code>Promise.race</code> returns a promise that settles as soon as the first promise in the array settles (either resolves or rejects).</p>
+          <pre><code>Promise.race = function(promises) {
+  return new Promise((resolve, reject) => {
+    promises.forEach(promise => {
+      Promise.resolve(promise).then(resolve).catch(reject);
+    });
+  });
+};</code></pre>
+          <p><strong>How it works:</strong> We attach both <code>.then()</code> and <code>.catch()</code> to each promise. The first one to settle will call either <code>resolve</code> or <code>reject</code>, and since a promise can only settle once, subsequent calls are ignored.</p>
+        `
+      },
+      {
+        question: "Implement a memoize function.",
+        answer: `
+          <p>Memoization caches the results of expensive function calls and returns the cached result when the same inputs occur again.</p>
+          <pre><code>function memoize(func, resolver = JSON.stringify) {
+  const cache = new Map();
+  return function(...args) {
+    const key = resolver(args);
+    if (cache.has(key)) {
+      return cache.get(key);
+    }
+    const result = func.apply(this, args);
+    cache.set(key, result);
+    return result;
+  };
+}</code></pre>
+          <p><strong>How it works:</strong> We create a cache (Map). For each call, we generate a key from the arguments (using JSON.stringify by default). If the key exists in cache, return the cached result. Otherwise, compute the result, cache it, and return it.</p>
+          <p><strong>Use case:</strong> Expensive calculations, API calls with same parameters, recursive functions like fibonacci.</p>
+        `
+      },
+      {
+        question: "Implement an event emitter / pub-sub system.",
+        answer: `
+          <p>An event emitter allows you to subscribe to events and emit them, notifying all subscribers.</p>
+          <pre><code>class EventEmitter {
+  constructor() {
+    this.events = {};
+  }
+  
+  on(event, listener) {
+    if (!this.events[event]) {
+      this.events[event] = [];
+    }
+    this.events[event].push(listener);
+    return () => this.off(event, listener);
+  }
+  
+  off(event, listener) {
+    if (!this.events[event]) return;
+    this.events[event] = this.events[event].filter(l => l !== listener);
+  }
+  
+  emit(event, ...args) {
+    if (!this.events[event]) return;
+    this.events[event].forEach(listener => listener(...args));
+  }
+  
+  once(event, listener) {
+    const unsubscribe = this.on(event, (...args) => {
+      listener(...args);
+      unsubscribe();
+    });
+  }
+}</code></pre>
+          <p><strong>How it works:</strong> We store listeners in an object keyed by event name. <code>on()</code> adds a listener and returns an unsubscribe function. <code>emit()</code> calls all listeners for that event. <code>once()</code> subscribes a listener that automatically unsubscribes after one call.</p>
+        `
+      },
+      {
+        question: "Implement a polyfill for Array.prototype.map.",
+        answer: `
+          <pre><code>Array.prototype.myMap = function(callback, thisArg) {
+  if (this === null || this === undefined) {
+    throw new TypeError('Cannot read property of null or undefined');
+  }
+  if (typeof callback !== 'function') {
+    throw new TypeError(callback + ' is not a function');
+  }
+  
+  const obj = Object(this);
+  const len = obj.length >>> 0;
+  const result = new Array(len);
+  
+  for (let i = 0; i < len; i++) {
+    if (i in obj) {
+      result[i] = callback.call(thisArg, obj[i], i, obj);
+    }
+  }
+  return result;
+};</code></pre>
+          <p><strong>How it works:</strong> We validate inputs, convert <code>this</code> to an object, and get the length. We iterate through the array, checking if the index exists (to handle sparse arrays), and call the callback with the correct context (<code>thisArg</code>), storing the result in a new array.</p>
+        `
+      },
+      {
+        question: "Implement a function to flatten a nested array with a specified depth.",
+        answer: `
+          <pre><code>function flattenArray(arr, depth = 1) {
+  return arr.reduce((acc, val) => {
+    if (Array.isArray(val) && depth > 0) {
+      return acc.concat(flattenArray(val, depth - 1));
+    }
+    return acc.concat(val);
+  }, []);
+}</code></pre>
+          <p><strong>How it works:</strong> We use <code>reduce</code> to build a new array. If the current value is an array and we still have depth left, we recursively flatten it, decrementing the depth. Otherwise, we just concatenate the value.</p>
+        `
+      },
+      {
+        question: "Implement infinite currying for an add function: add(1)(2)(3)...",
+        answer: `
+          <pre><code>function add(a) {
+  const fn = function(b) {
+    return b !== undefined ? add(a + b) : a;
+  };
+  fn.valueOf = () => a;
+  fn.toString = () => String(a);
+  return fn;
+}</code></pre>
+          <p><strong>How it works:</strong> The function returns another function that keeps accumulating the sum. We override <code>valueOf</code> and <code>toString</code> so that when the function is coerced to a primitive (like in <code>console.log(+add(1)(2)(3))</code> or string concatenation), it returns the accumulated sum instead of the function code.</p>
+        `
+      },
+      {
+        question: "Implement a retry function with exponential backoff.",
+        answer: `
+          <p>Retry a function multiple times with increasing delays between attempts.</p>
+          <pre><code>async function retry(fn, maxAttempts = 3, baseDelay = 1000) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      if (attempt === maxAttempts) throw error;
+      const delay = baseDelay * Math.pow(2, attempt - 1);
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+}</code></pre>
+          <p><strong>How it works:</strong> We loop through attempts. If the function succeeds, return the result. If it fails and we have attempts left, calculate exponential delay (1s, 2s, 4s, etc.) and wait before retrying. If all attempts fail, throw the error.</p>
+        `
+      },
+      {
+        question: "Implement a deep equality check function.",
+        answer: `
+          <pre><code>function deepEqual(obj1, obj2) {
+  if (obj1 === obj2) return true;
+  if (obj1 == null || obj2 == null) return false;
+  if (typeof obj1 !== 'object' || typeof obj2 !== 'object') return false;
+  
+  const keys1 = Object.keys(obj1);
+  const keys2 = Object.keys(obj2);
+  
+  if (keys1.length !== keys2.length) return false;
+  
+  for (let key of keys1) {
+    if (!keys2.includes(key) || !deepEqual(obj1[key], obj2[key])) {
+      return false;
+    }
+  }
+  return true;
+}</code></pre>
+          <p><strong>How it works:</strong> We check reference equality first. Then we verify both are objects and have the same number of keys. We recursively compare each property. This handles nested objects and arrays.</p>
+        `
+      },
+      {
+        question: "Implement a function to group an array of objects by a property.",
+        answer: `
+          <pre><code>function groupBy(array, key) {
+  return array.reduce((grouped, item) => {
+    const groupKey = item[key];
+    if (!grouped[groupKey]) {
+      grouped[groupKey] = [];
+    }
+    grouped[groupKey].push(item);
+    return grouped;
+  }, {});
+}</code></pre>
+          <p><strong>Example:</strong></p>
+          <pre><code>const people = [
+  { name: 'Alice', age: 25 },
+  { name: 'Bob', age: 30 },
+  { name: 'Charlie', age: 25 }
+];
+groupBy(people, 'age');
+</code></pre>
+          <p><strong>Output:</strong> <code>{ 25: [{name: 'Alice', age: 25}, {name: 'Charlie', age: 25}], 30: [{name: 'Bob', age: 30}] }</code></p>
+          <p><strong>How it works:</strong> We use <code>reduce</code> to build an object. For each item, we get the group key, create an array if it doesn't exist, and push the item into that array.</p>
+        `
+      }
+    ]
+  },
+  4: {
+    title: "4. More Advanced Questions",
+    questions: [
+      {
+        question: "How does the V8 engine execute JavaScript?",
+        answer: `
+          <p>V8 is like a translator who also optimizes on the fly.</p>
+          <ol>
+            <li><strong>Parsing:</strong> The parser reads your code and builds an Abstract Syntax Tree (AST) - like diagramming a sentence to understand its structure.</li>
+            <li><strong>Compilation (Ignition):</strong> The Ignition interpreter turns the AST into bytecode (simple, platform-independent instructions).</li>
+            <li><strong>Optimization (TurboFan):</strong> The TurboFan compiler watches which parts of the code run often (hot paths) and compiles them directly into highly optimized machine code for your specific CPU.</li>
+          </ol>
+          <div class="hook">💡 Hook: V8 = Parse (AST) -> Ignition (Bytecode) -> TurboFan (Machine Code).</div>
+        `
+      },
+      {
+        question: "What are common causes of memory leaks in JS and how to fix them?",
+        answer: `
+          <ul>
+            <li><strong>Detached DOM elements:</strong> Keeping references to DOM nodes that have been removed from the document. <em>Fix:</em> Nullify references when removing elements.</li>
+            <li><strong>Forgotten timers and callbacks:</strong> <code>setInterval</code> or event listeners that are never cleared. <em>Fix:</em> Always use <code>clearInterval</code> and <code>removeEventListener</code> in cleanup functions.</li>
+            <li><strong>Closures holding large scopes:</strong> A closure accidentally keeping a massive object in memory. <em>Fix:</em> Be mindful of what variables are captured; nullify large objects when done.</li>
+            <li><strong>Global variables:</strong> Accidentally creating globals (e.g., forgetting <code>let</code>/<code>const</code>). <em>Fix:</em> Use strict mode and always declare variables.</li>
+          </ul>
+          <p>Use browser DevTools (Memory tab) to take heap snapshots and identify objects that are not being garbage collected.</p>
+        `
+      },
+      {
+        question: "What is the difference between Map and WeakMap?",
+        answer: `
+          <ul>
+            <li><strong>Keys:</strong> <code>Map</code> keys can be any value (primitives or objects). <code>WeakMap</code> keys <strong>must</strong> be objects.</li>
+            <li><strong>Garbage Collection:</strong> <code>WeakMap</code> holds "weak" references to its keys. If the key object has no other references, it can be garbage collected, and the corresponding entry in the <code>WeakMap</code> is automatically removed. <code>Map</code> holds strong references, preventing GC.</li>
+            <li><strong>Enumerability:</strong> <code>Map</code> is iterable (you can loop through it). <code>WeakMap</code> is not iterable because its contents can change unpredictably due to GC.</li>
+          </ul>
+          <p><strong>Use case:</strong> <code>WeakMap</code> is perfect for associating metadata with objects without preventing those objects from being cleaned up (e.g., private properties, caching).</p>
+        `
+      },
+      {
+        question: "What are the differences between Promise.all, Promise.allSettled, Promise.race, and Promise.any?",
+        answer: `
+          <ul>
+            <li><strong>Promise.all:</strong> Resolves when ALL promises resolve. Rejects if ANY promise rejects. Returns array of values.</li>
+            <li><strong>Promise.allSettled:</strong> Waits for ALL promises to settle (resolve or reject). Never rejects. Returns array of objects with <code>{status, value/reason}</code>.</li>
+            <li><strong>Promise.race:</strong> Settles as soon as the FIRST promise settles (resolve or reject). Returns that single value or error.</li>
+            <li><strong>Promise.any:</strong> Resolves as soon as ANY promise resolves. Rejects only if ALL promises reject (with AggregateError).</li>
+          </ul>
+          <pre><code>Promise.allSettled([
+  Promise.resolve(1),
+  Promise.reject('error'),
+  Promise.resolve(3)
+]).then(results => console.log(results));
+</code></pre>
+          <p><strong>Output:</strong> <code>[{status: 'fulfilled', value: 1}, {status: 'rejected', reason: 'error'}, {status: 'fulfilled', value: 3}]</code></p>
+          <div class="hook">💡 Hook: all = all succeed. allSettled = all finish. race = first finish. any = first succeed.</div>
+        `
+      },
+      {
+        question: "How do Generators and Iterators work?",
+        answer: `
+          <p>An <strong>Iterator</strong> is an object that defines a sequence of values and has a <code>next()</code> method that returns <code>{ value, done }</code>.</p>
+          <p>A <strong>Generator</strong> is a special function (defined with <code>function*</code>) that can pause its execution and resume later. It uses the <code>yield</code> keyword to produce values.</p>
+          <pre><code>function* count() {
+  yield 1;
+  yield 2;
+  return 3;
+}
+const gen = count();
+console.log(gen.next());
+console.log(gen.next());
+console.log(gen.next());</code></pre>
+          <p><strong>How it works:</strong> When you call <code>next()</code>, the generator runs until it hits a <code>yield</code>, pauses, and returns the yielded value. The next call to <code>next()</code> resumes execution right after the <code>yield</code>. Generators are inherently iterable.</p>
+        `
+      },
+      {
+        question: "What are Proxies and what are they used for?",
+        answer: `
+          <p>A <code>Proxy</code> object wraps another object (the target) and intercepts fundamental operations on it, like property lookup, assignment, function invocation, etc.</p>
+          <pre><code>const target = { name: "Alice" };
+const handler = {
+  get: function(obj, prop) {
+    return prop in obj ? obj[prop] : "Property not found";
+  }
+};
+const proxy = new Proxy(target, handler);
+console.log(proxy.name);
+console.log(proxy.age);</code></pre>
+          <p><strong>Use cases:</strong> Validation, logging, data binding, implementing reactive systems (like Vue 3's reactivity), and creating invisible APIs.</p>
+        `
+      },
+      {
+        question: "What is the difference between structuredClone and JSON.parse(JSON.stringify())?",
+        answer: `
+          <p>Both are used to create deep copies of objects, but <code>structuredClone</code> is far more powerful.</p>
+          <ul>
+            <li><strong>JSON method:</strong> Only works with JSON-safe types (objects, arrays, strings, numbers, booleans, null). It fails on <code>Date</code>, <code>RegExp</code>, <code>Map</code>, <code>Set</code>, <code>undefined</code>, functions, and circular references.</li>
+            <li><strong>structuredClone:</strong> A built-in global function that can handle almost all JavaScript types, including <code>Date</code>, <code>RegExp</code>, <code>Map</code>, <code>Set</code>, <code>ArrayBuffer</code>, and circular references. It cannot clone functions or DOM nodes.</li>
+          </ul>
+          <div class="hook">💡 Hook: JSON = basic types only. structuredClone = almost everything except functions/DOM.</div>
+        `
+      },
+      {
+        question: "What is strict mode and what does it do?",
+        answer: `
+          <p>Strict mode (<code>"use strict";</code>) enables stricter parsing and error handling in JavaScript. It catches common coding mistakes and prevents unsafe actions.</p>
+          <p><strong>Key differences in strict mode:</strong></p>
+          <ul>
+            <li>Variables must be declared (no accidental globals)</li>
+            <li><code>this</code> is <code>undefined</code> in regular functions (not the global object)</li>
+            <li>Duplicate parameter names are not allowed</li>
+            <li>Deleting variables, functions, or parameters throws an error</li>
+            <li>Octal literals are not allowed (e.g., <code>010</code>)</li>
+            <li><code>eval()</code> doesn't create variables in the surrounding scope</li>
+            <li>Assignment to read-only properties throws an error</li>
+          </ul>
+          <p>ES6 modules are in strict mode by default.</p>
+          <div class="hook">💡 Hook: Strict mode = fewer silent errors, safer code. Modules have it automatically.</div>
+        `
+      },
+      {
+        question: "What are Symbols and what are they used for?",
+        answer: `
+          <p>A <code>Symbol</code> is a unique and immutable primitive value. Every symbol is unique, even if they have the same description.</p>
+          <pre><code>const sym1 = Symbol('description');
+const sym2 = Symbol('description');
+console.log(sym1 === sym2);</code></pre>
+          <p><strong>Output:</strong> <code>false</code> - each symbol is unique.</p>
+          <p><strong>Use cases:</strong></p>
+          <ul>
+            <li><strong>Unique property keys:</strong> Avoid naming collisions in objects</li>
+            <li><strong>Built-in protocols:</strong> <code>Symbol.iterator</code> makes objects iterable, <code>Symbol.toPrimitive</code> customizes type conversion</li>
+            <li><strong>Private properties:</strong> Symbols are not enumerable in <code>for...in</code> or <code>Object.keys()</code></li>
+          </ul>
+          <pre><code>const id = Symbol('id');
+const user = {
+  [id]: 123,
+  name: 'Alice'
+};
+console.log(Object.keys(user));</code></pre>
+          <p><strong>Output:</strong> <code>['name']</code> - symbol properties are hidden.</p>
+        `
+      },
+      {
+        question: "What are Set and WeakSet, and when should you use them?",
+        answer: `
+          <p><strong>Set:</strong> A collection of unique values (no duplicates).</p>
+          <pre><code>const set = new Set([1, 2, 2, 3]);
+console.log(set.size);
+set.add(4);
+console.log(set.has(2));
+set.delete(1);</code></pre>
+          <p><strong>Output:</strong> <code>3</code>, <code>true</code></p>
+          <p><strong>WeakSet:</strong> Like Set, but only holds objects and holds them weakly (allows garbage collection).</p>
+          <ul>
+            <li><strong>Set use cases:</strong> Removing duplicates, checking membership, mathematical set operations</li>
+            <li><strong>WeakSet use cases:</strong> Tracking object existence without preventing garbage collection (e.g., marking objects as "processed")</li>
+          </ul>
+          <p><strong>Key difference:</strong> WeakSet is not iterable and doesn't have <code>size</code>, <code>clear()</code>, or other iteration methods.</p>
+        `
+      },
+      {
+        question: "What are private class fields and methods?",
+        answer: `
+          <p>Private fields and methods are declared with a <code>#</code> prefix and are only accessible within the class itself.</p>
+          <pre><code>class BankAccount {
+  #balance;
+  
+  constructor(initialBalance) {
+    this.#balance = initialBalance;
+  }
+  
+  #validateAmount(amount) {
+    return amount > 0;
+  }
+  
+  deposit(amount) {
+    if (this.#validateAmount(amount)) {
+      this.#balance += amount;
+    }
+  }
+  
+  getBalance() {
+    return this.#balance;
+  }
+}
+
+const account = new BankAccount(100);
+account.deposit(50);
+console.log(account.getBalance());
+console.log(account.#balance);</code></pre>
+          <p><strong>Output:</strong> <code>150</code>, then <code>SyntaxError</code> - private fields cannot be accessed outside the class.</p>
+          <p><strong>Key points:</strong></p>
+          <ul>
+            <li>Private fields are truly private, not just convention</li>
+            <li>Cannot be accessed or modified from outside the class</li>
+            <li>Not inherited by subclasses</li>
+            <li>Cannot use <code>in</code> operator to check existence from outside</li>
+          </ul>
+        `
+      },
+      {
+        question: "How does class inheritance work with extends and super?",
+        answer: `
+          <pre><code>class Animal {
+  constructor(name) {
+    this.name = name;
+  }
+  
+  speak() {
+    console.log(\`\${this.name} makes a sound\`);
+  }
+}
+
+class Dog extends Animal {
+  constructor(name, breed) {
+    super(name);
+    this.breed = breed;
+  }
+  
+  speak() {
+    super.speak();
+    console.log(\`\${this.name} barks\`);
+  }
+}
+
+const dog = new Dog('Rex', 'German Shepherd');
+dog.speak();</code></pre>
+          <p><strong>Output:</strong></p>
+          <ul>
+            <li><code>Rex makes a sound</code></li>
+            <li><code>Rex barks</code></li>
+          </ul>
+          <p><strong>Key points:</strong></p>
+          <ul>
+            <li><code>extends</code> creates a subclass that inherits from the parent class</li>
+            <li><code>super()</code> must be called in the constructor before using <code>this</code></li>
+            <li><code>super.method()</code> calls the parent class's method</li>
+            <li>Methods can be overridden in the subclass</li>
+          </ul>
+        `
+      },
+      {
+        question: "How do Regular Expressions work in JavaScript?",
+        answer: `
+          <p>Regular expressions (regex) are patterns used to match character combinations in strings.</p>
+          <pre><code>const regex = /hello/i;
+const str = "Hello World";
+console.log(regex.test(str));
+console.log(str.match(/o/g));
+console.log(str.replace(/world/i, 'JavaScript'));</code></pre>
+          <p><strong>Output:</strong> <code>true</code>, <code>['o', 'o']</code>, <code>"Hello JavaScript"</code></p>
+          <p><strong>Common methods:</strong></p>
+          <ul>
+            <li><strong>test():</strong> Returns true/false if pattern matches</li>
+            <li><strong>match():</strong> Returns array of matches (or null)</li>
+            <li><strong>replace():</strong> Replaces matches with new string</li>
+            <li><strong>search():</strong> Returns index of first match (or -1)</li>
+            <li><strong>split():</strong> Splits string by pattern</li>
+          </ul>
+          <p><strong>Flags:</strong> <code>g</code> (global), <code>i</code> (case-insensitive), <code>m</code> (multiline)</p>
+        `
+      },
+      {
+        question: "What is the type coercion algorithm in JavaScript?",
+        answer: `
+          <p>JavaScript automatically converts types in certain contexts. The main operations are:</p>
+          <ul>
+            <li><strong>ToPrimitive:</strong> Converts objects to primitives. Tries <code>valueOf()</code> first, then <code>toString()</code>. For Date objects, it's reversed.</li>
+            <li><strong>ToNumber:</strong> Converts to numbers. <code>undefined</code> → NaN, <code>null</code> → 0, <code>true</code> → 1, <code>false</code> → 0, strings → parsed or NaN, objects → ToPrimitive then ToNumber.</li>
+            <li><strong>ToString:</strong> Converts to strings. <code>undefined</code> → "undefined", <code>null</code> → "null", booleans → "true"/"false", numbers → string representation, objects → ToPrimitive then ToString.</li>
+            <li><strong>ToBoolean:</strong> Converts to booleans. Falsy values: <code>false</code>, <code>0</code>, <code>-0</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. Everything else is truthy (including <code>{}</code> and <code>[]</code>).</li>
+          </ul>
+          <p><strong>Example:</strong> <code>[] + []</code> → <code>""</code> + <code>""</code> → <code>""</code>. <code>[] + {}</code> → <code>""</code> + <code>"[object Object]"</code> → <code>"[object Object]"</code>.</p>
+        `
+      }
+    ]
+  }
+};
+
+const themeToggle = document.getElementById('themeToggle');
+const tabsContainer = document.getElementById('tabs');
+const contentContainer = document.getElementById('content');
+
+let currentSection = 1;
+
+function renderTabs() {
+  tabsContainer.innerHTML = '';
+  Object.keys(data).forEach(key => {
+    const tab = document.createElement('div');
+    tab.className = 'tab' + (parseInt(key) === currentSection ? ' active' : '');
+    tab.textContent = data[key].title;
+    tab.onclick = () => switchSection(parseInt(key));
+    tabsContainer.appendChild(tab);
+  });
+}
+
+function switchSection(sectionId) {
+  currentSection = sectionId;
+  renderTabs();
+  renderContent();
+  window.scrollTo(0, 0);
+}
+
+function renderContent() {
+  const section = data[currentSection];
+  let html = `
+    <div class="section active">
+      <div class="section-header">
+        <h2>${section.title}</h2>
+        <button class="show-all-btn" onclick="toggleAll(true)">Show All</button>
+      </div>
+  `;
+  
+  section.questions.forEach((q, index) => {
+    html += `
+      <div class="card" id="card-${currentSection}-${index}">
+        <div class="card-header" onclick="toggleCard(${currentSection}, ${index})">
+          <span>${q.question}</span>
+          <span class="toggle-icon">+</span>
+        </div>
+        <div class="card-body">
+          ${q.answer}
+        </div>
+      </div>
+    `;
+  });
+  
+  html += '</div>';
+  contentContainer.innerHTML = html;
+}
+
+function toggleCard(sectionId, index) {
+  const card = document.getElementById(`card-${sectionId}-${index}`);
+  card.classList.toggle('open');
+  const icon = card.querySelector('.toggle-icon');
+  icon.textContent = card.classList.contains('open') ? '-' : '+';
+}
+
+function toggleAll(show) {
+  const cards = document.querySelectorAll('.card');
+  cards.forEach(card => {
+    if (show) {
+      card.classList.add('open');
+      card.querySelector('.toggle-icon').textContent = '-';
+    } else {
+      card.classList.remove('open');
+      card.querySelector('.toggle-icon').textContent = '+';
+    }
+  });
+}
+
+function setTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('theme', theme);
+  themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+}
+
+themeToggle.onclick = () => {
+  const current = document.documentElement.getAttribute('data-theme');
+  setTheme(current === 'dark' ? 'light' : 'dark');
+};
+
+const savedTheme = localStorage.getItem('theme') || 
+  (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+setTheme(savedTheme);
+
+renderTabs();
+renderContent();
+</script>
+</body>
+</html>

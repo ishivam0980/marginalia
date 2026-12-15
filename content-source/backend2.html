@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>11. API Design, Authentication and Web Security</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #ffffff; --text: #1a1a1a; --card-bg: #f8f9fa; --border: #e0e0e0;
+  --primary: #0066cc; --hover: #0052a3; --code-bg: #f4f4f4;
+}
+[data-theme="dark"] {
+  --bg: #1a1a1a; --text: #e0e0e0; --card-bg: #2a2a2a; --border: #3a3a3a;
+  --primary: #4a9eff; --hover: #3a8eef; --code-bg: #2d2d2d;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.6; padding: 20px;
+  transition: background 0.3s, color 0.3s;
+}
+.container { max-width: 900px; margin: 0 auto; }
+h1 { font-size: 2em; margin-bottom: 20px; }
+.tabs {
+  position: sticky; top: 0; background: var(--bg); z-index: 100;
+  display: flex; gap: 10px; padding: 15px 0; border-bottom: 2px solid var(--border);
+  margin-bottom: 20px; overflow-x: auto; flex-wrap: nowrap;
+}
+.tab {
+  padding: 10px 20px; background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 8px; cursor: pointer; white-space: nowrap; font-weight: 500;
+  transition: all 0.2s;
+}
+.tab:hover { background: var(--primary); color: white; }
+.tab.active { background: var(--primary); color: white; }
+.theme-toggle {
+  position: fixed; top: 20px; right: 20px; padding: 10px 15px;
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+  cursor: pointer; z-index: 101;
+}
+.section { display: none; }
+.section.active { display: block; }
+.show-all {
+  padding: 10px 20px; background: var(--primary); color: white; border: none;
+  border-radius: 8px; cursor: pointer; margin-bottom: 20px; font-weight: 500;
+}
+.show-all:hover { background: var(--hover); }
+.question-card {
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 20px; margin-bottom: 15px;
+}
+.question { font-weight: 600; font-size: 1.1em; margin-bottom: 10px; }
+.toggle-btn {
+  padding: 8px 16px; background: var(--primary); color: white; border: none;
+  border-radius: 6px; cursor: pointer; font-size: 0.9em;
+}
+.toggle-btn:hover { background: var(--hover); }
+.answer { display: none; margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--border); }
+.answer.show { display: block; }
+.hook { background: #fff3cd; padding: 8px 12px; border-radius: 6px; margin: 10px 0; font-style: italic; }
+[data-theme="dark"] .hook { background: #3d3520; }
+pre {
+  background: var(--code-bg); padding: 15px; border-radius: 6px;
+  overflow-x: auto; margin: 10px 0; font-size: 0.9em;
+}
+code { font-family: 'Courier New', monospace; }
+ul, ol { margin: 10px 0 10px 20px; }
+li { margin: 5px 0; }
+strong { color: var(--primary); }
+</style>
+</head>
+<body>
+<button class="theme-toggle" onclick="toggleTheme()">🌓 Theme</button>
+<div class="container">
+<h1>11. API Design, Authentication and Web Security</h1>
+<div class="tabs">
+<div class="tab active" onclick="showSection(0)">1. Core</div>
+<div class="tab" onclick="showSection(1)">2. Design Patterns</div>
+<div class="tab" onclick="showSection(2)">3. Practical Implementation</div>
+<div class="tab" onclick="showSection(3)">4. Advanced</div>
+</div>
+<div id="sections"></div>
+</div>
+
+<script>
+const sections = [
+{
+  title: "1. Must-Know Core",
+  questions: [
+    {
+      q: "What are the key principles of REST API design?",
+      a: `<strong>Core REST principles:</strong>
+
+1. <strong>Resource-based URLs:</strong> Use nouns, not verbs
+   - ✅ GET /users, POST /users
+   - ❌ GET /getUsers, POST /createUser
+
+2. <strong>HTTP methods for actions:</strong>
+   - GET: Read (safe, idempotent)
+   - POST: Create (not idempotent)
+   - PUT: Full update (idempotent)
+   - PATCH: Partial update (not always idempotent)
+   - DELETE: Remove (idempotent)
+
+3. <strong>Stateless:</strong> Each request contains all information needed. No server-side session state.
+
+4. <strong>Proper status codes:</strong>
+   - 200: Success
+   - 201: Created
+   - 204: No Content (successful DELETE)
+   - 400: Bad Request
+   - 401: Unauthorized
+   - 403: Forbidden
+   - 404: Not Found
+   - 409: Conflict
+   - 422: Unprocessable Entity
+   - 500: Server Error
+
+5. <strong>Consistent response format:</strong>
+<pre><code>// Success
+{
+  "data": { "id": 1, "name": "John" },
+  "meta": { "timestamp": "2024-01-15T10:30:00Z" }
+}
+
+// Error (RFC 7807 style)
+{
+  "type": "https://api.example.com/errors/validation",
+  "title": "Validation Error",
+  "status": 422,
+  "detail": "Email is required",
+  "instance": "/users",
+  "errors": [...]
+}</code></pre>
+
+6. <strong>Versioning:</strong> /api/v1/users or Accept header: application/vnd.myapi.v1+json
+
+7. <strong>Pagination, filtering, sorting:</strong>
+   - /users?page=2&limit=20
+   - /users?status=active&sort=-createdAt
+
+💡 <span class="hook">Memory hook: REST = resources (nouns) + actions (HTTP verbs) + stateless.</span>`
+    },
+    {
+      q: "Explain authentication vs authorization. What's the difference?",
+      a: `<strong>Authentication (Who are you?):</strong>
+- Verifies user identity
+- "Are you really John?"
+- Methods: password, JWT, OAuth, biometrics, 2FA
+- Happens first
+
+<strong>Authorization (What can you do?):</strong>
+- Verifies permissions
+- "Can John delete this resource?"
+- Methods: RBAC, ABAC, ACL
+- Happens after authentication
+
+<strong>Example flow:</strong>
+1. User logs in with email/password (authentication)
+2. Server validates credentials, issues JWT
+3. User requests DELETE /posts/123
+4. Server checks JWT (authentication)
+5. Server checks if user has permission to delete post 123 (authorization)
+
+💡 <span class="hook">Memory hook: Authentication = ID check at door. Authorization = VIP list for areas.</span>`
+    },
+    {
+      q: "How does JWT work? What are its components?",
+      a: `<strong>JWT (JSON Web Token) structure:</strong>
+
+Three parts separated by dots: header.payload.signature
+
+<pre><code>// Header (algorithm and token type)
+{
+  "alg": "HS256",
+  "typ": "JWT"
+}
+
+// Payload (claims/data)
+{
+  "sub": "1234567890",
+  "name": "John Doe",
+  "role": "admin",
+  "iat": 1516239022,
+  "exp": 1516242622
+}
+
+// Signature (verification)
+HMACSHA256(
+  base64UrlEncode(header) + "." +
+  base64UrlEncode(payload),
+  secretKey
+)</code></pre>
+
+<strong>How it works:</strong>
+1. User logs in → server creates JWT with user data
+2. Server signs JWT with secret key
+3. Client stores JWT (localStorage, cookie)
+4. Client sends JWT in Authorization header: Bearer <token>
+5. Server verifies signature, extracts user data
+6. Server checks expiration (exp claim)
+
+<strong>Security considerations:</strong>
+- JWT is encoded, NOT encrypted (anyone can read payload)
+- Never put sensitive data in JWT (passwords, secrets)
+- Use short expiration times (15 min - 1 hour)
+- Use refresh tokens for longer sessions
+- Store securely (httpOnly cookies preferred over localStorage)
+- Validate signature on every request
+
+<pre><code>// Creating JWT
+const jwt = require('jsonwebtoken');
+const token = jwt.sign(
+  { userId: user.id, role: user.role },
+  process.env.JWT_SECRET,
+  { expiresIn: '1h' }
+);
+
+// Verifying JWT
+try {
+  const decoded = jwt.verify(token, process.env.JWT_SECRET);
+  req.user = decoded;
+  next();
+} catch (error) {
+  return res.status(401).json({ error: 'Invalid token' });
+}</code></pre>
+
+💡 <span class="hook">Memory hook: JWT = sealed envelope with your ID inside. Signature proves it's not tampered.</span>`
+    },
+    {
+      q: "What is OAuth 2.0? Explain the authorization code flow.",
+      a: `<strong>OAuth 2.0:</strong> Framework for delegated authorization. Allows third-party apps to access resources without sharing credentials.
+
+<strong>Key terms:</strong>
+- <strong>Resource Owner:</strong> User
+- <strong>Client:</strong> Third-party app requesting access
+- <strong>Authorization Server:</strong> Issues tokens (Google, GitHub, etc.)
+- <strong>Resource Server:</strong> Holds protected resources (API)
+
+<strong>Authorization Code Flow (most secure for web apps):</strong>
+
+1. User clicks "Login with Google" on your app
+2. Your app redirects to Google:
+   <pre>https://accounts.google.com/oauth/authorize?
+     client_id=YOUR_CLIENT_ID&
+     redirect_uri=YOUR_CALLBACK_URL&
+     response_type=code&
+     scope=email profile</pre>
+
+3. User authenticates with Google and grants permission
+4. Google redirects back to your app with authorization code:
+   <pre>YOUR_CALLBACK_URL?code=AUTH_CODE_HERE</pre>
+
+5. Your backend exchanges code for access token (server-to-server):
+   <pre><code>POST https://oauth2.googleapis.com/token
+Content-Type: application/x-www-form-urlencoded
+
+code=AUTH_CODE&
+client_id=YOUR_CLIENT_ID&
+client_secret=YOUR_CLIENT_SECRET&
+redirect_uri=YOUR_CALLBACK_URL&
+grant_type=authorization_code</code></pre>
+
+6. Google returns access token (and optionally refresh token):
+   <pre><code>{
+  "access_token": "ya29.a0A...",
+  "token_type": "Bearer",
+  "expires_in": 3600,
+  "refresh_token": "1//abc..."
+}</code></pre>
+
+7. Your backend uses access token to call Google API:
+   <pre><code>GET https://www.googleapis.com/oauth2/v2/userinfo
+Authorization: Bearer ya29.a0A...</code></pre>
+
+8. Your backend creates user session/JWT for your app
+
+<strong>Why this flow is secure:</strong>
+- Access token never exposed to browser
+- Authorization code is short-lived and single-use
+- Client secret stays on backend
+
+💡 <span class="hook">Memory hook: OAuth = valet key. Gives limited access without full credentials.</span>`
+    },
+    {
+      q: "What is OpenID Connect (OIDC) and how does it relate to OAuth 2.0?",
+      a: `<strong>OIDC = OAuth 2.0 + identity layer.</strong>
+
+OAuth 2.0 is for <strong>authorization</strong> (access). OIDC adds <strong>authentication</strong> (identity) on top.
+
+<strong>Key differences:</strong>
+- OAuth: "Can this app access my photos?" → returns access_token
+- OIDC: "Who is this user?" → returns id_token (JWT with user info) + access_token
+
+<strong>ID Token structure (JWT):</strong>
+<pre><code>{
+  "iss": "https://accounts.google.com",
+  "sub": "1234567890",
+  "aud": "your-client-id",
+  "exp": 1516242622,
+  "iat": 1516239022,
+  "name": "John Doe",
+  "email": "john@example.com",
+  "picture": "https://...",
+  "nonce": "random-value"
+}</code></pre>
+
+<strong>When to use what:</strong>
+- <strong>OAuth only:</strong> Accessing third-party resources (read user's GitHub repos)
+- <strong>OIDC:</strong> "Login with Google/GitHub" (you need user identity)
+
+<strong>SSO (Single Sign-On) with OIDC:</strong>
+- User logs in once at identity provider (Okta, Auth0, Google)
+- Multiple apps trust the same IdP
+- User doesn't re-authenticate for each app
+
+<strong>Enterprise SSO protocols:</strong>
+- <strong>SAML:</strong> XML-based, older, common in enterprise
+- <strong>OIDC:</strong> JSON/JWT-based, modern, web/mobile friendly
+- <strong>CAS:</strong> Central Authentication Service (universities)
+
+💡 <span class="hook">Memory hook: OAuth = access. OIDC = OAuth + who you are. SSO = one login, many apps.</span>`
+    },
+    {
+      q: "What is RBAC vs ABAC? When to use which?",
+      a: `<strong>RBAC (Role-Based Access Control):</strong>
+- Permissions assigned to roles
+- Users assigned to roles
+- Simple: User → Role → Permissions
+
+<pre><code>// Example roles
+const roles = {
+  admin: ['read', 'write', 'delete', 'manage_users'],
+  editor: ['read', 'write'],
+  viewer: ['read']
+};
+
+// Check permission
+function hasPermission(user, action) {
+  return roles[user.role].includes(action);
+}
+
+// Usage
+if (hasPermission(req.user, 'delete')) {
+  // Allow delete
+}</code></pre>
+
+<strong>Pros:</strong> Simple, easy to understand, scalable for organizations
+<strong>Cons:</strong> Can become complex with many roles, less granular
+
+<strong>ABAC (Attribute-Based Access Control):</strong>
+- Policies based on attributes (user, resource, action, environment)
+- More flexible and granular
+
+<pre><code>// Check with multiple attributes
+function checkAccess(user, action, resource) {
+  // Admin can delete anything
+  if (user.role === 'admin') return true;
+  
+  // Users can delete their own resources
+  if (resource.ownerId === user.id && action === 'delete') return true;
+  
+  // Editors can update during business hours
+  if (user.role === 'editor' && action === 'update' && isBusinessHours()) return true;
+  
+  return false;
+}</code></pre>
+
+<strong>Pros:</strong> Very flexible, fine-grained control, context-aware
+<strong>Cons:</strong> Complex to implement and maintain
+
+<strong>When to use:</strong>
+- <strong>RBAC:</strong> Most applications, clear organizational hierarchy, simple permission model
+- <strong>ABAC:</strong> Complex scenarios, need fine-grained control, context-dependent access (time, location, resource attributes)
+
+💡 <span class="hook">Memory hook: RBAC = job title determines access. ABAC = multiple factors determine access.</span>`
+    },
+    {
+      q: "What are the most common API security vulnerabilities and how to prevent them?",
+      a: `<strong>1. Injection Attacks (SQL, NoSQL, Command):</strong>
+
+Problem: User input directly in queries
+<pre><code>// BAD - SQL injection
+const query = "SELECT * FROM users WHERE id = " + req.params.id;
+
+// GOOD - Parameterized queries
+const query = "SELECT * FROM users WHERE id = $1";
+db.query(query, [req.params.id]);</code></pre>
+
+<strong>2. Broken Authentication:</strong>
+- Weak passwords → enforce password policy
+- No rate limiting → implement rate limits on login
+- Session not invalidated → clear sessions on logout/password change
+- Tokens not expired → use short-lived tokens + refresh tokens
+
+<strong>3. Sensitive Data Exposure:</strong>
+- HTTPS only (never HTTP in production)
+- Don't log sensitive data (passwords, tokens, PII)
+- Encrypt data at rest
+- Mask sensitive fields in responses (credit cards, SSN)
+
+<strong>4. Broken Access Control / IDOR:</strong>
+<pre><code>// BAD - User can access any post by changing ID
+app.get('/posts/:id', (req, res) => {
+  const post = Post.findById(req.params.id); // No ownership check
+});
+
+// GOOD - Verify ownership
+app.get('/posts/:id', (req, res) => {
+  const post = Post.findById(req.params.id);
+  if (post.userId !== req.user.id) {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
+});</code></pre>
+
+<strong>5. Security Misconfiguration:</strong>
+- Remove default credentials
+- Disable directory listing
+- Remove unnecessary features/endpoints
+- Set security headers
+
+<strong>6. Insufficient Logging:</strong>
+- Log authentication attempts
+- Log access control failures
+- Use centralized logging with alerting
+
+<strong>7. Using Components with Known Vulnerabilities:</strong>
+- Keep dependencies updated (npm audit)
+- Use security scanning tools
+- Monitor CVE databases
+
+💡 <span class="hook">Memory hook: Security = layers. Never trust input, always verify permissions, log everything.</span>`
+    },
+    {
+      q: "What security headers should you set in your API?",
+      a: `<pre><code>// Using helmet middleware (recommended)
+const helmet = require('helmet');
+app.use(helmet());
+
+// Or set manually:
+
+// Prevent clickjacking
+res.setHeader('X-Frame-Options', 'DENY');
+
+// Prevent MIME type sniffing
+res.setHeader('X-Content-Type-Options', 'nosniff');
+
+// Enable XSS filter (legacy browsers)
+res.setHeader('X-XSS-Protection', '1; mode=block');
+
+// Enforce HTTPS
+res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+
+// Control referrer information
+res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+// Content Security Policy (restrict resource loading)
+res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'");
+
+// Prevent information leakage
+app.disable('x-powered-by'); // Hide Express version
+
+// Permissions Policy (control browser features)
+res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');</code></pre>
+
+<strong>What each does:</strong>
+- <strong>X-Frame-Options:</strong> Prevents clickjacking (embedding in iframes)
+- <strong>X-Content-Type-Options:</strong> Prevents browser from MIME-sniffing
+- <strong>Strict-Transport-Security (HSTS):</strong> Forces HTTPS
+- <strong>Content-Security-Policy:</strong> Controls which resources can load (prevents XSS)
+- <strong>Referrer-Policy:</strong> Controls referrer information sent with requests
+
+💡 <span class="hook">Memory hook: Security headers = shields for your API. Use helmet, don't set manually.</span>`
+    },
+    {
+      q: "What are secure cookie settings and why do they matter?",
+      a: `<strong>Cookie security flags:</strong>
+
+<pre><code>res.cookie('session', sessionToken, {
+  httpOnly: true,    // Cannot be read by JavaScript (XSS protection)
+  secure: true,      // Only sent over HTTPS
+  sameSite: 'strict',// CSRF protection
+  maxAge: 3600000,   // 1 hour expiry
+  domain: 'example.com',
+  path: '/'
+});</code></pre>
+
+<strong>Flag explanations:</strong>
+
+<strong>httpOnly:</strong>
+- Cookie inaccessible to document.cookie
+- Protects against XSS stealing session tokens
+- Always set for session/auth cookies
+
+<strong>secure:</strong>
+- Cookie only sent over HTTPS
+- Prevents interception on HTTP
+- Always set in production
+
+<strong>sameSite:</strong>
+- <strong>Strict:</strong> Cookie never sent on cross-site requests (most secure)
+- <strong>Lax:</strong> Cookie sent on top-level navigation (GET) from external site (good balance)
+- <strong>None:</strong> Cookie sent on all requests (requires Secure flag, used for cross-site auth)
+
+<strong>CSRF protection with cookies:</strong>
+<pre><code>// Option 1: SameSite=Strict (simplest)
+// Option 2: CSRF token pattern
+const csrfToken = crypto.randomBytes(32).toString('hex');
+req.session.csrfToken = csrfToken;
+res.cookie('XSRF-TOKEN', csrfToken, { sameSite: 'strict' });
+
+// Verify on state-changing requests
+if (req.headers['x-csrf-token'] !== req.session.csrfToken) {
+  return res.status(403).json({ error: 'Invalid CSRF token' });
+}
+
+// Option 3: Double-submit cookie
+// Send token in cookie AND header, verify they match</code></pre>
+
+💡 <span class="hook">Memory hook: Cookies = httpOnly + secure + sameSite. The holy trinity of cookie security.</span>`
+    }
+  ]
+},
+{
+  title: "2. Design Patterns and Best Practices",
+  questions: [
+    {
+      q: "How do you version a REST API? What are the pros and cons of each approach?",
+      a: `<strong>1. URL Versioning (most common):</strong>
+<pre>/api/v1/users
+/api/v2/users</pre>
+<strong>Pros:</strong> Simple, clear, easy to route, cacheable
+<strong>Cons:</strong> URL changes with version, not "pure REST"
+
+<strong>2. Query Parameter Versioning:</strong>
+<pre>/api/users?version=1</pre>
+<strong>Pros:</strong> Easy to implement, URL stays clean
+<strong>Cons:</strong> Can be forgotten, harder to cache
+
+<strong>3. Header Versioning (Accept header):</strong>
+<pre>Accept: application/vnd.myapi.v1+json</pre>
+<strong>Pros:</strong> "Pure REST", URL stays same
+<strong>Cons:</strong> Harder to test in browser, less intuitive
+
+<strong>Best practices:</strong>
+- Support multiple versions simultaneously during transition
+- Deprecate old versions with clear timeline (6-12 months)
+- Document breaking changes clearly
+- Use semantic versioning (major.minor.patch)
+- Only bump major version for breaking changes
+- Non-breaking changes (new fields) don't need version bump
+
+<pre><code>// Deprecation header
+res.setHeader('Sunset', '2024-12-31');
+res.setHeader('Deprecation', 'true');
+res.setHeader('Link', '<https://api.example.com/v2/users>; rel="successor-version"');</code></pre>
+
+💡 <span class="hook">Memory hook: Version = contract. Breaking changes = new version. Always communicate early.</span>`
+    },
+    {
+      q: "How do you design API pagination? What are the different approaches?",
+      a: `<strong>1. Offset-based pagination:</strong>
+<pre>/users?page=2&limit=20</pre>
+
+Response:
+<pre><code>{
+  "data": [...],
+  "pagination": {
+    "page": 2,
+    "limit": 20,
+    "total": 100,
+    "totalPages": 5
+  }
+}</code></pre>
+
+<strong>Pros:</strong> Simple, can jump to any page
+<strong>Cons:</strong> Slow for large offsets (OFFSET 100000), inconsistent with concurrent inserts/deletes
+
+<strong>2. Cursor-based pagination (recommended for large datasets):</strong>
+<pre>/users?cursor=eyJpZCI6MTAwfQ&limit=20</pre>
+
+Response:
+<pre><code>{
+  "data": [...],
+  "pagination": {
+    "nextCursor": "eyJpZCI6MTIwfQ",
+    "hasMore": true
+  }
+}</code></pre>
+
+Cursor is encoded last item's ID or composite key:
+<pre><code>// Generate cursor
+const cursor = Buffer.from(JSON.stringify({ id: lastItem.id })).toString('base64');
+
+// Decode cursor
+const decoded = JSON.parse(Buffer.from(cursor, 'base64').toString());</code></pre>
+
+<strong>Pros:</strong> Fast, consistent with concurrent changes, works well with real-time data
+<strong>Cons:</strong> Can't jump to specific page, more complex
+
+<strong>Best practices:</strong>
+- Always include pagination metadata
+- Set reasonable default and max limits (default: 20, max: 100)
+- Use cursor-based for feeds, timelines, large datasets
+- Use offset-based for admin panels, small datasets
+
+💡 <span class="hook">Memory hook: Cursor = bookmark. Offset = page number. Cursor scales better.</span>`
+    },
+    {
+      q: "What is idempotency and how do you implement it in APIs?",
+      a: `<strong>Idempotency:</strong> Making the same request multiple times produces the same result as making it once.
+
+<strong>Idempotent methods:</strong>
+- GET, PUT, DELETE: naturally idempotent
+- POST, PATCH: NOT idempotent by default (need explicit design)
+
+<strong>Why it matters:</strong>
+- Network retries (client doesn't know if request succeeded)
+- Prevents duplicate charges, duplicate records
+- Safe to retry on timeouts/5xx errors
+
+<strong>Idempotency key pattern:</strong>
+
+Client sends unique key with each logical operation:
+<pre><code>POST /payments
+Idempotency-Key: abc-123-def
+{
+  "amount": 100,
+  "currency": "USD"
+}</code></pre>
+
+Server implementation:
+<pre><code>const processPayment = async (req, res) => {
+  const idempotencyKey = req.headers['idempotency-key'];
+  
+  if (!idempotencyKey) {
+    return res.status(400).json({ error: 'Idempotency-Key required' });
+  }
+  
+  // Check if we already processed this key
+  const existing = await redis.get('idempotency:' + idempotencyKey);
+  
+  if (existing) {
+    const cached = JSON.parse(existing);
+    // Return the same response
+    return res.status(cached.statusCode).json(cached.response);
+  }
+  
+  // Process the request
+  try {
+    const payment = await createPayment(req.body);
+    
+    const response = {
+      statusCode: 201,
+      response: { id: payment.id, status: 'success' }
+    };
+    
+    // Cache the response (24 hours)
+    await redis.setEx(
+      'idempotency:' + idempotencyKey,
+      86400,
+      JSON.stringify(response)
+    );
+    
+    res.status(response.statusCode).json(response.response);
+  } catch (error) {
+    // Don't cache errors - allow retry
+    res.status(500).json({ error: 'Payment failed' });
+  }
+};</code></pre>
+
+<strong>Rules:</strong>
+- Idempotency key should be unique per logical operation (UUID from client)
+- Cache successful responses, not failures
+- Set TTL (24 hours typical)
+- Validate key format (prevent abuse)
+- Include user ID in cache key to prevent cross-user collisions
+
+💡 <span class="hook">Memory hook: Idempotency key = receipt number. Same receipt = same result, no double charge.</span>`
+    },
+    {
+      q: "What are ETags and conditional requests? How do they help with caching?",
+      a: `<strong>ETag:</strong> A fingerprint of a resource's current state. Lets clients ask "has this changed?" without downloading the whole thing.
+
+<strong>Flow:</strong>
+
+1. First request:
+<pre><code>GET /users/123
+
+Response:
+ETag: "abc123"
+{ "id": 123, "name": "John" }</code></pre>
+
+2. Client caches response with ETag
+
+3. Subsequent request (conditional):
+<pre><code>GET /users/123
+If-None-Match: "abc123"
+
+Response if unchanged:
+304 Not Modified
+(no body)
+
+Response if changed:
+200 OK
+ETag: "xyz789"
+{ "id": 123, "name": "John Updated" }</code></pre>
+
+<strong>Implementation:</strong>
+
+<pre><code>app.get('/users/:id', async (req, res) => {
+  const user = await User.findById(req.params.id);
+  
+  if (!user) return res.status(404).json({ error: 'Not found' });
+  
+  // Generate ETag from data
+  const etag = '"' + crypto
+    .createHash('md5')
+    .update(JSON.stringify(user) + user.updatedAt)
+    .digest('hex') + '"';
+  
+  // Check If-None-Match
+  if (req.headers['if-none-match'] === etag) {
+    return res.status(304).end();
+  }
+  
+  res.setHeader('ETag', etag);
+  res.json(user);
+});</code></pre>
+
+<strong>Related headers:</strong>
+- <strong>If-Match:</strong> Only process if ETag matches (optimistic concurrency)
+- <strong>If-None-Match:</strong> Return 304 if ETag matches (caching)
+- <strong>If-Modified-Since / Last-Modified:</strong> Time-based version of same idea
+
+<strong>Use cases:</strong>
+- Reduce bandwidth (no body on 304)
+- Prevent lost updates (optimistic locking)
+- Efficient polling (only get changes)
+
+💡 <span class="hook">Memory hook: ETag = resource fingerprint. 304 = "nothing changed, save bandwidth".</span>`
+    },
+    {
+      q: "How should you standardize API error responses?",
+      a: `<strong>RFC 7807 (Problem Details for HTTP APIs)</strong> is the modern standard:
+
+<pre><code>{
+  "type": "https://api.example.com/errors/validation",
+  "title": "Validation Error",
+  "status": 422,
+  "detail": "The request body contains invalid fields",
+  "instance": "/users/123",
+  "errors": [
+    {
+      "field": "email",
+      "message": "Invalid email format"
+    }
+  ],
+  "traceId": "abc-123-def"
+}</code></pre>
+
+<strong>Fields:</strong>
+- <strong>type:</strong> URI identifying the error type (documentation link)
+- <strong>title:</strong> Short human-readable summary
+- <strong>status:</strong> HTTP status code
+- <strong>detail:</strong> Specific explanation for this occurrence
+- <strong>instance:</strong> URI of the specific resource
+- Custom extensions allowed (errors, traceId, etc.)
+
+<strong>Implementation:</strong>
+
+<pre><code>class ApiError extends Error {
+  constructor(status, title, detail, type, extra = {}) {
+    super(detail);
+    this.status = status;
+    this.title = title;
+    this.detail = detail;
+    this.type = type || 'about:blank';
+    this.extra = extra;
+  }
+  
+  toJSON() {
+    return {
+      type: this.type,
+      title: this.title,
+      status: this.status,
+      detail: this.detail,
+      instance: this.instance,
+      ...this.extra
+    };
+  }
+}
+
+// Error handler middleware
+const errorHandler = (err, req, res, next) => {
+  const status = err.status || 500;
+  const isProd = process.env.NODE_ENV === 'production';
+  
+  const response = {
+    type: 'https://api.example.com/errors/' + (err.code || 'internal'),
+    title: err.title || 'Error',
+    status: status,
+    detail: isProd && status === 500 
+      ? 'Internal server error' 
+      : err.message,
+    instance: req.originalUrl,
+    traceId: req.requestId
+  };
+  
+  if (err.errors) response.errors = err.errors;
+  
+  // Log for debugging
+  console.error(JSON.stringify({
+    traceId: req.requestId,
+    error: err.message,
+    stack: err.stack,
+    path: req.originalUrl
+  }));
+  
+  res.status(status).json(response);
+};
+
+// Usage in routes
+app.post('/users', async (req, res, next) => {
+  try {
+    const { error } = userSchema.validate(req.body);
+    if (error) {
+      throw new ApiError(
+        422,
+        'Validation Error',
+        'Invalid input data',
+        'https://api.example.com/errors/validation',
+        { errors: error.details.map(d => ({ field: d.path[0], message: d.message })) }
+      );
+    }
+    // ...
+  } catch (err) {
+    next(err);
+  }
+});</code></pre>
+
+💡 <span class="hook">Memory hook: RFC 7807 = consistent error language. Clients can parse and handle predictably.</span>`
+    },
+    {
+      q: "REST vs GraphQL vs gRPC. When to use which?",
+      a: `<strong>REST:</strong>
+- Multiple endpoints, each returns fixed structure
+- GET /users, GET /users/1, GET /users/1/posts
+- Over-fetching or under-fetching
+
+<strong>Pros:</strong> Simple, cacheable, widely supported, good for CRUD
+<strong>Cons:</strong> Over/under-fetching, multiple round trips
+<strong>Use when:</strong> Simple CRUD, public APIs, need caching
+
+<strong>GraphQL:</strong>
+- Single endpoint, client specifies exactly what data it needs
+<pre><code>query {
+  user(id: 1) {
+    name
+    posts { title }
+  }
+}</code></pre>
+
+<strong>Pros:</strong> No over/under-fetching, single request for complex data
+<strong>Cons:</strong> Complex caching, query complexity attacks, learning curve
+<strong>Use when:</strong> Complex data relationships, mobile apps, multiple client types
+
+<strong>gRPC:</strong>
+- High-performance RPC using Protocol Buffers
+<pre><code>// .proto file
+service UserService {
+  rpc GetUser (UserRequest) returns (UserResponse);
+}</code></pre>
+
+<strong>Pros:</strong> Very fast, efficient, strongly typed, bidirectional streaming
+<strong>Cons:</strong> Not browser-friendly, less human-readable
+<strong>Use when:</strong> Microservices communication, low latency, internal APIs
+
+<strong>Decision matrix:</strong>
+- Public API → REST
+- Complex UI with varied data needs → GraphQL
+- Internal microservices → gRPC
+- Simple CRUD → REST
+- Real-time streaming → gRPC or WebSockets
+
+💡 <span class="hook">Memory hook: REST = menu. GraphQL = buffet. gRPC = express line (fast, internal).</span>`
+    },
+    {
+      q: "How do you implement refresh token rotation for secure authentication?",
+      a: `<strong>Problem:</strong> Long-lived access tokens are risky. Short-lived tokens require frequent re-authentication.
+
+<strong>Solution:</strong> Access token (short-lived) + Refresh token (long-lived with rotation)
+
+<pre><code>// Login
+app.post('/login', async (req, res) => {
+  const user = await validateUser(req.body.email, req.body.password);
+  
+  const accessToken = jwt.sign(
+    { userId: user.id },
+    process.env.JWT_SECRET,
+    { expiresIn: '15m' }
+  );
+  
+  const refreshToken = jwt.sign(
+    { userId: user.id, tokenVersion: user.tokenVersion },
+    process.env.REFRESH_SECRET,
+    { expiresIn: '7d' }
+  );
+  
+  await RefreshToken.create({
+    userId: user.id,
+    token: refreshToken,
+    expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
+    family: generateFamilyId()
+  });
+  
+  res.json({ accessToken, refreshToken });
+});
+
+// Refresh endpoint
+app.post('/refresh', async (req, res) => {
+  const { refreshToken } = req.body;
+  
+  try {
+    const decoded = jwt.verify(refreshToken, process.env.REFRESH_SECRET);
+    const storedToken = await RefreshToken.findOne({ token: refreshToken });
+    
+    if (!storedToken) {
+      // Token not found - possible theft
+      await RefreshToken.deleteMany({ userId: decoded.userId });
+      return res.status(401).json({ error: 'Invalid refresh token' });
+    }
+    
+    if (storedToken.used) {
+      // Token reuse detected - invalidate entire family
+      await RefreshToken.deleteMany({ family: storedToken.family });
+      return res.status(401).json({ error: 'Refresh token reused' });
+    }
+    
+    storedToken.used = true;
+    await storedToken.save();
+    
+    const user = await User.findById(decoded.userId);
+    
+    const newAccessToken = jwt.sign(
+      { userId: user.id },
+      process.env.JWT_SECRET,
+      { expiresIn: '15m' }
+    );
+    
+    const newRefreshToken = jwt.sign(
+      { userId: user.id },
+      process.env.REFRESH_SECRET,
+      { expiresIn: '7d' }
+    );
+    
+    await RefreshToken.create({
+      userId: user.id,
+      token: newRefreshToken,
+      expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
+      family: storedToken.family,
+      used: false
+    });
+    
+    res.json({ accessToken: newAccessToken, refreshToken: newRefreshToken });
+  } catch (error) {
+    res.status(401).json({ error: 'Invalid refresh token' });
+  }
+});</code></pre>
+
+<strong>Security benefits:</strong>
+- Access token short-lived (15 min)
+- Refresh token rotation (each use generates new)
+- Reuse detection (theft → invalidate all)
+- Can revoke refresh tokens
+
+💡 <span class="hook">Memory hook: Refresh rotation = one-time use tickets. Reuse = alarm triggered.</span>`
+    }
+  ]
+},
+{
+  title: "3. Practical Implementation",
+  questions: [
+    {
+      q: "Implement a complete JWT authentication system with middleware.",
+      a: `<pre><code>const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
+const User = require('../models/User');
+
+// Register
+app.post('/register', async (req, res) => {
+  try {
+    const { email, password, name } = req.body;
+    
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(409).json({ error: 'Email already registered' });
+    }
+    
+    const hashedPassword = await bcrypt.hash(password, 10);
+    
+    const user = await User.create({
+      email,
+      password: hashedPassword,
+      name
+    });
+    
+    const token = jwt.sign(
+      { userId: user._id, email: user.email },
+      process.env.JWT_SECRET,
+      { expiresIn: '24h' }
+    );
+    
+    res.status(201).json({
+      message: 'User created successfully',
+      token,
+      user: { id: user._id, email: user.email, name: user.name }
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// Login
+app.post('/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
+    
+    const isValid = await bcrypt.compare(password, user.password);
+    if (!isValid) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
+    
+    const token = jwt.sign(
+      { userId: user._id, email: user.email, role: user.role },
+      process.env.JWT_SECRET,
+      { expiresIn: '24h' }
+    );
+    
+    res.json({
+      token,
+      user: { id: user._id, email: user.email, name: user.name, role: user.role }
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// Auth middleware
+const authenticate = (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization;
+    
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({ error: 'No token provided' });
+    }
+    
+    const token = authHeader.substring(7);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    
+    req.user = decoded;
+    next();
+  } catch (error) {
+    if (error.name === 'TokenExpiredError') {
+      return res.status(401).json({ error: 'Token expired' });
+    }
+    return res.status(401).json({ error: 'Invalid token' });
+  }
+};
+
+// Role-based authorization middleware
+const authorize = (...roles) => {
+  return (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({ error: 'Not authenticated' });
+    }
+    
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({ error: 'Insufficient permissions' });
+    }
+    
+    next();
+  };
+};
+
+// Protected route
+app.get('/profile', authenticate, async (req, res) => {
+  const user = await User.findById(req.user.userId).select('-password');
+  res.json({ user });
+});
+
+// Admin-only route
+app.delete('/users/:id', authenticate, authorize('admin'), async (req, res) => {
+  await User.findByIdAndDelete(req.params.id);
+  res.status(204).send();
+});</code></pre>
+
+💡 <span class="hook">Memory hook: Auth = verify identity (authenticate) → check permissions (authorize) → allow access.</span>`
+    },
+    {
+      q: "Implement MFA/2FA with TOTP (Time-based One-Time Password).",
+      a: `<strong>TOTP:</strong> The standard used by Google Authenticator, Authy, etc. Generates 6-digit codes that change every 30 seconds.
+
+<pre><code>const speakeasy = require('speakeasy');
+const qrcode = require('qrcode');
+
+// Step 1: Enable MFA for user
+app.post('/mfa/enable', authenticate, async (req, res) => {
+  const user = await User.findById(req.user.userId);
+  
+  // Generate secret
+  const secret = speakeasy.generateSecret({
+    name: 'MyApp:' + user.email,
+    issuer: 'MyApp',
+    length: 20
+  });
+  
+  // Store secret temporarily (not verified yet)
+  user.mfaTempSecret = secret.base32;
+  await user.save();
+  
+  // Generate QR code for authenticator app
+  const qrCodeUrl = await qrcode.toDataURL(secret.otpauth_url);
+  
+  res.json({
+    secret: secret.base32,
+    qrCode: qrCodeUrl
+  });
+});
+
+// Step 2: Verify and activate MFA
+app.post('/mfa/verify', authenticate, async (req, res) => {
+  const { token } = req.body;
+  const user = await User.findById(req.user.userId);
+  
+  if (!user.mfaTempSecret) {
+    return res.status(400).json({ error: 'MFA setup not initiated' });
+  }
+  
+  // Verify the token
+  const verified = speakeasy.totp.verify({
+    secret: user.mfaTempSecret,
+    encoding: 'base32',
+    token: token,
+    window: 1 // Allow 1 step tolerance (30s)
+  });
+  
+  if (!verified) {
+    return res.status(400).json({ error: 'Invalid code' });
+  }
+  
+  // Generate backup codes
+  const backupCodes = Array.from({ length: 10 }, () => 
+    crypto.randomBytes(4).toString('hex')
+  );
+  
+  // Activate MFA
+  user.mfaSecret = user.mfaTempSecret;
+  user.mfaTempSecret = null;
+  user.mfaEnabled = true;
+  user.backupCodes = await Promise.all(
+    backupCodes.map(code => bcrypt.hash(code, 10))
+  );
+  await user.save();
+  
+  res.json({
+    message: 'MFA enabled successfully',
+    backupCodes: backupCodes // Show once, user must save
+  });
+});
+
+// MFA verification middleware
+const verifyMFA = async (req, res, next) => {
+  const user = await User.findById(req.user.userId);
+  
+  if (!user.mfaEnabled) return next();
+  
+  const { mfaToken } = req.body;
+  const { 'x-mfa-token': headerToken } = req.headers;
+  const token = mfaToken || headerToken;
+  
+  if (!token) {
+    return res.status(401).json({ 
+      error: 'MFA token required',
+      mfaRequired: true
+    });
+  }
+  
+  // Try TOTP first
+  const verified = speakeasy.totp.verify({
+    secret: user.mfaSecret,
+    encoding: 'base32',
+    token: token,
+    window: 1
+  });
+  
+  if (verified) return next();
+  
+  // Try backup code
+  for (const hashedCode of user.backupCodes) {
+    const match = await bcrypt.compare(token, hashedCode);
+    if (match) {
+      // Remove used backup code
+      user.backupCodes = user.backupCodes.filter(c => c !== hashedCode);
+      await user.save();
+      return next();
+    }
+  }
+  
+  res.status(401).json({ error: 'Invalid MFA token' });
+};
+
+// Login with MFA
+app.post('/login', async (req, res) => {
+  const user = await validateCredentials(req.body);
+  
+  if (user.mfaEnabled) {
+    // Issue temporary token that requires MFA
+    const tempToken = jwt.sign(
+      { userId: user._id, mfaPending: true },
+      process.env.JWT_SECRET,
+      { expiresIn: '5m' }
+    );
+    
+    return res.json({
+      mfaRequired: true,
+      tempToken
+    });
+  }
+  
+  const token = jwt.sign(
+    { userId: user._id },
+    process.env.JWT_SECRET,
+    { expiresIn: '24h' }
+  );
+  
+  res.json({ token });
+});
+
+// Complete login with MFA
+app.post('/login/mfa', authenticate, verifyMFA, async (req, res) => {
+  const token = jwt.sign(
+    { userId: req.user.userId },
+    process.env.JWT_SECRET,
+    { expiresIn: '24h' }
+  );
+  
+  res.json({ token });
+});</code></pre>
+
+💡 <span class="hook">Memory hook: TOTP = shared secret + current time = unique code. Both sides compute same code.</span>`
+    },
+    {
+      q: "Implement webhook delivery with retry and reliability guarantees.",
+      a: `<pre><code>// Webhook subscription model
+const WebhookSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  url: { type: String, required: true },
+  events: [String],
+  secret: { type: String, required: true },
+  isActive: { type: Boolean, default: true }
+});
+
+// Webhook delivery queue
+const WebhookDeliverySchema = new mongoose.Schema({
+  webhookId: { type: mongoose.Schema.Types.ObjectId, ref: 'Webhook' },
+  event: String,
+  payload: Object,
+  attempts: { type: Number, default: 0 },
+  maxAttempts: { type: Number, default: 5 },
+  nextRetryAt: Date,
+  status: { type: String, enum: ['pending', 'delivered', 'failed'], default: 'pending' },
+  lastResponse: Object,
+  deliveredAt: Date
+}, { timestamps: true });
+
+// Sign webhook payload
+function signWebhookPayload(payload, secret, timestamp) {
+  const signedPayload = timestamp + '.' + JSON.stringify(payload);
+  const signature = crypto
+    .createHmac('sha256', secret)
+    .update(signedPayload)
+    .digest('hex');
+  return 'sha256=' + signature;
+}
+
+// Deliver webhook
+async function deliverWebhook(delivery) {
+  const webhook = await Webhook.findById(delivery.webhookId);
+  if (!webhook || !webhook.isActive) {
+    delivery.status = 'failed';
+    await delivery.save();
+    return;
+  }
+  
+  const timestamp = Date.now();
+  const signature = signWebhookPayload(delivery.payload, webhook.secret, timestamp);
+  
+  try {
+    const response = await fetch(webhook.url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Webhook-Signature': signature,
+        'X-Webhook-Timestamp': timestamp.toString(),
+        'X-Webhook-Id': delivery._id.toString()
+      },
+      body: JSON.stringify(delivery.payload),
+      signal: AbortSignal.timeout(10000) // 10s timeout
+    });
+    
+    delivery.attempts += 1;
+    delivery.lastResponse = {
+      status: response.status,
+      headers: Object.fromEntries(response.headers)
+    };
+    
+    if (response.status >= 200 && response.status < 300) {
+      delivery.status = 'delivered';
+      delivery.deliveredAt = new Date();
+    } else {
+      // Non-2xx response - schedule retry
+      await scheduleRetry(delivery);
+    }
+  } catch (error) {
+    delivery.attempts += 1;
+    delivery.lastResponse = { error: error.message };
+    await scheduleRetry(delivery);
+  }
+  
+  await delivery.save();
+}
+
+// Exponential backoff retry
+async function scheduleRetry(delivery) {
+  if (delivery.attempts >= delivery.maxAttempts) {
+    delivery.status = 'failed';
+    // Notify admin / log for investigation
+    console.error('Webhook delivery failed after max attempts:', delivery._id);
+    return;
+  }
+  
+  // Exponential backoff: 1min, 5min, 30min, 2hr, 12hr
+  const delays = [60, 300, 1800, 7200, 43200];
+  const delay = delays[delivery.attempts - 1] || 43200;
+  
+  delivery.nextRetryAt = new Date(Date.now() + delay * 1000);
+  delivery.status = 'pending';
+  
+  // Schedule retry job
+  setTimeout(() => deliverWebhook(delivery), delay * 1000);
+}
+
+// Trigger webhook for an event
+async function triggerWebhook(event, payload) {
+  const webhooks = await Webhook.find({
+    events: event,
+    isActive: true
+  });
+  
+  for (const webhook of webhooks) {
+    const delivery = await WebhookDelivery.create({
+      webhookId: webhook._id,
+      event,
+      payload
+    });
+    
+    await deliverWebhook(delivery);
+  }
+}
+
+// Retry processor (run periodically)
+async function processRetries() {
+  const pending = await WebhookDelivery.find({
+    status: 'pending',
+    nextRetryAt: { $lte: new Date() }
+  });
+  
+  for (const delivery of pending) {
+    await deliverWebhook(delivery);
+  }
+}
+
+// Run every minute
+setInterval(processRetries, 60000);
+
+// Webhook management endpoints
+app.post('/webhooks', authenticate, async (req, res) => {
+  const { url, events } = req.body;
+  
+  const webhook = await Webhook.create({
+    userId: req.user.userId,
+    url,
+    events,
+    secret: crypto.randomBytes(32).toString('hex')
+  });
+  
+  res.status(201).json({ webhook });
+});
+
+// Test webhook delivery
+app.post('/webhooks/:id/test', authenticate, async (req, res) => {
+  const webhook = await Webhook.findOne({
+    _id: req.params.id,
+    userId: req.user.userId
+  });
+  
+  if (!webhook) return res.status(404).json({ error: 'Not found' });
+  
+  await triggerWebhook('test', { message: 'Test event', timestamp: new Date() });
+  
+  res.json({ message: 'Test webhook queued' });
+});</code></pre>
+
+<strong>Reliability patterns:</strong>
+- Queue-based delivery (don't block main flow)
+- Exponential backoff retries
+- Idempotency via X-Webhook-Id header
+- Signature verification on receiver
+- Dead-letter handling for failed deliveries
+- Admin dashboard for monitoring
+
+💡 <span class="hook">Memory hook: Webhooks = registered mail. Retry if not acknowledged, sign every delivery.</span>`
+    },
+    {
+      q: "Implement rate limiting with different strategies (per-user, per-IP, per-endpoint).",
+      a: `<pre><code>const rateLimit = require('express-rate-limit');
+const RedisStore = require('rate-limit-redis');
+const Redis = require('ioredis');
+
+const redis = new Redis(process.env.REDIS_URL);
+
+// Global rate limit (per IP)
+const globalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  store: new RedisStore({
+    sendCommand: (...args) => redis.call(...args),
+  }),
+  message: { error: 'Too many requests, please try again later' },
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.ip
+});
+
+// Auth-specific limiter (stricter)
+const authLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  store: new RedisStore({
+    sendCommand: (...args) => redis.call(...args),
+  }),
+  message: { error: 'Too many login attempts' },
+  keyGenerator: (req) => req.ip,
+  skipSuccessfulRequests: true
+});
+
+// Per-user limiter (for authenticated routes)
+const perUserLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 30,
+  store: new RedisStore({
+    sendCommand: (...args) => redis.call(...args),
+  }),
+  keyGenerator: (req) => {
+    return req.user ? 'user:' + req.user.userId : 'ip:' + req.ip;
+  }
+});
+
+// Endpoint-specific limiter
+const expensiveOpLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 5,
+  message: { error: 'Too many requests to this endpoint' }
+});
+
+// Apply limiters
+app.use('/api/', globalLimiter);
+app.post('/login', authLimiter, loginHandler);
+app.use('/api/protected', authenticate, perUserLimiter);
+app.post('/api/export', authenticate, expensiveOpLimiter, exportHandler);</code></pre>
+
+💡 <span class="hook">Memory hook: Rate limit = different bouncers for different doors. Stricter for sensitive areas.</span>`
+    }
+  ]
+},
+{
+  title: "4. Advanced",
+  questions: [
+    {
+      q: "How do you prevent common API attacks (IDOR, mass assignment, parameter pollution)?",
+      a: `<strong>1. IDOR (Insecure Direct Object Reference):</strong>
+
+<pre><code>// BAD
+app.get('/orders/:id', authenticate, async (req, res) => {
+  const order = await Order.findById(req.params.id);
+  res.json(order);
+});
+
+// GOOD - Verify ownership
+app.get('/orders/:id', authenticate, async (req, res) => {
+  const order = await Order.findOne({
+    _id: req.params.id,
+    userId: req.user.userId
+  });
+  
+  if (!order) {
+    return res.status(404).json({ error: 'Order not found' });
+  }
+  
+  res.json(order);
+});</code></pre>
+
+<strong>2. Mass Assignment:</strong>
+
+<pre><code>// BAD - Accepts all fields
+app.post('/users', async (req, res) => {
+  const user = await User.create(req.body); // Could set { role: 'admin' }
+});
+
+// GOOD - Whitelist allowed fields
+app.post('/users', async (req, res) => {
+  const { name, email, password } = req.body;
+  const user = await User.create({ name, email, password });
+});</code></pre>
+
+<strong>3. Parameter Pollution:</strong>
+
+<pre><code>// Request: /search?q=apple&q=banana
+// req.query.q could be string or array
+
+// GOOD - Handle arrays explicitly
+app.get('/search', (req, res) => {
+  const queries = Array.isArray(req.query.q) 
+    ? req.query.q 
+    : [req.query.q];
+  
+  const results = queries.map(q => search(q));
+});</code></pre>
+
+<strong>4. Path Traversal:</strong>
+
+<pre><code>// BAD
+app.get('/files/:filename', (req, res) => {
+  const path = './uploads/' + req.params.filename;
+  res.sendFile(path); // Could send ../../etc/passwd
+});
+
+// GOOD
+const path = require('path');
+app.get('/files/:filename', (req, res) => {
+  const filename = path.basename(req.params.filename);
+  const fullPath = path.resolve('./uploads', filename);
+  
+  if (!fullPath.startsWith(path.resolve('./uploads'))) {
+    return res.status(400).json({ error: 'Invalid filename' });
+  }
+  
+  res.sendFile(fullPath);
+});</code></pre>
+
+💡 <span class="hook">Memory hook: Never trust input. Always validate, whitelist, verify ownership.</span>`
+    },
+    {
+      q: "How do you implement API request signing for enhanced security?",
+      a: `<pre><code>const crypto = require('crypto');
+
+// Client-side: Sign request
+function signRequest(method, url, body, secret) {
+  const timestamp = Date.now();
+  const nonce = crypto.randomBytes(16).toString('hex');
+  
+  const stringToSign = [
+    method.toUpperCase(),
+    url,
+    timestamp,
+    nonce,
+    crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex')
+  ].join('\\n');
+  
+  const signature = crypto
+    .createHmac('sha256', secret)
+    .update(stringToSign)
+    .digest('hex');
+  
+  return { timestamp, nonce, signature };
+}
+
+// Server-side: Verify signature
+const verifySignature = async (req, res, next) => {
+  const timestamp = req.headers['x-timestamp'];
+  const nonce = req.headers['x-nonce'];
+  const signature = req.headers['x-signature'];
+  
+  if (!timestamp || !nonce || !signature) {
+    return res.status(401).json({ error: 'Missing signature headers' });
+  }
+  
+  // Check timestamp (prevent replay)
+  const requestTime = parseInt(timestamp);
+  if (Date.now() - requestTime > 5 * 60 * 1000) {
+    return res.status(401).json({ error: 'Request too old' });
+  }
+  
+  // Check nonce (prevent replay)
+  const nonceKey = 'nonce:' + nonce;
+  if (await redis.exists(nonceKey)) {
+    return res.status(401).json({ error: 'Nonce already used' });
+  }
+  await redis.set(nonceKey, '1', 'EX', 300);
+  
+  // Recreate signature
+  const bodyHash = crypto
+    .createHash('sha256')
+    .update(JSON.stringify(req.body))
+    .digest('hex');
+  
+  const stringToSign = [req.method, req.originalUrl, timestamp, nonce, bodyHash].join('\\n');
+  
+  const expectedSignature = crypto
+    .createHmac('sha256', process.env.API_SECRET)
+    .update(stringToSign)
+    .digest('hex');
+  
+  if (!crypto.timingSafeEqual(
+    Buffer.from(signature, 'hex'),
+    Buffer.from(expectedSignature, 'hex')
+  )) {
+    return res.status(401).json({ error: 'Invalid signature' });
+  }
+  
+  next();
+};</code></pre>
+
+<strong>Security benefits:</strong>
+- Prevents tampering (signature validates body)
+- Prevents replay attacks (timestamp + nonce)
+- Ensures authenticity
+
+💡 <span class="hook">Memory hook: Request signing = wax seal on letter. Tamper-evident, time-stamped, unique.</span>`
+    },
+    {
+      q: "How do you implement secure password reset flow?",
+      a: `<pre><code>const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
+
+// Request password reset
+app.post('/forgot-password', async (req, res) => {
+  try {
+    const { email } = req.body;
+    const user = await User.findOne({ email });
+    
+    // Always return success (don't reveal if email exists)
+    if (!user) {
+      return res.json({
+        message: 'If an account exists, you will receive a reset link'
+      });
+    }
+    
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    const resetTokenHash = crypto
+      .createHash('sha256')
+      .update(resetToken)
+      .digest('hex');
+    
+    user.resetPasswordToken = resetTokenHash;
+    user.resetPasswordExpires = Date.now() + 3600000; // 1 hour
+    await user.save();
+    
+    const resetUrl = process.env.FRONTEND_URL + '/reset-password?token=' + resetToken;
+    
+    await sendEmail({
+      to: user.email,
+      subject: 'Password Reset Request',
+      html: '<a href="' + resetUrl + '">Reset Password</a>'
+    });
+    
+    res.json({ message: 'If an account exists, you will receive a reset link' });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to process request' });
+  }
+});
+
+// Reset password
+app.post('/reset-password', async (req, res) => {
+  try {
+    const { token, newPassword } = req.body;
+    
+    if (newPassword.length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters' });
+    }
+    
+    const resetTokenHash = crypto
+      .createHash('sha256')
+      .update(token)
+      .digest('hex');
+    
+    const user = await User.findOne({
+      resetPasswordToken: resetTokenHash,
+      resetPasswordExpires: { $gt: Date.now() }
+    });
+    
+    if (!user) {
+      return res.status(400).json({ error: 'Invalid or expired reset token' });
+    }
+    
+    user.password = await bcrypt.hash(newPassword, 10);
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpires = undefined;
+    user.tokenVersion = (user.tokenVersion || 0) + 1; // Invalidate all JWTs
+    await user.save();
+    
+    res.json({ message: 'Password reset successfully' });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to reset password' });
+  }
+});</code></pre>
+
+<strong>Security best practices:</strong>
+- Cryptographically secure random tokens
+- Hash tokens before storing
+- Short expiration (1 hour)
+- Single-use tokens
+- Don't reveal if email exists
+- Rate limit reset requests
+- Bump tokenVersion to invalidate all active JWTs
+
+💡 <span class="hook">Memory hook: Password reset = temporary key. Expires fast, works once, keep it secret.</span>`
+    },
+    {
+      q: "How do you manage secrets in a production backend application?",
+      a: `<strong>Never do these:</strong>
+- Hardcode secrets in source code
+- Commit .env files to git
+- Log secrets
+- Send secrets over HTTP
+- Store secrets in plain text in DB
+
+<strong>Secret management hierarchy (from basic to advanced):</strong>
+
+<strong>1. Environment variables (basic):</strong>
+<pre><code>// .env (gitignored)
+JWT_SECRET=supersecret
+DATABASE_URL=postgres://...
+AWS_ACCESS_KEY_ID=...
+
+// Load with dotenv
+require('dotenv').config();
+
+// Access
+const secret = process.env.JWT_SECRET;</code></pre>
+
+<strong>2. Secret manager (production):</strong>
+- AWS Secrets Manager
+- Google Secret Manager
+- Azure Key Vault
+- HashiCorp Vault
+
+<pre><code>// AWS Secrets Manager example
+const { SecretsManagerClient, GetSecretValueCommand } = require('@aws-sdk/client-secrets-manager');
+
+const client = new SecretsManagerClient({ region: 'us-east-1' });
+
+async function getSecret(secretName) {
+  const response = await client.send(new GetSecretValueCommand({
+    SecretId: secretName
+  }));
+  return response.SecretString;
+}
+
+// Use at startup
+const dbPassword = await getSecret('prod/database/password');</code></pre>
+
+<strong>3. Best practices:</strong>
+- <strong>Rotation:</strong> Rotate secrets regularly (90 days)
+- <strong>Least privilege:</strong> Each service gets only what it needs
+- <strong>Audit:</strong> Log all secret access
+- <strong>Short-lived credentials:</strong> Use temporary tokens when possible (AWS STS)
+- <strong>Separate per environment:</strong> Dev/staging/prod have different secrets
+- <strong>No shared secrets:</strong> Each service has its own credentials
+
+<pre><code>// Example: Separate configs per environment
+const config = {
+  development: {
+    dbUrl: process.env.DEV_DB_URL,
+    jwtSecret: 'dev-secret-not-for-prod'
+  },
+  production: {
+    dbUrl: process.env.PROD_DB_URL, // From secret manager
+    jwtSecret: process.env.PROD_JWT_SECRET // From secret manager
+  }
+};
+
+const env = process.env.NODE_ENV || 'development';
+module.exports = config[env];</code></pre>
+
+<strong>4. .env file safety:</strong>
+<pre># .gitignore
+.env
+.env.local
+.env.*.local
+
+# .env.example (commit this)
+JWT_SECRET=
+DATABASE_URL=
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=</pre>
+
+💡 <span class="hook">Memory hook: Secrets = house keys. Never share, rotate regularly, use a safe (secret manager).</span>`
+    }
+  ]
+}
+];
+
+let currentSection = 0;
+
+function renderSections() {
+  const container = document.getElementById('sections');
+  container.innerHTML = '';
+  
+  sections.forEach((section, index) => {
+    const sectionDiv = document.createElement('div');
+    sectionDiv.className = 'section' + (index === 0 ? ' active' : '');
+    sectionDiv.id = 'section-' + index;
+    
+    let html = '<button class="show-all" onclick="showAllAnswers(' + index + ')">Show All Answers</button>';
+    
+    section.questions.forEach((q, qIndex) => {
+      html += '<div class="question-card">';
+      html += '<div class="question">' + q.q + '</div>';
+      html += '<button class="toggle-btn" onclick="toggleAnswer(' + index + ',' + qIndex + ')">Show Answer</button>';
+      html += '<div class="answer" id="answer-' + index + '-' + qIndex + '">' + q.a + '</div>';
+      html += '</div>';
+    });
+    
+    sectionDiv.innerHTML = html;
+    container.appendChild(sectionDiv);
+  });
+}
+
+function showSection(index) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + index).classList.add('active');
+  document.querySelectorAll('.tab')[index].classList.add('active');
+  window.scrollTo(0, 0);
+  currentSection = index;
+}
+
+function toggleAnswer(sectionIndex, questionIndex) {
+  const answer = document.getElementById('answer-' + sectionIndex + '-' + questionIndex);
+  const btn = answer.previousElementSibling;
+  answer.classList.toggle('show');
+  btn.textContent = answer.classList.contains('show') ? 'Hide Answer' : 'Show Answer';
+}
+
+function showAllAnswers(sectionIndex) {
+  const section = document.getElementById('section-' + sectionIndex);
+  section.querySelectorAll('.answer').forEach(a => {
+    a.classList.add('show');
+    a.previousElementSibling.textContent = 'Hide Answer';
+  });
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  const newTheme = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', newTheme);
+  localStorage.setItem('theme', newTheme);
+}
+
+const savedTheme = localStorage.getItem('theme') || 
+  (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+document.documentElement.setAttribute('data-theme', savedTheme);
+
+renderSections();
+</script>
+</body>
+</html>
