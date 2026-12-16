@@ -12,7 +12,7 @@ const QuestionSchema = new mongoose.Schema(
     tags: { type: [String], default: [] },
     status: { type: String, enum: ["draft", "published"], default: "published" },
     sourceKey: { type: String, required: true, unique: true },
-    importedHash: { type: String, required: true },
+    importedHash: { type: String, default: "" },
     version: { type: Number, default: 1 },
     updatedBy: { type: String, default: null },
   },
