@@ -21,6 +21,14 @@ export function getOptionalEnv(key, fallback = "") {
 }
 
 export function validateEnv() {
+  if (process.env.NODE_ENV !== "production") return {
+    MONGODB_URI: process.env.MONGODB_URI,
+    AUTH_SECRET: process.env.AUTH_SECRET,
+    AUTH_GOOGLE_ID: process.env.AUTH_GOOGLE_ID,
+    AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET,
+    ADMIN_EMAIL: process.env.ADMIN_EMAIL,
+    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+  };
   const missing = REQUIRED_SERVER_VARS.filter((key) => !process.env[key]);
   if (missing.length > 0) {
     throw new Error(`Missing environment variables: ${missing.join(", ")}`);

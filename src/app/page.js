@@ -1,69 +1,115 @@
-import Image from "next/image";
+import Link from "next/link";
+import PageContainer from "@/components/layout/PageContainer";
+import ContinueCard from "@/components/reader/ContinueCard";
+import GuideCard from "@/components/reader/GuideCard";
+import { listGuides } from "@/server/services/guides";
+import { listCheatsheets } from "@/server/services/cheatsheets";
+import { cached, CACHE_TAGS } from "@/server/lib/cache";
 
-export default function Home() {
+const getCachedGuides = cached(
+  async () => listGuides(),
+  ["reader-home-guides"],
+  [CACHE_TAGS.guides],
+  3600
+);
+
+export default async function Home() {
+  const { groups, comingSoon } = await getCachedGuides();
+  const liveGuides = groups.flatMap((group) => group.guides);
+  const totalQuestions = liveGuides.reduce((sum, guide) => sum + (guide.questionCount || 0), 0);
+  const totalSections = liveGuides.reduce((sum, guide) => sum + (guide.sectionCount || 0), 0);
+  let totalCheatsheets = 0;
+  for (const guide of liveGuides) {
+    totalCheatsheets += (await listCheatsheets(guide.slug)).length;
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <PageContainer className="py-16 sm:py-20">
+      <section className="grid items-end gap-10 lg:grid-cols-[1fr_0.45fr]">
+        <div>
+          <p className="text-accent font-mono mb-5 text-xs tracking-[0.2em] uppercase">
+            Interview preparation library
           </p>
+          <h1 className="font-heading text-text max-w-4xl text-5xl leading-[0.95] font-semibold tracking-tight sm:text-6xl lg:text-[clamp(4rem,7vw,6rem)]">
+            Study the craft.
+            <br />
+            Own the answer.
+          </h1>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="border-border border-l pl-6 lg:pl-8">
+          <p className="text-muted max-w-md text-lg leading-8">
+            A focused collection of technical and behavioral guides for thoughtful interview practice.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link
+              href="/guides"
+              className="bg-accent text-accent-contrast border-accent inline-flex h-12 items-center rounded-sm border px-5 text-base font-medium"
+            >
+              Start reading
+            </Link>
+            <Link
+              href="/guides"
+              className="border-border bg-surface text-text hover:bg-surface-2 inline-flex h-12 items-center rounded-sm border px-5 text-base font-medium"
+            >
+              Browse all guides
+            </Link>
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+      <ContinueCard />
+
+      <div className="border-border mt-12 grid grid-cols-2 border-y py-5 sm:grid-cols-4 sm:py-6">
+        <div className="border-border border-r px-3 sm:px-5">
+          <p className="font-heading text-text text-3xl font-semibold">{liveGuides.length}</p>
+          <p className="text-muted mt-1 text-xs sm:text-sm">Live guides</p>
+        </div>
+        <div className="border-border border-r px-3 sm:px-5">
+          <p className="font-heading text-text text-3xl font-semibold">{totalQuestions}</p>
+          <p className="text-muted mt-1 text-xs sm:text-sm">Questions</p>
+        </div>
+        <div className="px-3 sm:px-5">
+          <p className="font-heading text-text text-3xl font-semibold">{totalSections}</p>
+          <p className="text-muted mt-1 text-xs sm:text-sm">Sections</p>
+        </div>
+        <div className="border-border mt-4 border-t px-3 pt-4 sm:mt-0 sm:border-t-0 sm:border-l sm:pt-0 sm:px-5">
+          <p className="font-heading text-text text-3xl font-semibold">{totalCheatsheets}</p>
+          <p className="text-muted mt-1 text-xs sm:text-sm">Cheatsheets</p>
+        </div>
+      </div>
+
+      <section className="mt-14">
+        <div className="mb-6 flex items-end justify-between">
+          <div>
+            <p className="text-accent font-mono text-xs tracking-[0.18em] uppercase">Browse by subject</p>
+            <h2 className="font-heading text-text mt-2 text-3xl font-semibold sm:text-4xl">Guide library</h2>
+          </div>
+          <Link href="/guides" className="text-muted hover:text-text hidden text-sm sm:block">View all</Link>
+        </div>
+        <div className="grid min-w-0 gap-4 md:grid-cols-2">
+          {groups.map((group) => (
+            <div key={group.name} className="min-w-0">
+              <div className="border-border bg-surface-2/35 h-full rounded-md border p-4 sm:p-5">
+                <h3 className="font-heading text-text mb-4 text-lg font-semibold">{group.name}</h3>
+                <div className="grid min-w-0 gap-3 lg:grid-cols-2">
+                  {group.guides.map((guide) => (
+                    <GuideCard key={guide.slug} guide={guide} compact />
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        {comingSoon.length ? (
+          <div className="mt-5">
+            <p className="text-muted mb-3 text-xs uppercase tracking-widest">Coming soon</p>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {comingSoon.map((guide) => (
+                <GuideCard key={guide.slug} guide={{ ...guide, status: "draft", questionCount: 0, sectionCount: 0 }} compact />
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </section>
+    </PageContainer>
   );
 }

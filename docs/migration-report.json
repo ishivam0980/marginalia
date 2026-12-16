@@ -1,0 +1,1714 @@
+{
+  "generatedAt": "2026-12-16T10:23:19.539Z",
+  "mode": "apply",
+  "guides": [
+    {
+      "file": "ai-llms-genai.html",
+      "guideSlug": "ai-llms-and-generative-ai-for-developers",
+      "sections": 4,
+      "questions": 68,
+      "imported": 0,
+      "updated": 0,
+      "unchanged": 68,
+      "skipped": 0
+    },
+    {
+      "file": "aws.html",
+      "guideSlug": "aws-for-developers",
+      "sections": 4,
+      "questions": 18,
+      "imported": 0,
+      "updated": 0,
+      "unchanged": 18,
+      "skipped": 0
+    },
+    {
+      "file": "backend 1.html",
+      "guideSlug": "node-js-express-and-backend-engineering",
+      "sections": 5,
+      "questions": 36,
+      "imported": 0,
+      "updated": 0,
+      "unchanged": 36,
+      "skipped": 0
+    },
+    {
+      "file": "backend2.html",
+      "guideSlug": "api-design-authentication-and-web-security",
+      "sections": 4,
+      "questions": 24,
+      "imported": 0,
+      "updated": 0,
+      "unchanged": 24,
+      "skipped": 0
+    },
+    {
+      "file": "cn.html",
+      "guideSlug": "computer-networks",
+      "sections": 4,
+      "questions": 49,
+      "imported": 0,
+      "updated": 0,
+      "unchanged": 49,
+      "skipped": 0
+    },
+    {
+      "file": "dbms.html",
+      "guideSlug": "dbms-theory",
+      "sections": 4,
+      "questions": 109,
+      "imported": 0,
+      "updated": 0,
+      "unchanged": 109,
+      "skipped": 0
+    },
+    {
+      "file": "docker,cloud basics, cicd basics.html",
+      "guideSlug": "docker-cloud-basics-and-ci-cd",
+      "sections": 4,
+      "questions": 43,
+      "imported": 0,
+      "updated": 0,
+      "unchanged": 43,
+      "skipped": 0
+    },
+    {
+      "file": "git.html",
+      "guideSlug": "git-and-github",
+      "sections": 4,
+      "questions": 25,
+      "imported": 0,
+      "updated": 0,
+      "unchanged": 25,
+      "skipped": 0
+    },
+    {
+      "file": "hr.html",
+      "guideSlug": "behavioral-and-hr-round",
+      "sections": 6,
+      "questions": 73,
+      "imported": 0,
+      "updated": 0,
+      "unchanged": 73,
+      "skipped": 0
+    },
+    {
+      "file": "html-css-dom-browser-fundamentals.html",
+      "guideSlug": "html-css-dom-and-browser-fundamentals",
+      "sections": 4,
+      "questions": 157,
+      "imported": 0,
+      "updated": 0,
+      "unchanged": 157,
+      "skipped": 0
+    },
+    {
+      "file": "js.html",
+      "guideSlug": "javascript-core",
+      "sections": 4,
+      "questions": 56,
+      "imported": 0,
+      "updated": 0,
+      "unchanged": 56,
+      "skipped": 0
+    },
+    {
+      "file": "microservices, messaging, distributed services.html",
+      "guideSlug": "microservices-messaging-and-distributed-systems-basics",
+      "sections": 4,
+      "questions": 38,
+      "imported": 0,
+      "updated": 0,
+      "unchanged": 38,
+      "skipped": 0
+    },
+    {
+      "file": "mongodb.html",
+      "guideSlug": "mongodb-and-mongoose",
+      "sections": 4,
+      "questions": 42,
+      "imported": 0,
+      "updated": 0,
+      "unchanged": 42,
+      "skipped": 0
+    },
+    {
+      "file": "nextjs and rendering strategies.html",
+      "guideSlug": "next-js-and-rendering-strategies",
+      "sections": 4,
+      "questions": 16,
+      "imported": 0,
+      "updated": 0,
+      "unchanged": 16,
+      "skipped": 0
+    },
+    {
+      "file": "oops.html",
+      "guideSlug": "object-oriented-programming",
+      "sections": 4,
+      "questions": 113,
+      "imported": 0,
+      "updated": 0,
+      "unchanged": 113,
+      "skipped": 0
+    },
+    {
+      "file": "os.html",
+      "guideSlug": "operating-systems",
+      "sections": 4,
+      "questions": 107,
+      "imported": 0,
+      "updated": 0,
+      "unchanged": 107,
+      "skipped": 0
+    },
+    {
+      "file": "postgresql.html",
+      "guideSlug": "sql-and-postgresql",
+      "sections": 4,
+      "questions": 44,
+      "imported": 0,
+      "updated": 0,
+      "unchanged": 44,
+      "skipped": 0
+    },
+    {
+      "file": "react.html",
+      "guideSlug": "react",
+      "sections": 4,
+      "questions": 49,
+      "imported": 0,
+      "updated": 0,
+      "unchanged": 49,
+      "skipped": 0
+    },
+    {
+      "file": "typescript.html",
+      "guideSlug": "typescript",
+      "sections": 4,
+      "questions": 42,
+      "imported": 0,
+      "updated": 0,
+      "unchanged": 42,
+      "skipped": 0
+    }
+  ],
+  "needsReview": [
+    {
+      "sourceKey": "ai-llms-and-generative-ai-for-developers:1:10",
+      "similarity": 92,
+      "diffPreview": {
+        "orig": "A prompt is the instruction and context supplied to a model. A useful prompt states: Role or task: what the model should do.Context: relevan",
+        "roundTrip": "A prompt is the instruction and context supplied to a model. A useful prompt states: Role or task: what the model should do. Context: releva"
+      }
+    },
+    {
+      "sourceKey": "ai-llms-and-generative-ai-for-developers:1:15",
+      "similarity": 82.1,
+      "diffPreview": {
+        "orig": "ApproachWhat changes?Best fit PromptingInstructions and context sent with a requestTask framing, output format, simple behavior changes RAGR",
+        "roundTrip": "Approach What changes? Best fit Prompting Instructions and context sent with a request Task framing, output format, simple behavior changes "
+      }
+    },
+    {
+      "sourceKey": "ai-llms-and-generative-ai-for-developers:1:16",
+      "similarity": 90.2,
+      "diffPreview": {
+        "orig": "RAG is a pattern where an application retrieves relevant information from an external knowledge source and gives it to an LLM as context bef",
+        "roundTrip": "RAG is a pattern where an application retrieves relevant information from an external knowledge source and gives it to an LLM as context bef"
+      }
+    },
+    {
+      "sourceKey": "ai-llms-and-generative-ai-for-developers:2:1",
+      "similarity": 91.5,
+      "diffPreview": {
+        "orig": "Upload the PDF to backend-controlled storage; validate size, type and access rights.Extract text and useful metadata such as page numbers an",
+        "roundTrip": "Upload the PDF to backend-controlled storage; validate size, type and access rights. Extract text and useful metadata such as page numbers a"
+      }
+    },
+    {
+      "sourceKey": "ai-llms-and-generative-ai-for-developers:2:3",
+      "similarity": 90.4,
+      "diffPreview": {
+        "orig": "Create a backend route; do not expose provider credentials in frontend code.Authenticate and authorize the caller, validate input and apply ",
+        "roundTrip": "Create a backend route; do not expose provider credentials in frontend code. Authenticate and authorize the caller, validate input and apply"
+      }
+    },
+    {
+      "sourceKey": "ai-llms-and-generative-ai-for-developers:2:6",
+      "similarity": 89.2,
+      "diffPreview": {
+        "orig": "Measure where time is spent: retrieval, model queueing, generation, network and application processing.Send less irrelevant context and keep",
+        "roundTrip": "Measure where time is spent: retrieval, model queueing, generation, network and application processing. Send less irrelevant context and kee"
+      }
+    },
+    {
+      "sourceKey": "ai-llms-and-generative-ai-for-developers:2:8",
+      "similarity": 93.9,
+      "diffPreview": {
+        "orig": "Evaluate retrieval and generation separately. Retrieval: did the system retrieve the relevant source passages? Measure recall@k, precision@k",
+        "roundTrip": "Evaluate retrieval and generation separately. Retrieval: did the system retrieve the relevant source passages? Measure recall@k, precision@k"
+      }
+    },
+    {
+      "sourceKey": "ai-llms-and-generative-ai-for-developers:2:11",
+      "similarity": 92.5,
+      "diffPreview": {
+        "orig": "Prompt injection is untrusted content attempting to override instructions or manipulate the model into disclosing data or taking an unintend",
+        "roundTrip": "Prompt injection is untrusted content attempting to override instructions or manipulate the model into disclosing data or taking an unintend"
+      }
+    },
+    {
+      "sourceKey": "ai-llms-and-generative-ai-for-developers:2:14",
+      "similarity": 88.7,
+      "diffPreview": {
+        "orig": "Request ID, feature, tenant/user identifier in privacy-safe form, model/config version.Input and output token counts, latency and time-to-fi",
+        "roundTrip": "Request ID, feature, tenant/user identifier in privacy-safe form, model/config version. Input and output token counts, latency and time-to-f"
+      }
+    },
+    {
+      "sourceKey": "ai-llms-and-generative-ai-for-developers:3:9",
+      "similarity": 87.3,
+      "diffPreview": {
+        "orig": "Bad text extraction, especially tables, scans or unusual layouts.Chunk boundaries that separate a question from its answer.Stale or duplicat",
+        "roundTrip": "Bad text extraction, especially tables, scans or unusual layouts. Chunk boundaries that separate a question from its answer. Stale or duplic"
+      }
+    },
+    {
+      "sourceKey": "ai-llms-and-generative-ai-for-developers:3:17",
+      "similarity": 87.5,
+      "diffPreview": {
+        "orig": "Reliability: timeouts, retries, fallbacks, rate limits and provider outages.Quality: evaluation sets, monitoring, feedback and regression te",
+        "roundTrip": "Reliability: timeouts, retries, fallbacks, rate limits and provider outages. Quality: evaluation sets, monitoring, feedback and regression t"
+      }
+    },
+    {
+      "sourceKey": "ai-llms-and-generative-ai-for-developers:4:13",
+      "similarity": 90.8,
+      "diffPreview": {
+        "orig": "They can generate incorrect or fabricated information.They may miss context or misunderstand ambiguous requests.They can reflect biases pres",
+        "roundTrip": "They can generate incorrect or fabricated information. They may miss context or misunderstand ambiguous requests. They can reflect biases pr"
+      }
+    },
+    {
+      "sourceKey": "computer-networks:1:1",
+      "similarity": 73,
+      "diffPreview": {
+        "orig": "The OSI model is a reference framework that splits network communication into 7 layers. Each layer has a clear job and talks only to the lay",
+        "roundTrip": "The OSI model is a reference framework that splits network communication into 7 layers. Each layer has a clear job and talks only to the lay"
+      }
+    },
+    {
+      "sourceKey": "computer-networks:1:3",
+      "similarity": 78.5,
+      "diffPreview": {
+        "orig": "Both sit at the Transport layer (layer 4). They move data between two apps on two machines. FeatureTCPUDP ConnectionConnection-oriented (han",
+        "roundTrip": "Both sit at the Transport layer (layer 4). They move data between two apps on two machines. Feature TCP UDP Connection Connection-oriented ("
+      }
+    },
+    {
+      "sourceKey": "computer-networks:1:6",
+      "similarity": 82.3,
+      "diffPreview": {
+        "orig": "An IP address is a logical address that identifies a device on a network. IPv4 is 32 bits, written as 4 octets (e.g. 192.168.1.10). Public I",
+        "roundTrip": "An IP address is a logical address that identifies a device on a network. IPv4 is 32 bits, written as 4 octets (e.g. 192.168.1.10). Public I"
+      }
+    },
+    {
+      "sourceKey": "computer-networks:1:7",
+      "similarity": 72.1,
+      "diffPreview": {
+        "orig": "IPv4 has only 4.3 billion addresses and we ran out. IPv6 fixes that and more. FeatureIPv4IPv6 Address size32 bits128 bits ( 3.4×10³⁸ address",
+        "roundTrip": "IPv4 has only 4.3 billion addresses and we ran out. IPv6 fixes that and more. Feature IPv4 IPv6 Address size 32 bits 128 bits ( 3.4×10³⁸ add"
+      }
+    },
+    {
+      "sourceKey": "computer-networks:1:8",
+      "similarity": 76.2,
+      "diffPreview": {
+        "orig": "AspectMAC AddressIP Address LayerData Link (L2)Network (L3) ScopeLocal network onlyGlobal (across networks) Assigned byBurned into NIC at fa",
+        "roundTrip": "Aspect MAC Address IP Address Layer Data Link (L2) Network (L3) Scope Local network only Global (across networks) Assigned by Burned into NI"
+      }
+    },
+    {
+      "sourceKey": "computer-networks:1:11",
+      "similarity": 70.1,
+      "diffPreview": {
+        "orig": "RecordPurposeExample AMaps name → IPv4 addressexample.com → 93.184.216.34 AAAAMaps name → IPv6 addressexample.com → 2606:2800:... CNAMEAlias",
+        "roundTrip": "Record Purpose Example A Maps name → IPv4 address example.com → 93.184.216.34 AAAA Maps name → IPv6 address example.com → 2606:2800:... CNAM"
+      }
+    },
+    {
+      "sourceKey": "computer-networks:1:12",
+      "similarity": 64.1,
+      "diffPreview": {
+        "orig": "MethodPurposeSafe?Idempotent? GETRetrieve a resource✅✅ HEADLike GET but only headers (no body)✅✅ POSTSubmit data, create a resource❌❌ PUTRep",
+        "roundTrip": "Method Purpose Safe? Idempotent? GET Retrieve a resource ✅ ✅ HEAD Like GET but only headers (no body) ✅ ✅ POST Submit data, create a resourc"
+      }
+    },
+    {
+      "sourceKey": "computer-networks:1:13",
+      "similarity": 88.4,
+      "diffPreview": {
+        "orig": "RangeMeaningCommon codes 1xxInformational100 Continue, 101 Switching Protocols 2xxSuccess200 OK, 201 Created, 204 No Content 3xxRedirection3",
+        "roundTrip": "Range Meaning Common codes 1xx Informational 100 Continue, 101 Switching Protocols 2xx Success 200 OK, 201 Created, 204 No Content 3xx Redir"
+      }
+    },
+    {
+      "sourceKey": "computer-networks:1:14",
+      "similarity": 81.5,
+      "diffPreview": {
+        "orig": "HTTPS is HTTP running inside a TLS (Transport Layer Security) tunnel. AspectHTTPHTTPS Port80443 EncryptionNone (plaintext)TLS encrypts every",
+        "roundTrip": "HTTPS is HTTP running inside a TLS (Transport Layer Security) tunnel. Aspect HTTP HTTPS Port 80 443 Encryption None (plaintext) TLS encrypts"
+      }
+    },
+    {
+      "sourceKey": "computer-networks:2:2",
+      "similarity": 57.6,
+      "diffPreview": {
+        "orig": "Formula: usable hosts = 2^(32 − prefix) − 2 (subtract network and broadcast). CIDRHost bitsTotal addressesUsable hostsSubnet mask /248256254",
+        "roundTrip": "Formula: usable hosts = 2^(32 − prefix) − 2 (subtract network and broadcast). CIDR Host bits Total addresses Usable hosts Subnet mask /24 8 "
+      }
+    },
+    {
+      "sourceKey": "computer-networks:3:3",
+      "similarity": 73.3,
+      "diffPreview": {
+        "orig": "DeviceLayerUsesForwards based onBehavior HubL1 (Physical)ObsoleteNothing — just repeats bitsFloods to all ports. Collisions. SwitchL2 (Data ",
+        "roundTrip": "Device Layer Uses Forwards based on Behavior Hub L1 (Physical) Obsolete Nothing — just repeats bits Floods to all ports. Collisions. Switch "
+      }
+    },
+    {
+      "sourceKey": "computer-networks:3:9",
+      "similarity": 83.6,
+      "diffPreview": {
+        "orig": "AspectForward ProxyReverse Proxy Sits withClientsServers Client knows?Yes (configured in browser/OS)No (looks like the real server) PurposeB",
+        "roundTrip": "Aspect Forward Proxy Reverse Proxy Sits with Clients Servers Client knows? Yes (configured in browser/OS) No (looks like the real server) Pu"
+      }
+    },
+    {
+      "sourceKey": "computer-networks:4:2",
+      "similarity": 85.9,
+      "diffPreview": {
+        "orig": "AspectSymmetricAsymmetric KeysSame key for encrypt and decryptKey pair: public encrypts, private decrypts (or sign/verify) SpeedFast (100–10",
+        "roundTrip": "Aspect Symmetric Asymmetric Keys Same key for encrypt and decrypt Key pair: public encrypts, private decrypts (or sign/verify) Speed Fast (1"
+      }
+    },
+    {
+      "sourceKey": "computer-networks:4:12",
+      "similarity": 83.5,
+      "diffPreview": {
+        "orig": "These are all forms of NAT, used in different situations. TypeFull nameDirectionWhat changesUse case SNATSource NATOutboundSource IP (and of",
+        "roundTrip": "These are all forms of NAT, used in different situations. Type Full name Direction What changes Use case SNAT Source NAT Outbound Source IP "
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:1:1",
+      "similarity": 91.7,
+      "diffPreview": {
+        "orig": "Give a concise, role-relevant introduction rather than your full life story. A useful structure is:Current status and professional direction",
+        "roundTrip": "Give a concise, role-relevant introduction rather than your full life story. A useful structure is: Current status and professional directio"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:1:3",
+      "similarity": 97.1,
+      "diffPreview": {
+        "orig": "Match your strongest relevant evidence to the role's needs. Mention technical ability, problem-solving, ownership, learning speed or collabo",
+        "roundTrip": "Match your strongest relevant evidence to the role's needs. Mention technical ability, problem-solving, ownership, learning speed or collabo"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:1:4",
+      "similarity": 97.2,
+      "diffPreview": {
+        "orig": "Choose two or three strengths relevant to software development, such as breaking down ambiguous problems, learning unfamiliar tools, debuggi",
+        "roundTrip": "Choose two or three strengths relevant to software development, such as breaking down ambiguous problems, learning unfamiliar tools, debuggi"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:1:5",
+      "similarity": 96.5,
+      "diffPreview": {
+        "orig": "Choose a real but manageable weakness that does not undermine a core requirement of the role. Explain what you noticed, what you are doing t",
+        "roundTrip": "Choose a real but manageable weakness that does not undermine a core requirement of the role. Explain what you noticed, what you are doing t"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:1:6",
+      "similarity": 97.3,
+      "diffPreview": {
+        "orig": "Show direction without pretending to know every detail. You might aim to become a dependable engineer who can own features end-to-end, make ",
+        "roundTrip": "Show direction without pretending to know every detail. You might aim to become a dependable engineer who can own features end-to-end, make "
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:1:7",
+      "similarity": 97.4,
+      "diffPreview": {
+        "orig": "Stay factual and professional. Focus on what you want next—broader ownership, stronger engineering challenges, a product-focused environment",
+        "roundTrip": "Stay factual and professional. Focus on what you want next—broader ownership, stronger engineering challenges, a product-focused environment"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:1:24",
+      "similarity": 88.3,
+      "diffPreview": {
+        "orig": "Ask questions that help you understand the role and show thoughtful interest. Examples:What would success look like in the first three to si",
+        "roundTrip": "Ask questions that help you understand the role and show thoughtful interest. Examples: What would success look like in the first three to s"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:2:1",
+      "similarity": 88.9,
+      "diffPreview": {
+        "orig": "S — Situation: briefly set the context.T — Task: explain your responsibility or goal.A — Action: describe the specific steps you personally ",
+        "roundTrip": "S — Situation: briefly set the context. T — Task: explain your responsibility or goal. A — Action: describe the specific steps you personall"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:2:4",
+      "similarity": 96.9,
+      "diffPreview": {
+        "orig": "Use relevant evidence from academic projects, personal projects, internships, open-source contributions, hackathons, freelancing or other te",
+        "roundTrip": "Use relevant evidence from academic projects, personal projects, internships, open-source contributions, hackathons, freelancing or other te"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:2:5",
+      "similarity": 97.2,
+      "diffPreview": {
+        "orig": "Prepare 6–8 flexible stories that cover different behaviors: ownership, failure, conflict, learning, initiative, customer focus, delivering ",
+        "roundTrip": "Prepare 6–8 flexible stories that cover different behaviors: ownership, failure, conflict, learning, initiative, customer focus, delivering "
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:2:6",
+      "similarity": 82,
+      "diffPreview": {
+        "orig": "Too much background and very little about your actions.Vague claims such as “we worked hard” without personal contribution.No clear result o",
+        "roundTrip": "Too much background and very little about your actions. Vague claims such as “we worked hard” without personal contribution. No clear result"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:3:1",
+      "similarity": 97.6,
+      "diffPreview": {
+        "orig": "They are a set of principles used to describe expected leadership behaviors across roles and levels. In interviews, questions often ask for ",
+        "roundTrip": "They are a set of principles used to describe expected leadership behaviors across roles and levels. In interviews, questions often ask for "
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:3:2",
+      "similarity": 94,
+      "diffPreview": {
+        "orig": "Meaning: Start with the customer and work backward. Understand customer needs and earn trust.Evidence: You investigated a real user pain poi",
+        "roundTrip": "Meaning: Start with the customer and work backward. Understand customer needs and earn trust. Evidence: You investigated a real user pain po"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:3:3",
+      "similarity": 94.1,
+      "diffPreview": {
+        "orig": "Meaning: Think long term, take responsibility beyond the narrow boundaries of your task, and do not pass problems to someone else unnecessar",
+        "roundTrip": "Meaning: Think long term, take responsibility beyond the narrow boundaries of your task, and do not pass problems to someone else unnecessar"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:3:4",
+      "similarity": 93.2,
+      "diffPreview": {
+        "orig": "Meaning: Look for new ideas and reduce unnecessary complexity. Innovation can be a small, practical improvement.Evidence: You automated a re",
+        "roundTrip": "Meaning: Look for new ideas and reduce unnecessary complexity. Innovation can be a small, practical improvement. Evidence: You automated a r"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:3:5",
+      "similarity": 93.6,
+      "diffPreview": {
+        "orig": "Meaning: Use sound judgment, seek diverse perspectives and update your view when evidence changes. It does not mean being right every time.E",
+        "roundTrip": "Meaning: Use sound judgment, seek diverse perspectives and update your view when evidence changes. It does not mean being right every time. "
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:3:6",
+      "similarity": 93.9,
+      "diffPreview": {
+        "orig": "Meaning: Keep learning and actively explore better ways to work.Evidence: You learned a new tool to solve a real task, investigated an unfam",
+        "roundTrip": "Meaning: Keep learning and actively explore better ways to work. Evidence: You learned a new tool to solve a real task, investigated an unfa"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:3:7",
+      "similarity": 94.1,
+      "diffPreview": {
+        "orig": "Meaning: Help people grow, raise the team's capability and support strong performance. For junior candidates, this can be shown through peer",
+        "roundTrip": "Meaning: Help people grow, raise the team's capability and support strong performance. For junior candidates, this can be shown through peer"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:3:8",
+      "similarity": 93.1,
+      "diffPreview": {
+        "orig": "Meaning: Maintain high quality, prevent defects and address problems rather than accepting avoidable poor work.Evidence: You added meaningfu",
+        "roundTrip": "Meaning: Maintain high quality, prevent defects and address problems rather than accepting avoidable poor work. Evidence: You added meaningf"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:3:9",
+      "similarity": 93.2,
+      "diffPreview": {
+        "orig": "Meaning: Consider a broader opportunity or long-term impact instead of limiting yourself to a small local fix.Evidence: You proposed a reusa",
+        "roundTrip": "Meaning: Consider a broader opportunity or long-term impact instead of limiting yourself to a small local fix. Evidence: You proposed a reus"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:3:10",
+      "similarity": 93.2,
+      "diffPreview": {
+        "orig": "Meaning: Move with urgency when a decision is reversible and the risk is understood. Not every decision needs endless analysis.Evidence: You",
+        "roundTrip": "Meaning: Move with urgency when a decision is reversible and the risk is understood. Not every decision needs endless analysis. Evidence: Yo"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:3:11",
+      "similarity": 92.9,
+      "diffPreview": {
+        "orig": "Meaning: Accomplish more with fewer resources. Constraints can encourage practical creativity.Evidence: You reused existing infrastructure, ",
+        "roundTrip": "Meaning: Accomplish more with fewer resources. Constraints can encourage practical creativity. Evidence: You reused existing infrastructure,"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:3:12",
+      "similarity": 92.9,
+      "diffPreview": {
+        "orig": "Meaning: Listen, communicate clearly, treat others respectfully, and be willing to acknowledge mistakes.Evidence: You raised a risk early, a",
+        "roundTrip": "Meaning: Listen, communicate clearly, treat others respectfully, and be willing to acknowledge mistakes. Evidence: You raised a risk early, "
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:3:13",
+      "similarity": 92.7,
+      "diffPreview": {
+        "orig": "Meaning: Stay connected to details, investigate discrepancies and understand how things actually work.Evidence: You traced a bug through log",
+        "roundTrip": "Meaning: Stay connected to details, investigate discrepancies and understand how things actually work. Evidence: You traced a bug through lo"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:3:14",
+      "similarity": 93.7,
+      "diffPreview": {
+        "orig": "Meaning: Respectfully challenge a decision when you believe it is wrong, support your position with reasoning, and commit once the decision ",
+        "roundTrip": "Meaning: Respectfully challenge a decision when you believe it is wrong, support your position with reasoning, and commit once the decision "
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:3:15",
+      "similarity": 93.2,
+      "diffPreview": {
+        "orig": "Meaning: Focus on the important inputs and deliver outcomes with appropriate quality and within constraints.Evidence: You completed a featur",
+        "roundTrip": "Meaning: Focus on the important inputs and deliver outcomes with appropriate quality and within constraints. Evidence: You completed a featu"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:3:16",
+      "similarity": 92.9,
+      "diffPreview": {
+        "orig": "Meaning: Help create a safer, more productive, inclusive and supportive workplace where people can grow.Evidence: You made collaboration mor",
+        "roundTrip": "Meaning: Help create a safer, more productive, inclusive and supportive workplace where people can grow. Evidence: You made collaboration mo"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:3:17",
+      "similarity": 93.1,
+      "diffPreview": {
+        "orig": "Meaning: Consider the wider effects of products and decisions on customers, communities and the environment as impact grows.Evidence: You co",
+        "roundTrip": "Meaning: Consider the wider effects of products and decisions on customers, communities and the environment as impact grows. Evidence: You c"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:5:1",
+      "similarity": 90.3,
+      "diffPreview": {
+        "orig": "Situation: What important task or issue was at risk?Task: What were you responsible for, and what was outside your formal assignment?Action:",
+        "roundTrip": "Situation: What important task or issue was at risk? Task: What were you responsible for, and what was outside your formal assignment? Actio"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:5:2",
+      "similarity": 89.8,
+      "diffPreview": {
+        "orig": "Situation: What were you trying to achieve?Task: What part of the outcome did you own?Action: What decision or assumption caused the problem",
+        "roundTrip": "Situation: What were you trying to achieve? Task: What part of the outcome did you own? Action: What decision or assumption caused the probl"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:5:3",
+      "similarity": 88,
+      "diffPreview": {
+        "orig": "Situation: What were the competing views?Task: What decision needed to be made?Action: How did you listen, present evidence, seek input and ",
+        "roundTrip": "Situation: What were the competing views? Task: What decision needed to be made? Action: How did you listen, present evidence, seek input an"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:5:4",
+      "similarity": 87.2,
+      "diffPreview": {
+        "orig": "Situation: What user problem or unmet need did you discover?Task: What outcome mattered to the user?Action: How did you gather evidence, pri",
+        "roundTrip": "Situation: What user problem or unmet need did you discover? Task: What outcome mattered to the user? Action: How did you gather evidence, p"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:5:5",
+      "similarity": 89.5,
+      "diffPreview": {
+        "orig": "Situation: What unfamiliar problem or technology did you face?Task: What did you need to become capable of doing?Action: How did you identif",
+        "roundTrip": "Situation: What unfamiliar problem or technology did you face? Task: What did you need to become capable of doing? Action: How did you ident"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:5:6",
+      "similarity": 87.2,
+      "diffPreview": {
+        "orig": "Situation: What quality gap or recurring defect existed?Task: What standard or user expectation was at risk?Action: How did you find the roo",
+        "roundTrip": "Situation: What quality gap or recurring defect existed? Task: What standard or user expectation was at risk? Action: How did you find the r"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:5:7",
+      "similarity": 86,
+      "diffPreview": {
+        "orig": "Situation: What deadline and constraints existed?Task: What was the essential outcome?Action: How did you prioritize, communicate risk, redu",
+        "roundTrip": "Situation: What deadline and constraints existed? Task: What was the essential outcome? Action: How did you prioritize, communicate risk, re"
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:6:1",
+      "similarity": 89.1,
+      "diffPreview": {
+        "orig": "What would I likely work on in the first few months?How does the team decide between shipping quickly and improving existing systems?What do",
+        "roundTrip": "What would I likely work on in the first few months? How does the team decide between shipping quickly and improving existing systems? What "
+      }
+    },
+    {
+      "sourceKey": "behavioral-and-hr-round:6:2",
+      "similarity": 86.7,
+      "diffPreview": {
+        "orig": "Could you explain the remaining interview stages and what each focuses on?What is the expected level and scope of this role?What is the work",
+        "roundTrip": "Could you explain the remaining interview stages and what each focuses on? What is the expected level and scope of this role? What is the wo"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:2",
+      "similarity": 95.5,
+      "diffPreview": {
+        "orig": "It tells the browser to render the page in standards mode . Without it, browsers fall back to quirks mode , which copies old browser bugs (f",
+        "roundTrip": "It tells the browser to render the page in standards mode. Without it, browsers fall back to quirks mode, which copies old browser bugs (for"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:6",
+      "similarity": 91.5,
+      "diffPreview": {
+        "orig": "action is where data goes, method is GET or POST. Only fields with a name are sent. An id alone is not enough. Connect labels with for and i",
+        "roundTrip": "action is where data goes, method is GET or POST. Only fields with a name are sent. An id alone is not enough. Connect labels with for and i"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:8",
+      "similarity": 92.7,
+      "diffPreview": {
+        "orig": "Custom attributes that start with data- . You can store small bits of information on an element and read it in JS through dataset . The name",
+        "roundTrip": "Custom attributes that start with data-. You can store small bits of information on an element and read it in JS through dataset. The name c"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:9",
+      "similarity": 88.5,
+      "diffPreview": {
+        "orig": "Question Answer <b vs <strong <b is only bold style. <strong means important and screen readers can stress it. <i vs <em Same idea: <i is st",
+        "roundTrip": "Question Answer vs <b is only bold style. <strong means important and screen readers can stress it. vs Same idea: <i is style, <em is emphas"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:10",
+      "similarity": 84.7,
+      "diffPreview": {
+        "orig": "Semantic tags: header , nav , main , article , section , aside , footer . Forms: new input types ( email , url , number , range , date , col",
+        "roundTrip": "Semantic tags: header, nav, main, article, section, aside, footer. Forms: new input types (email, url, number, range, date, color, tel, sear"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:12",
+      "similarity": 90.3,
+      "diffPreview": {
+        "orig": "Every element is a rectangular box made of four layers, from inside to outside: content , padding , border , margin . Property Meaning Takes",
+        "roundTrip": "Every element is a rectangular box made of four layers, from inside to outside: content, padding, border, margin. Property Meaning Takes bac"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:13",
+      "similarity": 95.2,
+      "diffPreview": {
+        "orig": "When two rules target the same element and property, the browser decides in this order: importance (!important), then specificity , then sou",
+        "roundTrip": "When two rules target the same element and property, the browser decides in this order: importance (!important), then specificity, then sour"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:14",
+      "similarity": 82.2,
+      "diffPreview": {
+        "orig": "Selector Example Matches Descendant nav a Any a inside nav Child ul li Only direct children Adjacent sibling h2 + p The p right after h2 Gen",
+        "roundTrip": "Selector Example Matches Descendant nav a Any a inside nav Child ul li Only direct children Adjacent sibling h2 + p The p right after h2 Gen"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:20",
+      "similarity": 97.8,
+      "diffPreview": {
+        "orig": ".parent{display:flex;justify-content:center;align-items:center;min-height:100vh} .parent{display:grid;place-items:center;min-height:100vh} .",
+        "roundTrip": ".parent{display:flex;justify-content:center;align-items:center;min-height:100vh} .parent{display:grid;place-items:center;min-height:100vh} ."
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:21",
+      "similarity": 93.6,
+      "diffPreview": {
+        "orig": "Responsive design means one page adapts to any screen size. The pieces: the viewport meta tag, fluid layouts (%, fr, max-width), flexible im",
+        "roundTrip": "Responsive design means one page adapts to any screen size. The pieces: the viewport meta tag, fluid layouts (%, fr, max-width), flexible im"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:22",
+      "similarity": 94.9,
+      "diffPreview": {
+        "orig": ":root{--brand:#2F5BEA;--gap:16px} .btn{background:var(--brand);padding:var(--gap);border-radius:var(--radius,8px)} [data-theme=\"dark\"]{--bra",
+        "roundTrip": ":root{--brand:#2F5BEA;--gap:16px} .btn{background:var(--brand);padding:var(--gap);border-radius:var(--radius,8px)} [data-theme=\"dark\"]{--bra"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:23",
+      "similarity": 93.3,
+      "diffPreview": {
+        "orig": "Transition: smooth change between two states when something triggers it (hover, class change). Animation: defined with @keyframes , can have",
+        "roundTrip": "Transition: smooth change between two states when something triggers it (hover, class change). Animation: defined with @keyframes, can have "
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:25",
+      "similarity": 75.2,
+      "diffPreview": {
+        "orig": "Inherited by default: color , font-family , font-size , line-height , text-align , visibility , cursor . Not inherited: margin , padding , b",
+        "roundTrip": "Inherited by default: color, font-family, font-size, line-height, text-align, visibility, cursor. Not inherited: margin, padding, border, ba"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:27",
+      "similarity": 97.1,
+      "diffPreview": {
+        "orig": "A preprocessor adds extra features to CSS and compiles into normal CSS before the browser sees it. Sass (SCSS syntax) is the most common. $b",
+        "roundTrip": "A preprocessor adds extra features to CSS and compiles into normal CSS before the browser sees it. Sass (SCSS syntax) is the most common. $b"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:28",
+      "similarity": 90.7,
+      "diffPreview": {
+        "orig": "The Document Object Model is a tree of objects that the browser builds from your HTML. JavaScript uses it to read and change the page. Each ",
+        "roundTrip": "The Document Object Model is a tree of objects that the browser builds from your HTML. JavaScript uses it to read and change the page. Each "
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:29",
+      "similarity": 76.9,
+      "diffPreview": {
+        "orig": "Object Useful things window innerWidth/innerHeight , scrollY , open() , setTimeout , alert/confirm (blocking, avoid) location Current URL pa",
+        "roundTrip": "Object Useful things window innerWidth/innerHeight, scrollY, open(), setTimeout, alert/confirm (blocking, avoid) location Current URL parts:"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:30",
+      "similarity": 96.3,
+      "diffPreview": {
+        "orig": "Method Returns Live? getElementById One element or null n/a getElementsByClassName / TagName HTMLCollection Live querySelector First match o",
+        "roundTrip": "Method Returns Live? getElementById One element or null n/a getElementsByClassName / TagName HTMLCollection Live querySelector First match o"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:32",
+      "similarity": 92.1,
+      "diffPreview": {
+        "orig": "const li=document.createElement(\"li\"); li.textContent=\"New item\"; li.classList.add(\"item\"); var list=document.querySelector(\"#list\"); list.a",
+        "roundTrip": "const li=document.createElement(\"li\"); li.textContent=\"New item\"; li.classList.add(\"item\"); var list=document.querySelector(\"#list\"); list.a"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:33",
+      "similarity": 95.7,
+      "diffPreview": {
+        "orig": "Attributes are what you write in the HTML. Properties are the live values on the DOM object. They often look the same but can drift apart. <",
+        "roundTrip": "Attributes are what you write in the HTML. Properties are the live values on the DOM object. They often look the same but can drift apart. <"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:35",
+      "similarity": 94.4,
+      "diffPreview": {
+        "orig": "const el=document.querySelector(\".card\"); el.classList.add(\"active\",\"shadow\"); el.classList.remove(\"shadow\"); el.classList.toggle(\"open\"); e",
+        "roundTrip": "const el=document.querySelector(\".card\"); el.classList.add(\"active\",\"shadow\"); el.classList.remove(\"shadow\"); el.classList.toggle(\"open\"); e"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:36",
+      "similarity": 91.3,
+      "diffPreview": {
+        "orig": "When you click an element, the event travels in three phases: Capturing: from window down to the target. Target: the element that was clicke",
+        "roundTrip": "When you click an element, the event travels in three phases: Capturing: from window down to the target. Target: the element that was clicke"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:39",
+      "similarity": 95.3,
+      "diffPreview": {
+        "orig": "el.addEventListener(type,handler,{once:true,passive:true,capture:false,signal}); once: runs one time then removes itself. passive: promises ",
+        "roundTrip": "el.addEventListener(type,handler,{once:true,passive:true,capture:false,signal}); once: runs one time then removes itself. passive: promises "
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:40",
+      "similarity": 88.2,
+      "diffPreview": {
+        "orig": "Group Events Mouse click, dblclick, contextmenu, mousedown, mouseup, mousemove, mouseenter, mouseleave Pointer and touch pointerdown, pointe",
+        "roundTrip": "Group Events Mouse click, dblclick, contextmenu, mousedown, mouseup, mousemove, mouseenter, mouseleave Pointer and touch pointerdown, pointe"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:41",
+      "similarity": 92.2,
+      "diffPreview": {
+        "orig": "Custom events let parts of your code talk without knowing about each other. Create a CustomEvent , put data in detail , and dispatch it. con",
+        "roundTrip": "Custom events let parts of your code talk without knowing about each other. Create a CustomEvent, put data in detail, and dispatch it. const"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:43",
+      "similarity": 97.9,
+      "diffPreview": {
+        "orig": "DOMContentLoaded: HTML is parsed and deferred scripts have run. It does not wait for images or iframes. load: the entire page and all resour",
+        "roundTrip": "DOMContentLoaded: HTML is parsed and deferred scripts have run. It does not wait for images or iframes. load: the entire page and all resour"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:45",
+      "similarity": 95.6,
+      "diffPreview": {
+        "orig": "Attribute What it does Expires / Max-Age When the cookie dies. Without it, it is a session cookie. Domain / Path Which hosts and URL paths r",
+        "roundTrip": "Attribute What it does Expires / Max-Age When the cookie dies. Without it, it is a session cookie. Domain / Path Which hosts and URL paths r"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:46",
+      "similarity": 92.9,
+      "diffPreview": {
+        "orig": "AJAX means loading data in the background with JavaScript and updating part of the page, without a full reload. The name stands for \"Asynchr",
+        "roundTrip": "AJAX means loading data in the background with JavaScript and updating part of the page, without a full reload. The name stands for \"Asynchr"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:47",
+      "similarity": 92.3,
+      "diffPreview": {
+        "orig": "fetch returns a promise. It resolves as soon as headers arrive, then you read the body with another promise ( json() , text() , blob() ). It",
+        "roundTrip": "fetch returns a promise. It resolves as soon as headers arrive, then you read the body with another promise (json(), text(), blob()). It rej"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:48",
+      "similarity": 94.8,
+      "diffPreview": {
+        "orig": "const url=new URL(\"https://shop.com/search?q=red+shoes&page=2#top\"); console.log(url.hostname,url.pathname); console.log(url.searchParams.ge",
+        "roundTrip": "const url=new URL(\"https://shop.com/search?q=red+shoes&page=2#top\"); console.log(url.hostname,url.pathname); console.log(url.searchParams.ge"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:2:2",
+      "similarity": 97.4,
+      "diffPreview": {
+        "orig": "<div class=\"a\" A</div <div class=\"b\" B</div .a{margin-bottom:20px} .b{margin-top:30px} Output: 30px (not 50px) Vertical margins of adjacent ",
+        "roundTrip": "<div class=\"a\" A</div <div class=\"b\" B</div .a{margin-bottom:20px} .b{margin-top:30px} Output: 30px (not 50px) Vertical margins of adjacent "
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:2:6",
+      "similarity": 97.1,
+      "diffPreview": {
+        "orig": ".row{display:flex;width:600px} .item{width:300px} <div class=\"row\" <div class=\"item\" </div <div class=\"item\" </div <div class=\"item\" </div <",
+        "roundTrip": ".row{display:flex;width:600px} .item{width:300px} <div class=\"row\" <div class=\"item\" </div <div class=\"item\" </div <div class=\"item\" </div <"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:2:7",
+      "similarity": 95.9,
+      "diffPreview": {
+        "orig": ".parent{width:400px;height:200px} .child{padding-top:10%} Output: 40px Percentage padding and margin are based on the width of the containin",
+        "roundTrip": ".parent{width:400px;height:200px} .child{padding-top:10%} Output: 40px Percentage padding and margin are based on the width of the containin"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:2:9",
+      "similarity": 95.2,
+      "diffPreview": {
+        "orig": "<div id=\"a\" <div id=\"b\" <div id=\"c\" Click</div </div </div a.addEventListener(\"click\",()= console.log(\"A capture\"),true); a.addEventListener",
+        "roundTrip": "<div id=\"a\" <div id=\"b\" <div id=\"c\" Click</div </div </div a.addEventListener(\"click\",()= console.log(\"A capture\"),true); a.addEventListener"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:2:11",
+      "similarity": 97.6,
+      "diffPreview": {
+        "orig": "<p class=\"item\" 1</p <p class=\"item\" 2</p <p class=\"item\" 3</p <p class=\"item\" 4</p const items=document.getElementsByClassName(\"item\"); for",
+        "roundTrip": "<p class=\"item\" 1</p <p class=\"item\" 2</p <p class=\"item\" 3</p <p class=\"item\" 4</p const items=document.getElementsByClassName(\"item\"); for"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:2:13",
+      "similarity": 84.8,
+      "diffPreview": {
+        "orig": "localStorage.setItem(\"count\",5); localStorage.setItem(\"user\",{name:\"Asha\"}); localStorage.setItem(\"on\",false); console.log(typeof localStora",
+        "roundTrip": "localStorage.setItem(\"count\",5); localStorage.setItem(\"user\",{name:\"Asha\"}); localStorage.setItem(\"on\",false); console.log(typeof localStora"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:2:15",
+      "similarity": 95.4,
+      "diffPreview": {
+        "orig": "btn.addEventListener(\"click\",()= console.log(\"hi\")); btn.removeEventListener(\"click\",()= console.log(\"hi\")); btn.click(); Output: hi The two",
+        "roundTrip": "btn.addEventListener(\"click\",()= console.log(\"hi\")); btn.removeEventListener(\"click\",()= console.log(\"hi\")); btn.click(); Output: hi The two"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:2:16",
+      "similarity": 92.4,
+      "diffPreview": {
+        "orig": "<button id=\"b\" Save</button const btn=document.getElementById(\"b\"); btn.addEventListener(\"click\",function(){console.log(this.id)}); btn.addE",
+        "roundTrip": "<button id=\"b\" Save</button const btn=document.getElementById(\"b\"); btn.addEventListener(\"click\",function(){console.log(this.id)}); btn.addE"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:2:17",
+      "similarity": 94.2,
+      "diffPreview": {
+        "orig": "<div <p 1</p <span 2</span <p 3</p <p 4</p </div p:nth-child(2){color:red} p:nth-of-type(2){color:blue} Output: Red: nothing Blue: paragraph",
+        "roundTrip": "<div <p 1</p <span 2</span <p 3</p <p 4</p </div p:nth-child(2){color:red} p:nth-of-type(2){color:blue} Output: Red: nothing Blue: paragraph"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:2:20",
+      "similarity": 97.2,
+      "diffPreview": {
+        "orig": "<ul id=\"list\" <li id=\"first\" One</li </ul first.addEventListener(\"click\",()= console.log(\"hit\")); list.innerHTML+=\"<li Two</li \"; document.q",
+        "roundTrip": "<ul id=\"list\" <li id=\"first\" One</li </ul first.addEventListener(\"click\",()= console.log(\"hit\")); list.innerHTML+=\"<li Two</li \"; document.q"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:2:21",
+      "similarity": 85.7,
+      "diffPreview": {
+        "orig": "const ps=document.querySelectorAll(\"p\"); var texts=ps.map(p= p.textContent); Output: TypeError: ps.map is not a function A NodeList has forE",
+        "roundTrip": "const ps=document.querySelectorAll(\"p\"); var texts=ps.map(p= p.textContent); Output: TypeError: ps.map is not a function A NodeList has forE"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:2:23",
+      "similarity": 94.9,
+      "diffPreview": {
+        "orig": "<div class=\"parent\" <div class=\"child\" Text</div </div .parent{} .child{height:50%;background:pink} Output: Just as tall as its text (height",
+        "roundTrip": "<div class=\"parent\" <div class=\"child\" Text</div </div .parent{} .child{height:50%;background:pink} Output: Just as tall as its text (height"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:2:24",
+      "similarity": 93.2,
+      "diffPreview": {
+        "orig": "<ul id=\"list\" <li <button class=\"del\" <i x</i </button </li </ul list.addEventListener(\"click\",e= { console.log(e.target.tagName,e.currentTa",
+        "roundTrip": "<ul id=\"list\" <li <button class=\"del\" <i x</i </button </li </ul list.addEventListener(\"click\",e= { console.log(e.target.tagName,e.currentTa"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:2:26",
+      "similarity": 87.4,
+      "diffPreview": {
+        "orig": ".box{display:none;opacity:0;transition:opacity .3s} .box.open{display:block;opacity:1} Output: No. It appears instantly. A transition needs ",
+        "roundTrip": ".box{display:none;opacity:0;transition:opacity .3s} .box.open{display:block;opacity:1} Output: No. It appears instantly. A transition needs "
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:2:27",
+      "similarity": 97.3,
+      "diffPreview": {
+        "orig": "<div class=\"row\" <span class=\"b\" A</span <span class=\"b\" B</span </div .b{display:inline-block;width:100px;background:tomato} Output: Yes, a",
+        "roundTrip": "<div class=\"row\" <span class=\"b\" A</span <span class=\"b\" B</span </div .b{display:inline-block;width:100px;background:tomato} Output: Yes, a"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:2:31",
+      "similarity": 97.4,
+      "diffPreview": {
+        "orig": "<input type=\"checkbox\" id=\"cb\" cb.addEventListener(\"click\",e= { console.log(cb.checked); e.preventDefault(); }); setTimeout(()= console.log(",
+        "roundTrip": "<input type=\"checkbox\" id=\"cb\" cb.addEventListener(\"click\",e= { console.log(cb.checked); e.preventDefault(); }); setTimeout(()= console.log("
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:2:32",
+      "similarity": 88.2,
+      "diffPreview": {
+        "orig": "<div class=\"wrap\" <header class=\"top\" Menu</header ...long content...</div .wrap{transform:translateZ(0)} .top{position:fixed;top:0} Output:",
+        "roundTrip": "<div class=\"wrap\" <header class=\"top\" Menu</header ...long content...</div .wrap{transform:translateZ(0)} .top{position:fixed;top:0} Output:"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:2:33",
+      "similarity": 95.3,
+      "diffPreview": {
+        "orig": "<div id=\"box\" class=\"card\" <p Text</p </div :is(#box,.item) p{color:red} .card p{color:blue} Output: red. With :where instead of :is, it bec",
+        "roundTrip": "<div id=\"box\" class=\"card\" <p Text</p </div :is(#box,.item) p{color:red} .card p{color:blue} Output: red. With :where instead of :is, it bec"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:2:37",
+      "similarity": 92.6,
+      "diffPreview": {
+        "orig": "<div class=\"a\" <p class=\"b\" 1</p <div <p class=\"b\" 2</p </div </div <p class=\"a b\" 3</p .a.b .a .b .a .b p.b Output: .a.b - 3 .a .b - 1 and ",
+        "roundTrip": "<div class=\"a\" <p class=\"b\" 1</p <div <p class=\"b\" 2</p </div </div <p class=\"a b\" 3</p .a.b .a .b .a .b p.b Output: .a.b - 3 .a .b - 1 and "
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:3:1",
+      "similarity": 94.7,
+      "diffPreview": {
+        "orig": "Make the body a grid with three rows: header and footer take their own height, the middle row takes the rest. <body <header Header</header <",
+        "roundTrip": "Make the body a grid with three rows: header and footer take their own height, the middle row takes the rest. <body <header Header</header <"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:3:5",
+      "similarity": 97.4,
+      "diffPreview": {
+        "orig": "Use the native <dialog element. showModal() gives you focus trapping, Escape to close, a backdrop and an inert page behind it for free. <but",
+        "roundTrip": "Use the native <dialog element. showModal() gives you focus trapping, Escape to close, a backdrop and an inert page behind it for free. <but"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:3:8",
+      "similarity": 97.5,
+      "diffPreview": {
+        "orig": "Put an empty \"sentinel\" element after the list and watch it with an IntersectionObserver . It is cheaper and cleaner than a scroll listener.",
+        "roundTrip": "Put an empty \"sentinel\" element after the list and watch it with an IntersectionObserver. It is cheaper and cleaner than a scroll listener. "
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:3:17",
+      "similarity": 96.2,
+      "diffPreview": {
+        "orig": "<label class=\"switch\" <input type=\"checkbox\" role=\"switch\" <span class=\"track\" </span <span Notifications</span </label .switch{display:inli",
+        "roundTrip": "<label class=\"switch\" <input type=\"checkbox\" role=\"switch\" <span class=\"track\" </span <span Notifications</span </label .switch{display:inli"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:3:18",
+      "similarity": 97.5,
+      "diffPreview": {
+        "orig": "<div id=\"toasts\" role=\"status\" aria-live=\"polite\" </div #toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;z-index:1000} .to",
+        "roundTrip": "<div id=\"toasts\" role=\"status\" aria-live=\"polite\" </div #toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;z-index:1000} .to"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:3:23",
+      "similarity": 97.8,
+      "diffPreview": {
+        "orig": "<div class=\"carousel\" id=\"car\" <img src=\"1.jpg\" alt=\"Slide 1\" <img src=\"2.jpg\" alt=\"Slide 2\" <img src=\"3.jpg\" alt=\"Slide 3\" </div <button id",
+        "roundTrip": "<div class=\"carousel\" id=\"car\" <img src=\"1.jpg\" alt=\"Slide 1\" <img src=\"2.jpg\" alt=\"Slide 2\" <img src=\"3.jpg\" alt=\"Slide 3\" </div <button id"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:3:26",
+      "similarity": 95.5,
+      "diffPreview": {
+        "orig": "<div class=\"table-wrap\" <table <thead <tr <th Name</th <th Role</th </tr </thead <tbody ...many rows...</tbody </table </div .table-wrap{max",
+        "roundTrip": "<div class=\"table-wrap\" <table <thead <tr <th Name</th <th Role</th </tr </thead <tbody ...many rows...</tbody </table </div .table-wrap{max"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:1",
+      "similarity": 91.3,
+      "diffPreview": {
+        "orig": "A stacking context is a self-contained layer group. Elements inside are ordered only against each other, and the whole group is then ordered",
+        "roundTrip": "A stacking context is a self-contained layer group. Elements inside are ordered only against each other, and the whole group is then ordered"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:2",
+      "similarity": 90.6,
+      "diffPreview": {
+        "orig": "A BFC is an isolated layout region. Blocks inside it do not interact with the outside for margin collapsing and floats. Created by: the root",
+        "roundTrip": "A BFC is an isolated layout region. Blocks inside it do not interact with the outside for margin collapsing and floats. Created by: the root"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:3",
+      "similarity": 93.8,
+      "diffPreview": {
+        "orig": "Layout thrashing is when you mix DOM writes and layout reads in a loop. Each read forces the browser to recalculate layout immediately, so i",
+        "roundTrip": "Layout thrashing is when you mix DOM writes and layout reads in a loop. Each read forces the browser to recalculate layout immediately, so i"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:4",
+      "similarity": 97.6,
+      "diffPreview": {
+        "orig": "Browsers can promote an element to its own compositor layer (on the GPU). Changing transform or opacity then only needs the compositor to mo",
+        "roundTrip": "Browsers can promote an element to its own compositor layer (on the GPU). Changing transform or opacity then only needs the compositor to mo"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:6",
+      "similarity": 97.7,
+      "diffPreview": {
+        "orig": "The browser's main thread runs JavaScript tasks, microtasks, style and layout and painting. After a task and its microtasks finish, the brow",
+        "roundTrip": "The browser's main thread runs JavaScript tasks, microtasks, style and layout and painting. After a task and its microtasks finish, the brow"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:7",
+      "similarity": 94.8,
+      "diffPreview": {
+        "orig": "Touch and wheel listeners can call preventDefault() to stop scrolling. So the browser has to wait for your handler to finish before it can s",
+        "roundTrip": "Touch and wheel listeners can call preventDefault() to stop scrolling. So the browser has to wait for your handler to finish before it can s"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:8",
+      "similarity": 94.1,
+      "diffPreview": {
+        "orig": "Custom Elements: define your own tag such as <user-card with a class and customElements.define . Shadow DOM: a hidden, encapsulated DOM tree",
+        "roundTrip": "Custom Elements: define your own tag such as <user-card with a class and customElements.define. Shadow DOM: a hidden, encapsulated DOM tree."
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:9",
+      "similarity": 97.4,
+      "diffPreview": {
+        "orig": "A Service Worker is a script that runs in the background, separate from the page. It sits between your page and the network and can answer r",
+        "roundTrip": "A Service Worker is a script that runs in the background, separate from the page. It sits between your page and the network and can answer r"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:11",
+      "similarity": 97.9,
+      "diffPreview": {
+        "orig": "localStorage IndexedDB Cache API API Sync, string key-value Async, object store with indexes and transactions Async, stores Request and Resp",
+        "roundTrip": "localStorage IndexedDB Cache API API Sync, string key-value Async, object store with indexes and transactions Async, stores Request and Resp"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:13",
+      "similarity": 94,
+      "diffPreview": {
+        "orig": "The History API lets JavaScript change the URL without reloading the page, and respond to back and forward. function go(path){ history.pushS",
+        "roundTrip": "The History API lets JavaScript change the URL without reloading the page, and respond to back and forward. function go(path){ history.pushS"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:14",
+      "similarity": 94.3,
+      "diffPreview": {
+        "orig": "A simple request (GET, HEAD or POST with a basic content type like form data or text/plain and no custom headers) is sent directly, and the ",
+        "roundTrip": "A simple request (GET, HEAD or POST with a basic content type like form data or text/plain and no custom headers) is sent directly, and the "
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:16",
+      "similarity": 91.9,
+      "diffPreview": {
+        "orig": "Timeout: AbortSignal.timeout(5000) . Cancel: pass signal from an AbortController . Cache mode: cache:\"no-store\" , \"reload\" , \"force-cache\" c",
+        "roundTrip": "Timeout: AbortSignal.timeout(5000). Cancel: pass signal from an AbortController. Cache mode: cache:\"no-store\", \"reload\", \"force-cache\" contr"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:17",
+      "similarity": 97.2,
+      "diffPreview": {
+        "orig": "Feature What it solves Container queries Style a component by the size of its container, not the screen :has() A parent selector: .card:has(",
+        "roundTrip": "Feature What it solves Container queries Style a component by the size of its container, not the screen :has() A parent selector: .card:has("
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:18",
+      "similarity": 96.3,
+      "diffPreview": {
+        "orig": "Approach Idea Trade-off BEM Naming: block element--modifier , for example card title--large Clear and flat, but names get long Utility-first",
+        "roundTrip": "Approach Idea Trade-off BEM Naming: block element--modifier, for example card title--large Clear and flat, but names get long Utility-first "
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:19",
+      "similarity": 93.5,
+      "diffPreview": {
+        "orig": "fr shares free space after fixed sizes. 1fr 2fr gives the second column twice as much. minmax(200px,1fr) : at least 200px, at most one share",
+        "roundTrip": "fr shares free space after fixed sizes. 1fr 2fr gives the second column twice as much. minmax(200px,1fr): at least 200px, at most one share."
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:20",
+      "similarity": 91.9,
+      "diffPreview": {
+        "orig": "Text or images overflow a flex child: flex items have min-width:auto , so they will not shrink below their content. Fix with min-width:0 (or",
+        "roundTrip": "Text or images overflow a flex child: flex items have min-width:auto, so they will not shrink below their content. Fix with min-width:0 (or "
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:21",
+      "similarity": 86.6,
+      "diffPreview": {
+        "orig": "An ancestor has overflow other than visible ( hidden , auto , scroll ). The sticky element then sticks to that ancestor's scrolling box, not",
+        "roundTrip": "An ancestor has overflow other than visible (hidden, auto, scroll). The sticky element then sticks to that ancestor's scrolling box, not the"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:26",
+      "similarity": 93.3,
+      "diffPreview": {
+        "orig": "mouseenter and mouseleave do not bubble and fire once when the pointer enters or leaves that element. mouseover and mouseout bubble and fire",
+        "roundTrip": "mouseenter and mouseleave do not bubble and fire once when the pointer enters or leaves that element. mouseover and mouseout bubble and fire"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:27",
+      "similarity": 95.3,
+      "diffPreview": {
+        "orig": "visibilitychange : the tab was hidden or shown. The best place to pause videos, stop polling and send final analytics. pagehide : the page i",
+        "roundTrip": "visibilitychange: the tab was hidden or shown. The best place to pause videos, stop polling and send final analytics. pagehide: the page is "
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:28",
+      "similarity": 97.6,
+      "diffPreview": {
+        "orig": "<input type=\"file\" id=\"pick\" accept=\"image/ \" <img id=\"preview\" alt=\"\" const pick=document.getElementById(\"pick\"); var preview=document.getE",
+        "roundTrip": "<input type=\"file\" id=\"pick\" accept=\"image/ \" <img id=\"preview\" alt=\"\" const pick=document.getElementById(\"pick\"); var preview=document.getE"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:30",
+      "similarity": 97.6,
+      "diffPreview": {
+        "orig": "@font-face{ font-family:\"Inter\"; src:url(\"/fonts/inter-400.woff2\") format(\"woff2\"); font-weight:400; font-display:swap; } body{font-family:\"",
+        "roundTrip": "@font-face{ font-family:\"Inter\"; src:url(\"/fonts/inter-400.woff2\") format(\"woff2\"); font-weight:400; font-display:swap; } body{font-family:\""
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:31",
+      "similarity": 97.9,
+      "diffPreview": {
+        "orig": "Detached DOM nodes: elements removed from the page but still referenced by a variable, array or closure. Listeners never removed on long-liv",
+        "roundTrip": "Detached DOM nodes: elements removed from the page but still referenced by a variable, array or closure. Listeners never removed on long-liv"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:32",
+      "similarity": 97.1,
+      "diffPreview": {
+        "orig": "Term Compares Example Same-origin Scheme + host + port must all match https://shop.com and https://shop.com:8443 are different origins Same-",
+        "roundTrip": "Term Compares Example Same-origin Scheme + host + port must all match https://shop.com and https://shop.com:8443 are different origins Same-"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:33",
+      "similarity": 94.3,
+      "diffPreview": {
+        "orig": "navigator.geolocation.getCurrentPosition( pos= console.log(pos.coords.latitude,pos.coords.longitude), err= console.log(err.code,err.message)",
+        "roundTrip": "navigator.geolocation.getCurrentPosition( pos= console.log(pos.coords.latitude,pos.coords.longitude), err= console.log(err.code,err.message)"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:34",
+      "similarity": 88.9,
+      "diffPreview": {
+        "orig": "const mq=matchMedia(\"(max-width:600px)\"); console.log(mq.matches); mq.addEventListener(\"change\",e= { document.body.classList.toggle(\"compact",
+        "roundTrip": "const mq=matchMedia(\"(max-width:600px)\"); console.log(mq.matches); mq.addEventListener(\"change\",e= { document.body.classList.toggle(\"compact"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:35",
+      "similarity": 93.3,
+      "diffPreview": {
+        "orig": "Pick by the number of objects and the need for interaction. Few shapes with hover and click and accessibility needs: SVG or DOM . Thousands ",
+        "roundTrip": "Pick by the number of objects and the need for interaction. Few shapes with hover and click and accessibility needs: SVG or DOM. Thousands o"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:36",
+      "similarity": 86.6,
+      "diffPreview": {
+        "orig": "form.addEventListener(\"submit\",e= { e.preventDefault(); var fd=new FormData(form); var data=Object.fromEntries(fd); var tags=fd.getAll(\"tag\"",
+        "roundTrip": "form.addEventListener(\"submit\",e= { e.preventDefault(); var fd=new FormData(form); var data=Object.fromEntries(fd); var tags=fd.getAll(\"tag\""
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:37",
+      "similarity": 95.9,
+      "diffPreview": {
+        "orig": "When rules conflict, the browser checks in this order, and the first difference decides: 1. Origin and importance: browser defaults, then us",
+        "roundTrip": "When rules conflict, the browser checks in this order, and the first difference decides: 1. Origin and importance: browser defaults, then us"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:39",
+      "similarity": 95.2,
+      "diffPreview": {
+        "orig": ".footer{padding-bottom:calc(16px + env(safe-area-inset-bottom))} .hero{min-height:100dvh} input,select,textarea{font-size:16px} @media (hove",
+        "roundTrip": ".footer{padding-bottom:calc(16px + env(safe-area-inset-bottom))} .hero{min-height:100dvh} input,select,textarea{font-size:16px} @media (hove"
+      }
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:41",
+      "similarity": 96.1,
+      "diffPreview": {
+        "orig": "Set <html lang=\"en\" . It helps screen readers pronounce text, enables correct hyphenation and spellcheck, and helps browser translation. Use",
+        "roundTrip": "Set <html lang=\"en\" . It helps screen readers pronounce text, enables correct hyphenation and spellcheck, and helps browser translation. Use"
+      }
+    },
+    {
+      "sourceKey": "object-oriented-programming:1:43",
+      "similarity": 97.3,
+      "diffPreview": {
+        "orig": "Car fleet = new Car[5]; delete[] fleet; Car arr[5]; for (int i = 0; i < 5; i++) arr[i] = new Car(); for (int i = 0; i < 5; i++) delete arr[i",
+        "roundTrip": "Car fleet = new Car[5]; delete[] fleet; Car arr[5]; for (int i = 0; i < 5; i++) arr[i] = new Car(); for (int i = 0; i < 5; i++) delete arr[i"
+      }
+    },
+    {
+      "sourceKey": "object-oriented-programming:2:1",
+      "similarity": 77.8,
+      "diffPreview": {
+        "orig": "ABC C B A. Constructor upar se neeche, destructor ulta.",
+        "roundTrip": "ABCCB A. Constructor upar se neeche, destructor ulta."
+      }
+    },
+    {
+      "sourceKey": "object-oriented-programming:3:8",
+      "similarity": 88.9,
+      "diffPreview": {
+        "orig": "Bug: Base ka destructor virtual nahi, to delete b UB hai aur Worker skip ho sakta hai, buf leak. Fix: virtual Base()=default;. Better: uniqu",
+        "roundTrip": "Bug: Base ka destructor virtual nahi, to delete b UB hai aur Worker skip ho sakta hai, buf leak. Fix: virtual Base()=default;. Better: uniqu"
+      }
+    },
+    {
+      "sourceKey": "object-oriented-programming:4:7",
+      "similarity": 93.1,
+      "diffPreview": {
+        "orig": "vector<Animal me Dog push karoge to slice ho jaayega. Use vector<unique ptr<Animal (ya vector<Animal , ya shared ptr). Base me virtual destr",
+        "roundTrip": "vector me Dog push karoge to slice ho jaayega. Use vector<unique ptr (ya vector<Animal , ya shared ptr). Base me virtual destructor zaruri. "
+      }
+    },
+    {
+      "sourceKey": "sql-and-postgresql:2:1",
+      "similarity": 76.5,
+      "diffPreview": {
+        "orig": "Table: employees idnamesalarydept id 1Alice500001 2Bob600001 3CharlieNULL2 4Diana70000NULL SELECT COUNT( ), COUNT(salary), COUNT(dept id) FR",
+        "roundTrip": "Table: employees id name salary dept id 1 Alice 50000 1 2 Bob 60000 1 3 Charlie NULL 2 4 Diana 70000 NULL SELECT COUNT( ), COUNT(salary), CO"
+      }
+    },
+    {
+      "sourceKey": "sql-and-postgresql:2:2",
+      "similarity": 75.6,
+      "diffPreview": {
+        "orig": "Table: employees idnamesalary 1Alice50000 2Bob60000 3CharlieNULL SELECT name, salary, salary + 1000 AS with bonus, COALESCE(salary, 0) + 100",
+        "roundTrip": "Table: employees id name salary 1 Alice 50000 2 Bob 60000 3 Charlie NULL SELECT name, salary, salary + 1000 AS with bonus, COALESCE(salary, "
+      }
+    },
+    {
+      "sourceKey": "sql-and-postgresql:2:3",
+      "similarity": 76.6,
+      "diffPreview": {
+        "orig": "Table A: idname 1Alice 2Bob 3Charlie Table B: ida idvalue 11100 21200 32300 SELECT A.name, SUM(B.value) AS total FROM A LEFT JOIN B ON A.id ",
+        "roundTrip": "Table A: id name 1 Alice 2 Bob 3 Charlie Table B: id a id value 1 1 100 2 1 200 3 2 300 SELECT A.name, SUM(B.value) AS total FROM A LEFT JOI"
+      }
+    },
+    {
+      "sourceKey": "sql-and-postgresql:2:4",
+      "similarity": 77,
+      "diffPreview": {
+        "orig": "Table: employees idnamedept idsalary 1Alice150000 2Bob160000 3Charlie270000 4Diana280000 5Eve290000 SELECT dept id, AVG(salary) FROM employe",
+        "roundTrip": "Table: employees id name dept id salary 1 Alice 1 50000 2 Bob 1 60000 3 Charlie 2 70000 4 Diana 2 80000 5 Eve 2 90000 SELECT dept id, AVG(sa"
+      }
+    },
+    {
+      "sourceKey": "sql-and-postgresql:2:5",
+      "similarity": 84.5,
+      "diffPreview": {
+        "orig": "Table: employees idnamesalary 1Alice50000 2Bob50000 3Charlie60000 4Diana70000 SELECT DISTINCT salary FROM employees ORDER BY salary DESC; Ou",
+        "roundTrip": "Table: employees id name salary 1 Alice 50000 2 Bob 50000 3 Charlie 60000 4 Diana 70000 SELECT DISTINCT salary FROM employees ORDER BY salar"
+      }
+    },
+    {
+      "sourceKey": "sql-and-postgresql:2:6",
+      "similarity": 82.9,
+      "diffPreview": {
+        "orig": "Table: employees idnamemanager id 1AliceNULL 2Bob1 3Charlie1 4Diana2 SELECT e.name AS employee, m.name AS manager FROM employees e LEFT JOIN",
+        "roundTrip": "Table: employees id name manager id 1 Alice NULL 2 Bob 1 3 Charlie 1 4 Diana 2 SELECT e.name AS employee, m.name AS manager FROM employees e"
+      }
+    },
+    {
+      "sourceKey": "sql-and-postgresql:2:7",
+      "similarity": 74.3,
+      "diffPreview": {
+        "orig": "Table: employees idnamesalary 1Alice50000 2Bob60000 3Charlie70000 SELECT name, salary FROM employees WHERE salary = (SELECT MAX(salary) FROM",
+        "roundTrip": "Table: employees id name salary 1 Alice 50000 2 Bob 60000 3 Charlie 70000 SELECT name, salary FROM employees WHERE salary = (SELECT MAX(sala"
+      }
+    },
+    {
+      "sourceKey": "sql-and-postgresql:2:8",
+      "similarity": 80.2,
+      "diffPreview": {
+        "orig": "Table: orders iduser idamountorder date 111002024-01-15 212002024-02-20 321502024-01-10 42NULL2024-03-05 SELECT user id, SUM(amount) AS tota",
+        "roundTrip": "Table: orders id user id amount order date 1 1 100 2024-01-15 2 1 200 2024-02-20 3 2 150 2024-01-10 4 2 NULL 2024-03-05 SELECT user id, SUM("
+      }
+    },
+    {
+      "sourceKey": "sql-and-postgresql:2:9",
+      "similarity": 78.9,
+      "diffPreview": {
+        "orig": "Table: employees idnamesalarybonus 1Alice500005000 2Bob60000NULL 3Charlie700007000 SELECT name, GREATEST(salary, COALESCE(bonus, 0) + 10000)",
+        "roundTrip": "Table: employees id name salary bonus 1 Alice 50000 5000 2 Bob 60000 NULL 3 Charlie 70000 7000 SELECT name, GREATEST(salary, COALESCE(bonus,"
+      }
+    },
+    {
+      "sourceKey": "sql-and-postgresql:3:6",
+      "similarity": 90.1,
+      "diffPreview": {
+        "orig": "Table: availability date, is available (boolean) Find consecutive available date ranges: WITH available AS ( SELECT date, date - (ROW NUMBER",
+        "roundTrip": "Table: availability date, is available (boolean) Find consecutive available date ranges: WITH available AS ( SELECT date, date - (ROW NUMBER"
+      }
+    },
+    {
+      "sourceKey": "sql-and-postgresql:3:9",
+      "similarity": 90.5,
+      "diffPreview": {
+        "orig": "Table: sales product, quarter, revenue Using CASE with GROUP BY: SELECT product, SUM(CASE WHEN quarter = 'Q1' THEN revenue ELSE 0 END) AS q1",
+        "roundTrip": "Table: sales product, quarter, revenue Using CASE with GROUP BY: SELECT product, SUM(CASE WHEN quarter = 'Q1' THEN revenue ELSE 0 END) AS q1"
+      }
+    },
+    {
+      "sourceKey": "typescript:1:7",
+      "similarity": 96.3,
+      "diffPreview": {
+        "orig": "Built-in types that transform existing types: interface User { name: string; age: number; email: string; } type PartialUser = Partial<User ;",
+        "roundTrip": "Built-in types that transform existing types: interface User { name: string; age: number; email: string; } type PartialUser = Partial<User ;"
+      }
+    }
+  ],
+  "flaggedElements": [
+    {
+      "sourceKey": "api-design-authentication-and-web-security:1:3",
+      "elements": [
+        "<token>"
+      ]
+    },
+    {
+      "sourceKey": "api-design-authentication-and-web-security:2:1",
+      "elements": [
+        "<https:>"
+      ]
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:1:1",
+      "elements": [
+        "raw:<div"
+      ]
+    },
+    {
+      "sourceKey": "html-css-dom-and-browser-fundamentals:4:29",
+      "elements": [
+        "raw:<div"
+      ]
+    },
+    {
+      "sourceKey": "next-js-and-rendering-strategies:4:4",
+      "elements": [
+        "raw:<script"
+      ]
+    },
+    {
+      "sourceKey": "react:2:3",
+      "elements": [
+        "<component>"
+      ]
+    },
+    {
+      "sourceKey": "react:4:7",
+      "elements": [
+        "<select>"
+      ]
+    }
+  ],
+  "emptyAnswers": [],
+  "duplicates": [
+    {
+      "sourceKey": "node-js-express-and-backend-engineering:2:2",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "node-js-express-and-backend-engineering:2:3",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "node-js-express-and-backend-engineering:2:4",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "node-js-express-and-backend-engineering:2:5",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "node-js-express-and-backend-engineering:2:6",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "mongodb-and-mongoose:2:2",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "mongodb-and-mongoose:2:3",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "mongodb-and-mongoose:2:4",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "mongodb-and-mongoose:2:5",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "mongodb-and-mongoose:2:6",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "mongodb-and-mongoose:2:7",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "mongodb-and-mongoose:2:8",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "mongodb-and-mongoose:2:9",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "object-oriented-programming:2:2",
+      "question": "Output?"
+    },
+    {
+      "sourceKey": "object-oriented-programming:2:4",
+      "question": "Output?"
+    },
+    {
+      "sourceKey": "object-oriented-programming:2:6",
+      "question": "Output?"
+    },
+    {
+      "sourceKey": "object-oriented-programming:2:7",
+      "question": "Output?"
+    },
+    {
+      "sourceKey": "object-oriented-programming:2:8",
+      "question": "Output?"
+    },
+    {
+      "sourceKey": "object-oriented-programming:2:14",
+      "question": "Output?"
+    },
+    {
+      "sourceKey": "object-oriented-programming:2:16",
+      "question": "Output?"
+    },
+    {
+      "sourceKey": "object-oriented-programming:2:17",
+      "question": "Output?"
+    },
+    {
+      "sourceKey": "object-oriented-programming:2:26",
+      "question": "Kya hoga?"
+    },
+    {
+      "sourceKey": "object-oriented-programming:2:27",
+      "question": "Output?"
+    },
+    {
+      "sourceKey": "sql-and-postgresql:2:2",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "sql-and-postgresql:2:3",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "sql-and-postgresql:2:4",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "sql-and-postgresql:2:5",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "sql-and-postgresql:2:6",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "sql-and-postgresql:2:7",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "sql-and-postgresql:2:8",
+      "question": "What will be the output?"
+    },
+    {
+      "sourceKey": "sql-and-postgresql:2:9",
+      "question": "What will be the output?"
+    }
+  ],
+  "failures": [],
+  "samples": [
+    {
+      "sourceKey": "node-js-express-and-backend-engineering:1:2",
+      "question": "What is the difference between process.nextTick() and setImmediate()?",
+      "hook": "nextTick = \"do this NOW before anything else\". setImmediate = \"do this in the next loop iteration\".",
+      "answerMd": "**process.nextTick():** Fires immediately after the current operation completes, before the event loop continues. It's NOT part of the event loop phases. It starves I/O if used recursively. **setImmediate():** Fires in the check phase of the event loop, after the poll phase.\n\n```js\nconsole.log('1');\nprocess.nextTick(() => console.log('2'));\nsetImmediate(() => console.log('3'));\nconsole.log('4');\n// Output: 1, 4, 2, 3\n```\n\nUse process.nextTick() when you need to ensure a callback runs before the "
+    },
+    {
+      "sourceKey": "node-js-express-and-backend-engineering:1:3",
+      "question": "Explain middleware in Express. What is the execution order?",
+      "hook": "Middleware = assembly line. Each station does its job and passes to the next.",
+      "answerMd": "Middleware functions have access to req, res, and next. They can: - Execute code - Modify req and res objects - End the request-response cycle - Call next() to pass to the next middleware **Execution order:** Top to bottom, in the order they are defined.\n\n```js\napp.use(middleware1);\napp.use(middleware2);\napp.get('/route', middleware3, (req, res) => {\n  res.send('Response');\n});\n```\n\nFor GET /route: middleware1 → middleware2 → middleware3 → route handler If any middleware doesn't call next() and "
+    },
+    {
+      "sourceKey": "node-js-express-and-backend-engineering:1:5",
+      "question": "Explain CORS. Why do we need it and how to configure it in Express?",
+      "hook": "CORS = server telling browser \"yes, this website can call me\".",
+      "answerMd": "CORS (Cross-Origin Resource Sharing) is a browser security feature that restricts web pages from making requests to a different domain. **Why needed:** Prevents malicious websites from accessing your API without permission. **How it works:** 1. Browser sends a \"preflight\" OPTIONS request to check if allowed 2. Server responds with CORS headers 3. If allowed, browser sends the actual request\n\n```js\nconst cors = require('cors');\n\n// Allow all origins (development only)\napp.use(cors());\n\n// Allow s"
+    },
+    {
+      "sourceKey": "node-js-express-and-backend-engineering:1:7",
+      "question": "What is caching in backend? How do you implement it?",
+      "hook": "Cache = fast copy of slow data. Always think: when do I delete the copy?",
+      "answerMd": "Caching stores frequently accessed data in fast storage to reduce database load and improve response time. **Types:** - In-memory cache: Redis, Memcached (shared across servers) - Application cache: Node.js variables (single server only) - HTTP cache: Browser/CDN caching with Cache-Control headers - Database query cache: Store query results **Implementation with Redis:**\n\n```js\nconst redis = require('redis');\nvar client = redis.createClient();\n\napp.get('/users/:id', async (req, res) => {\nvar cac"
+    },
+    {
+      "sourceKey": "node-js-express-and-backend-engineering:1:8",
+      "question": "What is rate limiting? How do you implement it?",
+      "hook": "Rate limit = bouncer at the club. Only X people per hour.",
+      "answerMd": "Rate limiting controls how many requests a client can make in a time window. **Algorithms:** - Fixed window: Count requests per time window - Sliding window: More accurate, tracks across boundaries - Token bucket: Tokens added at fixed rate, each request consumes a token **Implementation:**\n\n```js\nconst rateLimit = require('express-rate-limit');\nvar limiter = rateLimit({\n  windowMs: 15 * 60 * 1000,\n  max: 100,\n  message: 'Too many requests, please try again later',\n  standardHeaders: true,\n  leg"
+    }
+  ]
+}

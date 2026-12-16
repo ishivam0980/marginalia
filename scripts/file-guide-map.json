@@ -1,0 +1,21 @@
+{
+  "ai-llms-genai.html": "ai-llms-and-generative-ai-for-developers",
+  "aws.html": "aws-for-developers",
+  "backend 1.html": "node-js-express-and-backend-engineering",
+  "backend2.html": "api-design-authentication-and-web-security",
+  "cn.html": "computer-networks",
+  "dbms.html": "dbms-theory",
+  "docker,cloud basics, cicd basics.html": "docker-cloud-basics-and-ci-cd",
+  "git.html": "git-and-github",
+  "hr.html": "behavioral-and-hr-round",
+  "html-css-dom-browser-fundamentals.html": "html-css-dom-and-browser-fundamentals",
+  "js.html": "javascript-core",
+  "microservices, messaging, distributed services.html": "microservices-messaging-and-distributed-systems-basics",
+  "mongodb.html": "mongodb-and-mongoose",
+  "nextjs and rendering strategies.html": "next-js-and-rendering-strategies",
+  "oops.html": "object-oriented-programming",
+  "os.html": "operating-systems",
+  "postgresql.html": "sql-and-postgresql",
+  "react.html": "react",
+  "typescript.html": "typescript"
+}
