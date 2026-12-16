@@ -58,7 +58,7 @@
     "@next/bundle-analyzer": "^16.5.2",
     "@tailwindcss/turbopack": "4.3.3",
     "cheerio": "^1.2.0",
-    "eslint": "^10",
+    "eslint": "^9.39.5",
     "eslint-config-next": "16.5.1",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
