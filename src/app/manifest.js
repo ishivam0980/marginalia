@@ -1,7 +1,7 @@
 export default function manifest() {
   return {
-    name: "Interview Guides Hub",
-    short_name: "Guides Hub",
+    name: "Marginalia",
+    short_name: "Marginalia",
     description: "Editorial-modern interview study guides",
     start_url: "/",
     scope: "/",

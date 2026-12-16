@@ -10,7 +10,7 @@ export async function generateMetadata({ searchParams }) {
   const params = await searchParams;
   const q = typeof params?.q === "string" ? params.q : "";
   return {
-    title: q ? `Search: ${q} | Interview Guides` : "Search | Interview Guides",
+    title: q ? `Search: ${q} | Marginalia` : "Search | Marginalia",
   };
 }
 

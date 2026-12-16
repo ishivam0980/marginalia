@@ -26,7 +26,7 @@ const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("theme");i
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
-  title: "Interview Guides Hub",
+  title: "Marginalia",
   description: "Editorial-modern full-stack interview study guides",
   manifest: "/manifest.webmanifest",
   icons: {
@@ -37,13 +37,13 @@ export const metadata = {
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
-    title: "Interview Guides Hub",
+    title: "Marginalia",
     description: "Editorial-modern full-stack interview study guides",
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: "Interview Guides Hub",
+    title: "Marginalia",
     description: "Editorial-modern full-stack interview study guides",
   },
 };

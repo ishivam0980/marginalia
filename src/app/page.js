@@ -28,7 +28,7 @@ export default async function Home() {
       <section className="grid items-end gap-10 lg:grid-cols-[1fr_0.45fr]">
         <div>
           <p className="text-accent font-mono mb-5 text-xs tracking-[0.2em] uppercase">
-            Interview preparation library
+            Marginalia
           </p>
           <h1 className="font-heading text-text max-w-4xl text-5xl leading-[0.95] font-semibold tracking-tight sm:text-6xl lg:text-[clamp(4rem,7vw,6rem)]">
             Study the craft.

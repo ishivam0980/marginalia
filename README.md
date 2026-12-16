@@ -1,4 +1,4 @@
-# Interview Guides Hub
+# Marginalia
 
 An editorial-modern interview study platform for full-stack roles, built with Next.js, MongoDB and Auth.js.
 

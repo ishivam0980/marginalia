@@ -10,7 +10,7 @@ import { buildPracticeSet } from "@/server/services/user/practice";
 export async function generateMetadata({ params }) {
   const { mode } = await params;
   const title = mode === "mock" ? "Mock Interview" : mode === "quiz" ? "Quiz" : "Flashcards";
-  return { title: `${title} Practice | Interview Guides` };
+  return { title: `${title} Practice | Marginalia` };
 }
 
 export default async function PracticeModePage({ params, searchParams }) {

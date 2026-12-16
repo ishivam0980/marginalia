@@ -5,7 +5,7 @@ import OfflineSavedGuides from "@/components/pwa/OfflineSavedGuides";
 import RetryButton from "@/components/pwa/RetryButton";
 
 export const metadata = {
-  title: "Offline | Interview Guides Hub",
+  title: "Offline | Marginalia",
   description: "Offline reading for saved interview guides.",
 };
 

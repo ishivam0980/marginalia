@@ -15,9 +15,9 @@ export default function Header({ user }) {
   return (
     <header className="bg-bg/95 border-border sticky top-0 z-40 border-b backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="shrink-0" aria-label="Interview Guides home">
+        <Link href="/" className="shrink-0" aria-label="Marginalia home">
           <span className="font-heading text-text text-lg font-semibold tracking-tight sm:text-xl">
-            Interview Guides
+            Marginalia
           </span>
         </Link>
 

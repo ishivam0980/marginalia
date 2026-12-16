@@ -34,7 +34,7 @@ export async function generateMetadata({ params }) {
   const section = guide.sections.find((item) => item.slug === sectionSlug);
   if (!section) notFound();
   return {
-    title: `${guide.title} — ${section.title} | Interview Guides`,
+    title: `${guide.title} — ${section.title} | Marginalia`,
     description: `${section.title} questions and answers from ${guide.title}.`,
   };
 }

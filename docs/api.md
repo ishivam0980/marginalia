@@ -1,4 +1,4 @@
-# Interview Guides Hub — Public Read-Only API
+# Marginalia — Public Read-Only API
 
 All endpoints run on the `nodejs` runtime, return JSON in `{ data, meta? }` on success or `{ error: { code, message, details? } }` on failure, and return `405 METHOD_NOT_ALLOWED` for non-GET methods.
 

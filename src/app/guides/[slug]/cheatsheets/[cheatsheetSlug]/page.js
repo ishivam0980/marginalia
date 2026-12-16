@@ -34,11 +34,11 @@ export async function generateMetadata({ params }) {
   try {
     const [guide, cheatsheet] = await Promise.all([getGuide(slug), getItem(slug, cheatsheetSlug)]);
     return {
-      title: `${cheatsheet.title} — ${guide.title} | Interview Guides`,
+      title: `${cheatsheet.title} — ${guide.title} | Marginalia`,
       description: `${cheatsheet.title} cheatsheet for ${guide.title}.`,
     };
   } catch {
-    return { title: "Cheatsheet | Interview Guides" };
+    return { title: "Cheatsheet | Marginalia" };
   }
 }
 

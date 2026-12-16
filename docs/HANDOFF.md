@@ -1,8 +1,8 @@
-# Interview Guides Hub — Project Handoff
+# Marginalia — Project Handoff
 
 ## 1. PROJECT SUMMARY
 
-**Interview Guides Hub** is a responsive Next.js App Router web application replacing 29 standalone HTML interview study guides across 6 topic groups (`JS and Frontend`, `Backend and Data`, `DevOps, Cloud and Tools`, `Core CS and System Design`, `Modern and Practice`, `Behavioral`) for full-stack roles (0–4 years experience).
+**Marginalia** is a responsive Next.js App Router web application replacing 29 standalone HTML interview study guides across 6 topic groups (`JS and Frontend`, `Backend and Data`, `DevOps, Cloud and Tools`, `Core CS and System Design`, `Modern and Practice`, `Behavioral`) for full-stack roles (0–4 years experience).
 
 - **Deployment target**: Vercel + MongoDB Atlas
 - **Installed Stack** (`package.json`):

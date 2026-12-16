@@ -36,7 +36,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const guide = await getGuide(slug);
   return {
-    title: `${guide.title} Cheatsheets | Interview Guides`,
+    title: `${guide.title} Cheatsheets | Marginalia`,
     description: `Scan cheatsheets for ${guide.title}.`,
   };
 }
