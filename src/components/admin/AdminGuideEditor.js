@@ -168,7 +168,14 @@ export default function AdminGuideEditor({ data }) {
   }
 
   async function createCheatsheet() {
-    const slug = cheatsheetTitle.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cheatsheet";
+    let slug = cheatsheetTitle.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cheatsheet";
+    let candidate = slug;
+    let counter = 1;
+    while (cheatsheets.some((item) => item.slug === candidate)) {
+      candidate = `${slug}-${counter}`;
+      counter += 1;
+    }
+    slug = candidate;
     const result = await cheatsheetAction({
       action: "create",
       guideId: guide.id,
