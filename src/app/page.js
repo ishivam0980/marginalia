@@ -48,10 +48,10 @@ export default async function Home() {
               Start reading
             </Link>
             <Link
-              href="/guides"
+              href="/practice"
               className="border-border bg-surface text-text hover:bg-surface-2 inline-flex h-12 items-center rounded-sm border px-5 text-base font-medium"
             >
-              Browse all guides
+              Practice modes
             </Link>
           </div>
         </div>
@@ -72,8 +72,12 @@ export default async function Home() {
           <p className="text-muted mt-1 text-xs sm:text-sm">Sections</p>
         </div>
         <div className="border-border border-t px-3 pt-4 sm:border-t-0 sm:px-5 sm:pt-0">
-          <p className="font-heading text-text text-3xl font-semibold">{totalCheatsheets}</p>
-          <p className="text-muted mt-1 text-xs sm:text-sm">Cheatsheets</p>
+          <p className="font-heading text-text text-3xl font-semibold">
+            {totalCheatsheets >= 2 ? totalCheatsheets : groups.length}
+          </p>
+          <p className="text-muted mt-1 text-xs sm:text-sm">
+            {totalCheatsheets >= 2 ? "Cheatsheets" : "Subjects"}
+          </p>
         </div>
       </div>
 
@@ -99,16 +103,6 @@ export default async function Home() {
             </div>
           ))}
         </div>
-        {comingSoon.length ? (
-          <div className="mt-5">
-            <p className="text-muted mb-3 text-xs uppercase tracking-widest">Coming soon</p>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {comingSoon.map((guide) => (
-                <GuideCard key={guide.slug} guide={{ ...guide, status: "draft", questionCount: 0, sectionCount: 0 }} compact />
-              ))}
-            </div>
-          </div>
-        ) : null}
       </section>
     </PageContainer>
   );

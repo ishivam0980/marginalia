@@ -33,6 +33,7 @@ async function main() {
           $set: {
             number: entry.number,
             slug: entry.slug,
+            title: entry.title,
             group: entry.group,
             order: entry.number,
             status: nextStatus,

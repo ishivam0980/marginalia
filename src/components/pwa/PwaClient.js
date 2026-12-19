@@ -40,7 +40,17 @@ export default function PwaClient({ user }) {
 
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
-    if (process.env.NODE_ENV !== "production") return;
+    if (process.env.NODE_ENV !== "production") {
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        registrations.forEach((registration) => registration.unregister());
+      });
+      if ("caches" in window) {
+        caches.keys().then((keys) => {
+          keys.filter((key) => key.startsWith("igh-")).forEach((key) => caches.delete(key));
+        });
+      }
+      return;
+    }
     navigator.serviceWorker.register("/sw.js").then((registration) => {
       if (registration.waiting) setWaitingWorker(registration.waiting);
       registration.addEventListener("updatefound", () => {

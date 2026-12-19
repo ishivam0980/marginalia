@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import PageContainer from "@/components/layout/PageContainer";
 import PageHeader from "@/components/layout/PageHeader";
+import Tabs from "@/components/ui/Tabs";
 import { EmptyState } from "@/components/ui/Supporting";
 import NoteRows from "@/components/user/NoteRows";
 import { listNotes } from "@/server/services/user/activity";
@@ -25,10 +26,19 @@ export default async function NotesPage({ searchParams }) {
   return (
     <PageContainer className="py-10 sm:py-14">
       <PageHeader
-        eyebrow="Personal notes"
+        eyebrow="Saved library"
         title="Notes"
         description="Keep context attached to the questions you are studying."
       />
+      <div className="mb-6">
+        <Tabs
+          value="notes"
+          items={[
+            { value: "bookmarks", label: "Bookmarks", href: "/bookmarks" },
+            { value: "notes", label: "Notes", href: "/notes" },
+          ]}
+        />
+      </div>
       <div className="mb-6 flex flex-wrap gap-2">
         <Link href="/notes" className={!guideSlug ? "bg-accent text-accent-contrast rounded-sm px-3 py-2 text-sm" : "border-border text-text rounded-sm border px-3 py-2 text-sm"}>
           All guides

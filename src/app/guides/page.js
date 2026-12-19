@@ -38,17 +38,9 @@ export default async function GuidesPage() {
           </section>
         ))}
         {comingSoon.length ? (
-          <section>
-            <h2 className="font-heading text-text mb-5 text-2xl font-semibold">Coming soon</h2>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {comingSoon.map((guide) => (
-                <GuideCard
-                  key={guide.slug}
-                  guide={{ ...guide, status: "draft", questionCount: 0, sectionCount: 0 }}
-                />
-              ))}
-            </div>
-          </section>
+          <p className="text-muted border-border border-t pt-6 text-sm">
+            {comingSoon.length} additional {comingSoon.length === 1 ? "guide is" : "guides are"} currently in draft.
+          </p>
         ) : null}
       </div>
     </PageContainer>

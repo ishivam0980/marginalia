@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, ChevronLeft, ChevronRight, Columns2, Printer, Link as LinkIcon } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Columns2, Printer, Link as LinkIcon } from "lucide-react";
 import Link from "next/link";
 import MarkdownRenderer from "@/components/reader/MarkdownRenderer";
 import Modal from "@/components/ui/Modal";
@@ -179,7 +179,7 @@ export default function CheatsheetReader({
               <Columns2 size={15} aria-hidden="true" /> Columns
             </button>
             <button type="button" onClick={copyLink} className="border-border text-muted hover:text-text flex h-10 w-10 items-center justify-center rounded-sm border" aria-label={copied ? "Link copied" : "Copy link"}>
-              {copied ? <span className="text-success text-xs">✓</span> : <LinkIcon size={15} aria-hidden="true" />}
+              {copied ? <Check size={15} className="text-success" aria-hidden="true" /> : <LinkIcon size={15} aria-hidden="true" />}
             </button>
             <button type="button" onClick={() => window.print()} className="border-border text-text flex h-10 items-center gap-1.5 rounded-sm border px-3 text-xs">
               <Printer size={15} aria-hidden="true" /> <span className="hidden sm:inline">Print</span>

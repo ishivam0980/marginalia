@@ -20,7 +20,7 @@ export function PopoverItem({ children, onClick, className }) {
   );
 }
 
-export function Popover({ label, icon, children, buttonClassName, align = "left" }) {
+export function Popover({ label, ariaLabel, icon, iconAlways = false, children, buttonClassName, align = "left" }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
 
@@ -46,13 +46,13 @@ export function Popover({ label, icon, children, buttonClassName, align = "left"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        aria-label={typeof label === "string" ? label : undefined}
+        aria-label={ariaLabel || (typeof label === "string" ? label : undefined)}
         className={cn(
           "border-border flex h-11 min-w-11 items-center gap-2 rounded-sm border px-3 text-sm",
           buttonClassName
         )}
       >
-        {icon ? <span className="inline-flex shrink-0 sm:hidden">{icon}</span> : null}
+        {icon ? <span className={cn("inline-flex shrink-0", !iconAlways && "sm:hidden")}>{icon}</span> : null}
         <span className="hidden sm:inline">{label}</span>
         <ChevronDown size={15} className={cn("transition-transform", open && "rotate-180")} aria-hidden="true" />
       </button>

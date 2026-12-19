@@ -1,3 +1,4 @@
+import { Star } from "lucide-react";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -56,7 +57,19 @@ export default async function StoriesPage({ searchParams }) {
                     <div className="mt-3 flex flex-wrap gap-2">
                       {names.slice(0, 3).map((name) => <span key={name} className="border-border bg-surface-2 text-muted rounded-full border px-2 py-1 text-xs">{name}</span>)}
                     </div>
-                    <p className="text-muted mt-4 text-xs">{"★".repeat(story.strength)}{"☆".repeat(5 - story.strength)} · {words} words · ~{Math.ceil(seconds / 60)} min</p>
+                    <div className="text-muted mt-4 flex items-center gap-2 text-xs">
+                      <span className="inline-flex items-center gap-0.5" aria-label={`Strength ${story.strength} of 5`}>
+                        {Array.from({ length: 5 }, (_, i) => (
+                          <Star
+                            key={i}
+                            size={12}
+                            className={i < story.strength ? "fill-accent text-accent" : "text-border"}
+                            aria-hidden="true"
+                          />
+                        ))}
+                      </span>
+                      <span>· {words} words · ~{Math.ceil(seconds / 60)} min</span>
+                    </div>
                   </Link>
                 </Card>
               );

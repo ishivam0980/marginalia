@@ -6,13 +6,25 @@ import { useTheme } from "./ThemeProvider";
 
 export default function ThemeSwitcher() {
   const { choice, setTheme, themes } = useTheme();
-  const current = choice === "system"
-    ? "System"
-    : themes.find((theme) => theme.id === choice)?.label || "Theme";
+  const activeTheme = themes.find((theme) => theme.id === choice);
+  const current = choice === "system" ? "System" : activeTheme?.label || "Theme";
 
   return (
     <Popover
-      label={`Theme: ${current}`}
+      label={current}
+      ariaLabel={`Theme: ${current}`}
+      iconAlways
+      icon={
+        activeTheme ? (
+          <span
+            aria-hidden="true"
+            className="border-border h-3.5 w-3.5 rounded-full border"
+            style={{ backgroundColor: activeTheme.swatch }}
+          />
+        ) : (
+          <MonitorCog size={15} aria-hidden="true" />
+        )
+      }
       buttonClassName="border-border bg-surface text-text hover:bg-surface-2"
       align="right"
     >

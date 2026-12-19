@@ -1,4 +1,4 @@
-const CACHE_VERSION = "igh-v1";
+const CACHE_VERSION = "igh-v2";
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const PAGE_CACHE = `${CACHE_VERSION}-pages`;
@@ -101,19 +101,20 @@ self.addEventListener("fetch", (event) => {
   }
   if (isPublicReadingRoute(url)) {
     if (personalizedMode) {
-      event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
+      event.respondWith(
+        fetch(request).catch(() => caches.match(request).then((cached) => cached || caches.match(OFFLINE_URL)))
+      );
       return;
     }
     event.respondWith(
-      caches.match(request).then((cached) => {
-        const network = fetch(request).then((response) => {
+      fetch(request)
+        .then((response) => {
           if (response.ok && !response.headers.get("cache-control")?.includes("no-store")) {
             caches.open(PAGE_CACHE).then((cache) => cache.put(request, response.clone()));
           }
           return response;
-        }).catch(() => cached || caches.match(OFFLINE_URL));
-        return cached || network;
-      })
+        })
+        .catch(() => caches.match(request).then((cached) => cached || caches.match(OFFLINE_URL)))
     );
   }
 });

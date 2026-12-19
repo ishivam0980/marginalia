@@ -22,16 +22,13 @@ export default function Header({ user }) {
         </Link>
 
         <nav aria-label="Primary navigation" className="ml-auto hidden items-center gap-1 lg:flex">
-          {NAV_ITEMS.filter((item) => ["Guides", "Cheatsheets"].includes(item.label)).map((item) => (
+          {NAV_ITEMS.filter((item) => ["Guides", "Cheatsheets", "Practice"].includes(item.label)).map((item) => (
             <Link
               key={item.href}
               href={item.href}
               className="text-muted hover:text-text hover:bg-surface-2 flex h-10 items-center rounded-sm px-3 text-sm font-medium"
             >
               {item.label}
-              {item.label === "Review" && user?.dueCount ? (
-                <span className="bg-accent text-accent-contrast ml-1.5 rounded-full px-1.5 py-0.5 text-[10px]">{user.dueCount}</span>
-              ) : null}
             </Link>
           ))}
           {user?.role === "admin" ? (
@@ -78,24 +75,24 @@ export default function Header({ user }) {
                 Review
                 {user.dueCount ? <span className="bg-accent text-accent-contrast rounded-full px-1.5 py-0.5 text-[10px]">{user.dueCount}</span> : null}
               </Link>
-              <Link href="/practice" role="menuitem" className="hover:bg-surface-2 text-text block w-full rounded-sm px-3 py-2.5 text-left text-sm">Practice</Link>
               <Link href="/plans" role="menuitem" className="hover:bg-surface-2 text-text block w-full rounded-sm px-3 py-2.5 text-left text-sm">Plans</Link>
-              <Link href="/insights" role="menuitem" className="hover:bg-surface-2 text-text block w-full rounded-sm px-3 py-2.5 text-left text-sm">Insights</Link>
               <Link href="/stories" role="menuitem" className="hover:bg-surface-2 text-text block w-full rounded-sm px-3 py-2.5 text-left text-sm">Stories</Link>
-              <Link
-                href="/bookmarks"
-                role="menuitem"
-                className="hover:bg-surface-2 text-text block w-full rounded-sm px-3 py-2.5 text-left text-sm"
-              >
-                Bookmarks
-              </Link>
-              <Link
-                href="/notes"
-                role="menuitem"
-                className="hover:bg-surface-2 text-text block w-full rounded-sm px-3 py-2.5 text-left text-sm"
-              >
-                Notes
-              </Link>
+              <div className="border-border my-1 border-t pt-1">
+                <Link
+                  href="/bookmarks"
+                  role="menuitem"
+                  className="hover:bg-surface-2 text-text block w-full rounded-sm px-3 py-2.5 text-left text-sm"
+                >
+                  Bookmarks
+                </Link>
+                <Link
+                  href="/notes"
+                  role="menuitem"
+                  className="hover:bg-surface-2 text-text block w-full rounded-sm px-3 py-2.5 text-left text-sm"
+                >
+                  Notes
+                </Link>
+              </div>
               {user.role === "admin" ? (
                 <Link
                   href="/admin"

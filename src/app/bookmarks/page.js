@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import PageContainer from "@/components/layout/PageContainer";
 import PageHeader from "@/components/layout/PageHeader";
+import Tabs from "@/components/ui/Tabs";
 import { EmptyState } from "@/components/ui/Supporting";
 import BookmarkRows from "@/components/user/BookmarkRows";
 import { listBookmarks } from "@/server/services/user/activity";
@@ -15,7 +16,16 @@ export default async function BookmarksPage() {
   const groups = await listBookmarks(session.user.id);
   return (
     <PageContainer className="py-10 sm:py-14">
-      <PageHeader eyebrow="Saved for later" title="Bookmarks" description="Questions you marked for another pass." />
+      <PageHeader eyebrow="Saved library" title="Bookmarks" description="Questions you marked for another pass." />
+      <div className="mb-6">
+        <Tabs
+          value="bookmarks"
+          items={[
+            { value: "bookmarks", label: "Bookmarks", href: "/bookmarks" },
+            { value: "notes", label: "Notes", href: "/notes" },
+          ]}
+        />
+      </div>
       {groups.length ? (
         <BookmarkRows groups={groups} />
       ) : (

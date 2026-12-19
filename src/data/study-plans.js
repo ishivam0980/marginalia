@@ -9,7 +9,7 @@ export const STUDY_PLANS = [
       { title: "Backend fundamentals", items: [{ type: "read", guideSlug: "node-js-express-and-backend-engineering" }, { type: "practice", mode: "flashcards", guideSlug: "node-js-express-and-backend-engineering", count: 10 }] },
       { title: "Databases", items: [{ type: "read", guideSlug: "dbms-theory" }, { type: "read", guideSlug: "sql-and-postgresql" }] },
       { title: "System design", items: [{ type: "read", guideSlug: "microservices-messaging-and-distributed-systems-basics" }, { type: "practice", mode: "mock", guideSlug: "microservices-messaging-and-distributed-systems-basics", count: 5 }] },
-      { title: "Behavioral stories", items: [{ type: "read", guideSlug: "behavioral-and-hr-round" }, { type: "practice", mode: "quiz", guideSlug: "behavioral-and-hrr-round", count: 10 }] },
+      { title: "Behavioral stories", items: [{ type: "read", guideSlug: "behavioral-and-hr-round" }, { type: "practice", mode: "quiz", guideSlug: "behavioral-and-hr-round", count: 10 }] },
       { title: "Revision", items: [{ type: "review", count: 20 }, { type: "cheatsheet", guideSlug: "javascript-core" }] },
       { title: "Mock and final review", items: [{ type: "practice", mode: "mock", guideSlug: "javascript-core", count: 10 }, { type: "review", count: 15 }] },
     ],

@@ -23,7 +23,7 @@ export default async function StoryCoveragePage() {
 
   return (
     <PageContainer className="py-10 sm:py-14">
-      <PageHeader eyebrow="Leadership coverage" title="Story coverage" description="Use varied examples across the 16 principles." actions={<ProgressRing value={Math.round((covered / 16) * 100)} size={76} />} />
+      <PageHeader eyebrow="Behavioral coverage" title="Story coverage" description="Use varied examples across core behavioral and leadership themes." actions={<ProgressRing value={Math.round((covered / 16) * 100)} size={76} />} />
       {uncovered ? (
         <Card className="mb-6">
           <p className="text-muted text-xs uppercase tracking-widest">Recommendation</p>

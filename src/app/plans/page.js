@@ -1,3 +1,4 @@
+import { Check, Circle } from "lucide-react";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -35,9 +36,13 @@ export default async function PlansPage() {
               {progress.today ? (
                 <div className="mt-4 space-y-2">
                   {progress.today.items.map((item, index) => (
-                    <p key={index} className="text-muted text-sm">
-                      <span className={item.complete ? "text-success" : "text-warning"}>{item.complete ? "✓ " : "○ "}</span>
-                      {item.type}{item.guideSlug ? ` · ${item.guideSlug}` : ""}
+                    <p key={index} className="text-muted flex items-center gap-2 text-sm">
+                      {item.complete ? (
+                        <Check size={14} className="text-success shrink-0" aria-hidden="true" />
+                      ) : (
+                        <Circle size={12} className="text-warning shrink-0" aria-hidden="true" />
+                      )}
+                      <span>{item.type}{item.guideSlug ? ` · ${item.guideSlug}` : ""}</span>
                     </p>
                   ))}
                 </div>
