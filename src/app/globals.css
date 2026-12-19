@@ -143,6 +143,14 @@ pre {
 .prose-guide h2 { font-size: 2rem; }
 .prose-guide h3 { font-size: 1.5rem; }
 .prose-guide h4 { font-size: 1.25rem; }
+@media (max-width: 639px) {
+  .prose-guide { font-size: 0.95rem; line-height: 1.72; }
+  .prose-guide h1 { font-size: 1.625rem; }
+  .prose-guide h2 { font-size: 1.375rem; }
+  .prose-guide h3 { font-size: 1.15rem; }
+  .prose-guide h4 { font-size: 1.05rem; }
+  .prose-guide pre { padding: 0.75rem; font-size: 0.825rem; }
+}
 .prose-guide p { margin: 1rem 0; }
 .prose-guide ul,
 .prose-guide ol { margin: 1rem 0; padding-left: 1.5rem; }

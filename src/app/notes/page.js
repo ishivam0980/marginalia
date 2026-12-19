@@ -24,13 +24,13 @@ export default async function NotesPage({ searchParams }) {
   const guides = content.groups.flatMap((group) => group.guides);
 
   return (
-    <PageContainer className="py-10 sm:py-14">
+    <PageContainer className="py-6 sm:py-14">
       <PageHeader
         eyebrow="Saved library"
         title="Notes"
         description="Keep context attached to the questions you are studying."
       />
-      <div className="mb-6">
+      <div className="mb-4 sm:mb-6">
         <Tabs
           value="notes"
           items={[
@@ -39,12 +39,12 @@ export default async function NotesPage({ searchParams }) {
           ]}
         />
       </div>
-      <div className="mb-6 flex flex-wrap gap-2">
-        <Link href="/notes" className={!guideSlug ? "bg-accent text-accent-contrast rounded-sm px-3 py-2 text-sm" : "border-border text-text rounded-sm border px-3 py-2 text-sm"}>
+      <div className="mb-5 flex gap-2 overflow-x-auto pb-2 sm:mb-6 sm:flex-wrap sm:overflow-visible sm:pb-0">
+        <Link href="/notes" className={!guideSlug ? "bg-accent text-accent-contrast shrink-0 rounded-sm px-3 py-2 text-xs sm:text-sm" : "border-border text-text shrink-0 rounded-sm border px-3 py-2 text-xs sm:text-sm"}>
           All guides
         </Link>
         {guides.map((guide) => (
-          <Link key={guide.slug} href={`/notes?guide=${guide.slug}`} className={guideSlug === guide.slug ? "bg-accent text-accent-contrast rounded-sm px-3 py-2 text-sm" : "border-border text-text rounded-sm border px-3 py-2 text-sm"}>
+          <Link key={guide.slug} href={`/notes?guide=${guide.slug}`} className={guideSlug === guide.slug ? "bg-accent text-accent-contrast shrink-0 rounded-sm px-3 py-2 text-xs sm:text-sm" : "border-border text-text shrink-0 rounded-sm border px-3 py-2 text-xs sm:text-sm"}>
             {guide.title}
           </Link>
         ))}

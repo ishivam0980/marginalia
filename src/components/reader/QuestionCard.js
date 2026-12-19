@@ -149,13 +149,76 @@ export default function QuestionCard({
       className="border-border bg-surface scroll-mt-28 rounded-md border transition-[border-color,box-shadow] duration-200"
       aria-label={`Question ${index}: ${question.question}`}
     >
-      <div className="flex gap-3 px-4 py-5 sm:px-6">
-        <span className="text-muted font-mono shrink-0 text-xs leading-6">
-          {String(index).padStart(2, "0")}
-        </span>
+      <div className="flex flex-col gap-2.5 px-4 py-4 sm:flex-row sm:gap-3 sm:px-6 sm:py-5">
+        <div className="flex items-center justify-between gap-2 sm:block sm:shrink-0">
+          <div className="flex items-center gap-2">
+            <span className="text-muted font-mono text-xs leading-6">
+              {String(index).padStart(2, "0")}
+            </span>
+            {signedIn ? (
+              <span className="inline-flex items-center gap-1.5 sm:hidden">
+                {optimisticState.status ? (
+                  <span
+                    aria-label={optimisticState.status}
+                    className={cn(
+                      "h-2 w-2 rounded-full",
+                      optimisticState.status === "learning" && "bg-warning",
+                      optimisticState.status === "confident" && "bg-success",
+                      optimisticState.status === "revisit" && "bg-danger"
+                    )}
+                  />
+                ) : (
+                  <span aria-label="Not seen" className="border-border h-2 w-2 rounded-full border" />
+                )}
+                {optimisticState.bookmarked ? (
+                  <Bookmark size={12} className="text-accent" fill="currentColor" aria-label="Bookmarked" />
+                ) : null}
+              </span>
+            ) : null}
+          </div>
+          <div className="flex items-center gap-0.5 sm:hidden">
+            {signedIn ? (
+              <button
+                type="button"
+                onClick={toggleBookmark}
+                className={cn(
+                  "flex h-9 w-9 items-center justify-center rounded-sm",
+                  optimisticState.bookmarked ? "text-accent" : "text-muted hover:text-text"
+                )}
+                aria-label={optimisticState.bookmarked ? "Remove bookmark" : "Bookmark question"}
+              >
+                <Bookmark size={15} fill={optimisticState.bookmarked ? "currentColor" : "none"} aria-hidden="true" />
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={copyLink}
+              className="text-muted hover:text-text flex h-9 w-9 items-center justify-center rounded-sm"
+              aria-label={copied ? "Question link copied" : "Copy question link"}
+              title={copied ? "Copied" : "Copy link"}
+            >
+              {copied ? <span className="text-success text-xs">✓</span> : <Copy size={15} aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              onClick={onToggle}
+              aria-expanded={effectiveOpen}
+              aria-controls={`answer-${question.id}`}
+              aria-label={effectiveOpen ? "Hide answer" : "Show answer"}
+              className="text-text hover:bg-surface-2 flex h-9 items-center gap-1 rounded-sm px-2 text-xs font-medium"
+            >
+              <span>{effectiveOpen ? "Hide" : "Answer"}</span>
+              <ChevronDown
+                size={15}
+                className={cn("transition-transform duration-200", effectiveOpen && "rotate-180")}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+        </div>
         <div className="min-w-0 flex-1">
           {signedIn ? (
-            <div className="mb-2 flex items-center gap-2">
+            <div className="mb-2 hidden items-center gap-2 sm:flex">
               {optimisticState.status ? (
                 <span
                   aria-label={optimisticState.status}
@@ -194,7 +257,7 @@ export default function QuestionCard({
             ))}
           </div>
         </div>
-        <div className="flex shrink-0 items-start gap-1">
+        <div className="hidden shrink-0 items-start gap-1 sm:flex">
           {signedIn ? (
             <button
               type="button"
@@ -242,7 +305,7 @@ export default function QuestionCard({
         )}
       >
         <div className="overflow-hidden">
-          <div className="border-border border-t px-4 py-6 sm:px-16">
+          <div className="border-border border-t px-4 py-4 sm:px-16 sm:py-6">
             <MarkdownRenderer>{question.answerMd || ""}</MarkdownRenderer>
             {question.hook ? (
               <aside className="border-warning bg-warning/10 mt-6 flex gap-3 rounded-md border-l-4 p-4">
@@ -293,7 +356,7 @@ export default function QuestionCard({
                     type="button"
                     onClick={toggleBookmark}
                     className={cn(
-                      "border-border ml-auto h-10 rounded-sm border px-3 text-xs",
+                      "border-border h-10 rounded-sm border px-3 text-xs sm:ml-auto",
                       optimisticState.bookmarked ? "text-accent" : "text-text"
                     )}
                   >

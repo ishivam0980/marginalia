@@ -66,7 +66,7 @@ export default async function DashboardPage({ searchParams }) {
         : insights.weakestGuides;
 
   return (
-    <PageContainer className="py-10 sm:py-14">
+    <PageContainer className="py-6 sm:py-14">
       <PageHeader
         eyebrow="Study dashboard"
         title={`Good to see you, ${firstName}`}
@@ -179,40 +179,40 @@ export default async function DashboardPage({ searchParams }) {
         </Card>
       ) : null}
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="flex min-h-44 items-center justify-between">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        <Card className="flex min-h-0 flex-col justify-between gap-2 p-3.5 sm:flex-row sm:items-center sm:p-5 lg:min-h-44">
           <div>
-            <p className="text-muted text-xs uppercase tracking-widest">Confident</p>
-            <p className="font-heading text-text mt-2 text-2xl font-semibold">{total.confident}</p>
-            <p className="text-muted mt-1 text-xs">of {total.total} questions</p>
+            <p className="text-muted text-[11px] uppercase tracking-widest sm:text-xs">Confident</p>
+            <p className="font-heading text-text mt-1.5 text-2xl font-semibold sm:mt-2">{total.confident}</p>
+            <p className="text-muted mt-0.5 text-xs">of {total.total}</p>
           </div>
-          <ProgressRing value={total.confidentPercent} size={72} />
+          <ProgressRing value={total.confidentPercent} size={56} />
         </Card>
-        <Card className="min-h-44">
-          <p className="text-muted text-xs uppercase tracking-widest">Streak</p>
-          <p className="font-heading text-text mt-4 text-5xl font-semibold">{streak.current}</p>
-          <p className="text-muted mt-2 text-sm">days</p>
-          <p className="text-muted mt-3 text-xs">Longest: {streak.longest} days</p>
+        <Card className="min-h-0 p-3.5 sm:min-h-44 sm:p-5">
+          <p className="text-muted text-[11px] uppercase tracking-widest sm:text-xs">Streak</p>
+          <p className="font-heading text-text mt-2 text-3xl font-semibold sm:mt-4 sm:text-5xl">{streak.current}</p>
+          <p className="text-muted mt-1 text-xs sm:mt-2 sm:text-sm">{streak.current === 1 ? "day" : "days"}</p>
+          <p className="text-muted mt-1.5 text-xs sm:mt-3">Longest: {streak.longest} {streak.longest === 1 ? "day" : "days"}</p>
         </Card>
-        <Card className="min-h-44">
-          <p className="text-muted text-xs uppercase tracking-widest">Status counts</p>
-          <div className="mt-5 space-y-3 text-sm">
+        <Card className="min-h-0 p-3.5 sm:min-h-44 sm:p-5">
+          <p className="text-muted text-[11px] uppercase tracking-widest sm:text-xs">Status counts</p>
+          <div className="mt-3 space-y-1.5 text-xs sm:mt-5 sm:space-y-3 sm:text-sm">
             <div className="flex justify-between"><span className="text-muted">Learning</span><strong>{total.learning}</strong></div>
             <div className="flex justify-between"><span className="text-muted">Confident</span><strong>{total.confident}</strong></div>
             <div className="flex justify-between"><span className="text-muted">Revisit</span><strong>{total.revisit}</strong></div>
           </div>
         </Card>
         <Link href="/review">
-          <Card className="min-h-44">
-            <p className="text-muted text-xs uppercase tracking-widest">Revision</p>
-            <div className="mt-3 flex items-end justify-between">
+          <Card className="h-full min-h-0 p-3.5 sm:min-h-44 sm:p-5">
+            <p className="text-muted text-[11px] uppercase tracking-widest sm:text-xs">Revision</p>
+            <div className="mt-2 flex items-end justify-between sm:mt-3">
               <div>
-                <p className="font-heading text-text text-4xl font-semibold">{reviewStats.overdue + reviewStats.dueToday}</p>
-                <p className="text-muted mt-1 text-xs">due today</p>
+                <p className="font-heading text-text text-3xl font-semibold sm:text-4xl">{reviewStats.overdue + reviewStats.dueToday}</p>
+                <p className="text-muted mt-0.5 text-xs">due today</p>
               </div>
-              <ProgressRing value={reviewStats.goalProgress} size={56} />
+              <ProgressRing value={reviewStats.goalProgress} size={48} />
             </div>
-            <p className="text-accent mt-3 text-sm font-medium">Review now · {total.revisit} revisit</p>
+            <p className="text-accent mt-2 text-xs font-medium sm:mt-3 sm:text-sm">Review now · {total.revisit} revisit</p>
           </Card>
         </Link>
       </section>

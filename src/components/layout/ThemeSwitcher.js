@@ -18,7 +18,7 @@ export default function ThemeSwitcher() {
         activeTheme ? (
           <span
             aria-hidden="true"
-            className="border-border h-3.5 w-3.5 rounded-full border"
+            className="ring-text/35 h-3.5 w-3.5 rounded-full ring-1"
             style={{ backgroundColor: activeTheme.swatch }}
           />
         ) : (

@@ -116,7 +116,7 @@ export default function SectionReader({
 
   return (
     <div>
-      <div className="border-border bg-bg/95 sticky top-16 z-30 border-b backdrop-blur">
+      <div className="border-border bg-bg border-b md:sticky md:top-16 md:z-30">
         <PageContainer>
           <Tabs
             activeValue={activeTab}
@@ -150,36 +150,36 @@ export default function SectionReader({
         </PageContainer>
       </div>
 
-      <PageContainer className="py-8 sm:py-10">
-        <div className="border-border mb-6 flex flex-wrap items-center gap-2 border-b pb-5">
+      <PageContainer className="py-5 sm:py-10">
+        <div className="border-border mb-5 flex flex-wrap items-center gap-2 border-b pb-4 sm:mb-6 sm:pb-5">
           <button
             type="button"
             onClick={() => {
               setAllOpen((value) => (value === true ? false : true));
               setOverrides({});
             }}
-            className="border-border bg-surface text-text hover:bg-surface-2 h-11 rounded-sm border px-4 text-sm font-medium"
+            className="border-border bg-surface text-text hover:bg-surface-2 h-10 rounded-sm border px-3 text-xs font-medium sm:h-11 sm:px-4 sm:text-sm"
           >
             {allOpen === true ? "Hide all" : "Show all"}
           </button>
           <details className="relative">
-            <summary className="border-border bg-surface text-text flex h-11 cursor-pointer items-center rounded-sm border px-3 text-xs">Practice</summary>
+            <summary className="border-border bg-surface text-text flex h-10 cursor-pointer items-center rounded-sm border px-3 text-xs sm:h-11">Practice</summary>
             <div className="bg-surface border-border absolute left-0 z-20 mt-1 min-w-36 rounded-sm border p-1 shadow">
               {["flashcards", "quiz", "mock"].map((mode) => (
                 <Link key={mode} href={`/practice/${mode}?start=1&count=10&guide=${guide.slug}${section?.slug ? `&section=${section.slug}` : ""}`} className="hover:bg-surface-2 text-text block rounded-sm px-3 py-2 text-xs capitalize">{mode === "mock" ? "Mock interview" : mode}</Link>
               ))}
             </div>
           </details>
-          <span className="text-muted px-1 text-sm">
+          <span className="text-muted px-1 text-xs sm:text-sm">
             {visibleQuestions.length} {visibleQuestions.length === 1 ? "question" : "questions"}
           </span>
           {difficulties.length > 0 ? (
-            <label className="text-muted ml-auto flex h-11 items-center gap-2 text-sm">
-              <ListFilter size={16} aria-hidden="true" />
+            <label className="text-muted flex h-10 items-center gap-1.5 text-xs sm:ml-auto sm:h-11 sm:gap-2 sm:text-sm">
+              <ListFilter size={15} aria-hidden="true" />
               <select
                 value={difficulty}
                 onChange={(event) => setDifficulty(event.target.value)}
-                className="border-border bg-surface text-text h-11 rounded-sm border px-3 text-sm"
+                className="border-border bg-surface text-text h-10 rounded-sm border px-2.5 text-xs sm:h-11 sm:px-3 sm:text-sm"
                 aria-label="Filter questions by difficulty"
               >
                 <option value="all">All levels</option>
@@ -190,11 +190,11 @@ export default function SectionReader({
             </label>
           ) : null}
           {signedIn ? (
-            <label className="text-muted flex h-11 items-center">
+            <label className="text-muted flex h-10 items-center sm:h-11">
               <select
                 value={statusFilter}
                 onChange={(event) => setStatusFilter(event.target.value)}
-                className="border-border bg-surface text-text h-11 rounded-sm border px-3 text-sm"
+                className="border-border bg-surface text-text h-10 rounded-sm border px-2.5 text-xs sm:h-11 sm:px-3 sm:text-sm"
                 aria-label="Filter questions by status"
               >
                 <option value="all">All statuses</option>
@@ -210,7 +210,7 @@ export default function SectionReader({
           <button
             type="button"
             onClick={() => setShortcutsOpen(true)}
-            className="border-border bg-surface text-muted hover:text-text flex h-11 w-11 items-center justify-center rounded-sm border"
+            className="border-border bg-surface text-muted hover:text-text hidden h-11 w-11 items-center justify-center rounded-sm border md:flex"
             aria-label="View keyboard shortcuts"
           >
             <CircleHelp size={17} aria-hidden="true" />

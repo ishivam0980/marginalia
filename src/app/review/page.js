@@ -60,30 +60,30 @@ export default async function ReviewPage({ searchParams }) {
   }));
 
   return (
-    <PageContainer className="py-10 sm:py-14">
+    <PageContainer className="py-6 sm:py-14">
       <PageHeader
         eyebrow="Spaced repetition"
         title="Daily review"
         description="Return at the right time, remember longer."
       />
-      <section className="mb-6 grid gap-4 sm:grid-cols-3">
-        <Card className="flex min-h-32 items-center justify-between">
+      <section className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        <Card className="flex min-h-0 items-center justify-between p-3.5 sm:min-h-32 sm:p-5">
           <div>
-            <p className="text-muted text-xs uppercase tracking-widest">Due</p>
-            <p className="font-heading text-text mt-2 text-4xl font-semibold">{stats.overdue + stats.dueToday}</p>
+            <p className="text-muted text-[11px] uppercase tracking-widest sm:text-xs">Due</p>
+            <p className="font-heading text-text mt-1.5 text-3xl font-semibold sm:mt-2 sm:text-4xl">{stats.overdue + stats.dueToday}</p>
           </div>
         </Card>
-        <Card className="flex min-h-32 items-center justify-between">
-          <div>
-            <p className="text-muted text-xs uppercase tracking-widest">Daily goal</p>
-            <p className="font-heading text-text mt-2 text-2xl font-semibold">{stats.reviewedToday}/{stats.dailyGoal}</p>
-          </div>
-          <ProgressRing value={stats.goalProgress} size={64} />
+        <Card className="min-h-0 p-3.5 sm:min-h-32 sm:p-5">
+          <p className="text-muted text-[11px] uppercase tracking-widest sm:text-xs">Up next</p>
+          <p className="font-heading text-text mt-1.5 text-3xl font-semibold sm:mt-3 sm:text-2xl">{stats.dueTomorrow}</p>
+          <p className="text-muted mt-0.5 text-xs">due tomorrow</p>
         </Card>
-        <Card className="min-h-32">
-          <p className="text-muted text-xs uppercase tracking-widest">Up next</p>
-          <p className="font-heading text-text mt-3 text-2xl font-semibold">{stats.dueTomorrow}</p>
-          <p className="text-muted mt-1 text-xs">due tomorrow</p>
+        <Card className="col-span-2 flex min-h-0 items-center justify-between p-3.5 sm:col-span-1 sm:min-h-32 sm:p-5">
+          <div>
+            <p className="text-muted text-[11px] uppercase tracking-widest sm:text-xs">Daily goal</p>
+            <p className="font-heading text-text mt-1.5 text-2xl font-semibold sm:mt-2">{stats.reviewedToday}/{stats.dailyGoal}</p>
+          </div>
+          <ProgressRing value={stats.goalProgress} size={56} />
         </Card>
       </section>
       <ReviewPageClient

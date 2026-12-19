@@ -121,7 +121,7 @@ export default function PwaClient({ user }) {
         </button>
       ) : null}
       {installEvent && !installDismissed && window.matchMedia("(display-mode: standalone)").matches === false ? (
-        <div className="bg-surface border-border text-text fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom)+0.5rem)] z-[85] flex items-center gap-1 rounded-sm border p-1 shadow-sm lg:bottom-4">
+        <div className="bg-surface border-border text-text fixed right-4 bottom-4 z-[85] hidden items-center gap-1 rounded-sm border p-1 shadow-sm lg:flex">
           <button type="button" onClick={installApp} className="hover:bg-surface-2 h-8 rounded-sm px-3 text-xs font-medium">
             Install app
           </button>

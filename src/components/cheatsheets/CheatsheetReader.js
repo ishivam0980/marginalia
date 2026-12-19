@@ -130,7 +130,7 @@ export default function CheatsheetReader({
 
   return (
     <div className="cheatsheet-page">
-      <div className="bg-bg sticky top-16 z-30">
+      <div className="bg-bg lg:sticky lg:top-16 lg:z-30">
         {sections.length ? (
           <div className="border-border border-b">
             <PageContainer>
@@ -181,10 +181,10 @@ export default function CheatsheetReader({
             <button type="button" onClick={copyLink} className="border-border text-muted hover:text-text flex h-10 w-10 items-center justify-center rounded-sm border" aria-label={copied ? "Link copied" : "Copy link"}>
               {copied ? <Check size={15} className="text-success" aria-hidden="true" /> : <LinkIcon size={15} aria-hidden="true" />}
             </button>
-            <button type="button" onClick={() => window.print()} className="border-border text-text flex h-10 items-center gap-1.5 rounded-sm border px-3 text-xs">
-              <Printer size={15} aria-hidden="true" /> <span className="hidden sm:inline">Print</span>
+            <button type="button" onClick={() => window.print()} className="border-border text-text hidden h-10 items-center gap-1.5 rounded-sm border px-3 text-xs md:flex">
+              <Printer size={15} aria-hidden="true" /> <span>Print</span>
             </button>
-            <button type="button" onClick={() => setShortcutsOpen(true)} className="border-border text-muted flex h-10 w-10 items-center justify-center rounded-sm border" aria-label="Cheatsheet shortcuts">?</button>
+            <button type="button" onClick={() => setShortcutsOpen(true)} className="border-border text-muted hidden h-10 w-10 items-center justify-center rounded-sm border md:flex" aria-label="Cheatsheet shortcuts">?</button>
           </div>
         </div>
       </div>
@@ -199,7 +199,7 @@ export default function CheatsheetReader({
         </div>
       ) : null}
 
-      <div className={cn("mx-auto grid max-w-[1200px] gap-8 px-4 py-10 sm:px-6 lg:px-8", headings.length > 0 && "lg:grid-cols-[220px_minmax(0,1fr)]")}>
+      <div className={cn("mx-auto grid max-w-[1200px] gap-6 px-4 py-5 sm:gap-8 sm:px-6 sm:py-10 lg:px-8", headings.length > 0 && "lg:grid-cols-[220px_minmax(0,1fr)]")}>
         {headings.length > 0 ? (
           <aside className="cheatsheet-toc hidden lg:block">
             <div className="border-border sticky top-44 rounded-md border p-4">
@@ -224,14 +224,14 @@ export default function CheatsheetReader({
         ) : null}
 
         <article className="min-w-0">
-          <header className="cheatsheet-print-header border-border mb-8 border-b pb-7">
+          <header className="cheatsheet-print-header border-border mb-5 border-b pb-5 sm:mb-8 sm:pb-7">
             <p className="cheatsheet-print-guide text-accent hidden">{guide.title}</p>
-            <div className="text-muted mb-3 flex flex-wrap items-center gap-2 text-xs">
+            <div className="text-muted mb-2 flex flex-wrap items-center gap-2 text-xs sm:mb-3">
               <Link href={`/guides/${guide.slug}`} className="hover:text-text">{guide.title}</Link>
               <span>/</span>
               <span>Cheatsheets</span>
             </div>
-            <h1 className="font-heading text-text text-4xl font-semibold tracking-tight sm:text-5xl">{cheatsheet.title}</h1>
+            <h1 className="font-heading text-text text-2xl leading-tight font-semibold tracking-tight sm:text-5xl">{cheatsheet.title}</h1>
             {cheatsheet.tags?.length ? (
               <div className="mt-4 flex flex-wrap gap-2">
                 {cheatsheet.tags.map((tag) => (

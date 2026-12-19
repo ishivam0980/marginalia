@@ -43,8 +43,8 @@ export default function PracticeSetup({
   }
 
   return (
-    <Card hover={false}>
-      <div className="grid gap-5 md:grid-cols-2">
+    <Card hover={false} className="p-4 sm:p-5">
+      <div className="grid gap-4 md:grid-cols-2 md:gap-5">
         <label className="text-text text-sm">
           Guide
           <Select className="mt-2" value={guide} onChange={(event) => setGuide(event.target.value)}>
