@@ -120,67 +120,76 @@ export default function CheatsheetReader({
 
 
   const updated = cheatsheet.updatedAt
-    ? new Date(cheatsheet.updatedAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })
+    ? new Date(cheatsheet.updatedAt).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      })
     : "";
 
   return (
     <div className="cheatsheet-page">
-      {sections.length ? (
-        <div className="border-border bg-bg/95 sticky top-16 z-30 border-b backdrop-blur">
-          <PageContainer>
-            <Tabs
-              items={[
-                ...sections.map((item) => ({
-                  value: item.slug,
-                  href: `/guides/${guide.slug}/${item.slug}`,
-                  label: `${item.title} · ${item.questionCount}`,
-                })),
-                {
-                  value: "cheatsheets",
-                  href: `/guides/${guide.slug}/cheatsheets`,
-                  label: (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Columns2 size={14} aria-hidden="true" />
-                      Cheatsheets
-                    </span>
-                  ),
-                },
-              ]}
-              value="cheatsheets"
-            />
-          </PageContainer>
-        </div>
-      ) : null}
-      <div className={cn("border-border cheatsheet-toolbar bg-bg/95 z-30 border-b backdrop-blur sticky", sections.length ? "top-28" : "top-16")}>
-        <div className="mx-auto flex min-h-14 max-w-[1200px] items-center gap-2 px-4 sm:px-6 lg:px-8">
-          <nav aria-label="Breadcrumb" className="text-muted hidden min-w-0 flex-1 items-center gap-2 text-xs sm:flex">
-            <Link href="/guides" className="hover:text-text">Guides</Link>
-            <ChevronRight size={12} aria-hidden="true" />
-            <Link href={`/guides/${guide.slug}`} className="hover:text-text truncate">{guide.title}</Link>
-            <ChevronRight size={12} aria-hidden="true" />
-            <span className="text-text truncate">Cheatsheets</span>
-          </nav>
-          <button type="button" onClick={() => setTocOpen((value) => !value)} className="border-border text-text flex h-10 items-center gap-1 rounded-sm border px-3 text-xs lg:hidden">
-            On this page <ChevronDown size={14} className={tocOpen ? "rotate-180" : ""} />
-          </button>
-          <select value={density} onChange={(event) => setCheatsheetDensity(event.target.value)} className="border-border bg-surface text-text h-10 rounded-sm border px-2 text-xs" aria-label="Text density">
-            <option value="comfortable">Comfortable</option>
-            <option value="compact">Compact</option>
-          </select>
-          <button type="button" onClick={toggleColumns} className={cn("hidden h-10 items-center gap-1 rounded-sm border px-3 text-xs md:flex", columns ? "border-accent bg-accent text-accent-contrast" : "border-border bg-surface text-text")} aria-pressed={columns}>
-            <Columns2 size={15} aria-hidden="true" /> Columns
-          </button>
-          <button type="button" onClick={copyLink} className="border-border text-muted hover:text-text flex h-10 w-10 items-center justify-center rounded-sm border" aria-label={copied ? "Link copied" : "Copy link"}>
-            {copied ? <span className="text-success text-xs">✓</span> : <LinkIcon size={15} aria-hidden="true" />}
-          </button>
-          <button type="button" onClick={() => window.print()} className="border-border text-text flex h-10 items-center gap-1.5 rounded-sm border px-3 text-xs">
-            <Printer size={15} aria-hidden="true" /> <span className="hidden sm:inline">Print</span>
-          </button>
-          <button type="button" onClick={() => setShortcutsOpen(true)} className="border-border text-muted flex h-10 w-10 items-center justify-center rounded-sm border" aria-label="Cheatsheet shortcuts">?</button>
+      <div className="bg-bg sticky top-16 z-30">
+        {sections.length ? (
+          <div className="border-border border-b">
+            <PageContainer>
+              <Tabs
+                items={[
+                  ...sections.map((item) => ({
+                    value: item.slug,
+                    href: `/guides/${guide.slug}/${item.slug}`,
+                    label: `${item.title} · ${item.questionCount}`,
+                  })),
+                  {
+                    value: "cheatsheets",
+                    href: `/guides/${guide.slug}/cheatsheets`,
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Columns2 size={14} aria-hidden="true" />
+                        Cheatsheets
+                      </span>
+                    ),
+                  },
+                ]}
+                value="cheatsheets"
+              />
+            </PageContainer>
+          </div>
+        ) : null}
+        <div className="border-border cheatsheet-toolbar border-b">
+          <div className="mx-auto flex min-h-14 max-w-[1200px] items-center gap-2 px-4 sm:px-6 lg:px-8">
+            <nav aria-label="Breadcrumb" className="text-muted hidden min-w-0 flex-1 items-center gap-2 text-xs sm:flex">
+              <Link href="/guides" className="hover:text-text">Guides</Link>
+              <ChevronRight size={12} aria-hidden="true" />
+              <Link href={`/guides/${guide.slug}`} className="hover:text-text truncate">{guide.title}</Link>
+              <ChevronRight size={12} aria-hidden="true" />
+              <span className="text-text truncate">Cheatsheets</span>
+            </nav>
+            {headings.length ? (
+              <button type="button" onClick={() => setTocOpen((value) => !value)} className="border-border text-text flex h-10 items-center gap-1 rounded-sm border px-3 text-xs lg:hidden">
+                On this page <ChevronDown size={14} className={tocOpen ? "rotate-180" : ""} />
+              </button>
+            ) : null}
+            <select value={density} onChange={(event) => setCheatsheetDensity(event.target.value)} className="border-border bg-surface text-text h-10 rounded-sm border px-2 text-xs" aria-label="Text density">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </select>
+            <button type="button" onClick={toggleColumns} className={cn("hidden h-10 items-center gap-1 rounded-sm border px-3 text-xs md:flex", columns ? "border-accent bg-accent text-accent-contrast" : "border-border bg-surface text-text")} aria-pressed={columns}>
+              <Columns2 size={15} aria-hidden="true" /> Columns
+            </button>
+            <button type="button" onClick={copyLink} className="border-border text-muted hover:text-text flex h-10 w-10 items-center justify-center rounded-sm border" aria-label={copied ? "Link copied" : "Copy link"}>
+              {copied ? <span className="text-success text-xs">✓</span> : <LinkIcon size={15} aria-hidden="true" />}
+            </button>
+            <button type="button" onClick={() => window.print()} className="border-border text-text flex h-10 items-center gap-1.5 rounded-sm border px-3 text-xs">
+              <Printer size={15} aria-hidden="true" /> <span className="hidden sm:inline">Print</span>
+            </button>
+            <button type="button" onClick={() => setShortcutsOpen(true)} className="border-border text-muted flex h-10 w-10 items-center justify-center rounded-sm border" aria-label="Cheatsheet shortcuts">?</button>
+          </div>
         </div>
       </div>
 
-      {tocOpen ? (
+      {tocOpen && headings.length ? (
         <div className="border-border cheatsheet-mobile-toc bg-surface border-b px-4 py-3 lg:hidden">
           {headings.map((heading) => (
             <a key={heading.id} href={`#${heading.id}`} onClick={() => setTocOpen(false)} className={cn("text-muted block py-2 text-sm", heading.level === "h3" && "pl-4", activeId === heading.id && "text-accent")}>
@@ -190,27 +199,29 @@ export default function CheatsheetReader({
         </div>
       ) : null}
 
-      <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:px-8">
-        <aside className="cheatsheet-toc hidden lg:block">
-          <div className="border-border sticky top-32 rounded-md border p-4">
-            <p className="text-muted mb-3 text-xs uppercase tracking-widest">On this page</p>
-            <nav className="max-h-[calc(100vh-10rem)] overflow-y-auto">
-              {headings.map((heading) => (
-                <a
-                  key={heading.id}
-                  href={`#${heading.id}`}
-                  className={cn(
-                    "text-muted border-l-border block border-l py-1.5 pr-2 text-sm transition-colors",
-                    heading.level === "h3" ? "pl-5" : "pl-3",
-                    activeId === heading.id && "text-accent border-l-accent"
-                  )}
-                >
-                  {heading.text}
-                </a>
-              ))}
-            </nav>
-          </div>
-        </aside>
+      <div className={cn("mx-auto grid max-w-[1200px] gap-8 px-4 py-10 sm:px-6 lg:px-8", headings.length > 0 && "lg:grid-cols-[220px_minmax(0,1fr)]")}>
+        {headings.length > 0 ? (
+          <aside className="cheatsheet-toc hidden lg:block">
+            <div className="border-border sticky top-44 rounded-md border p-4">
+              <p className="text-muted mb-3 text-xs uppercase tracking-widest">On this page</p>
+              <nav className="max-h-[calc(100vh-13rem)] overflow-y-auto">
+                {headings.map((heading) => (
+                  <a
+                    key={heading.id}
+                    href={`#${heading.id}`}
+                    className={cn(
+                      "text-muted border-l-border block border-l py-1.5 pr-2 text-sm transition-colors",
+                      heading.level === "h3" ? "pl-5" : "pl-3",
+                      activeId === heading.id && "text-accent border-l-accent"
+                    )}
+                  >
+                    {heading.text}
+                  </a>
+                ))}
+              </nav>
+            </div>
+          </aside>
+        ) : null}
 
         <article className="min-w-0">
           <header className="cheatsheet-print-header border-border mb-8 border-b pb-7">

@@ -2,22 +2,30 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Home, LayoutDashboard, Search, UserRound } from "lucide-react";
+import { BookOpen, Brain, Columns2, Home, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { NAV_ITEMS } from "@/config/nav";
 
-const icons = {
-  home: Home,
-  "book-open": BookOpen,
-  search: Search,
-  "layout-dashboard": LayoutDashboard,
-};
+const MOBILE_ITEMS = [
+  { label: "Home", href: "/", icon: Home },
+  { label: "Guides", href: "/guides", icon: BookOpen },
+  { label: "Cheatsheets", href: "/cheatsheets", icon: Columns2 },
+  { label: "Practice", href: "/practice", icon: Brain },
+  { label: "Search", href: "/search", icon: Search, isSearch: true },
+];
 
-export default function MobileNav({ user }) {
+export default function MobileNav() {
   const pathname = usePathname();
-  const items = NAV_ITEMS.filter((item) =>
-    ["Home", "Guides", "Search", "Dashboard"].includes(item.label)
-  );
+
+  function isItemActive(href) {
+    if (href === "/") return pathname === "/";
+    if (href === "/cheatsheets") {
+      return pathname.startsWith("/cheatsheets") || pathname.includes("/cheatsheets");
+    }
+    if (href === "/guides") {
+      return pathname.startsWith("/guides") && !pathname.includes("/cheatsheets");
+    }
+    return pathname.startsWith(href);
+  }
 
   return (
     <nav
@@ -25,16 +33,19 @@ export default function MobileNav({ user }) {
       className="bg-surface/95 border-border fixed inset-x-0 bottom-0 z-40 border-t px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden"
     >
       <div className="grid grid-cols-5">
-        {items.map((item) => {
-          const Icon = icons[item.icon];
-          const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-          if (item.label === "Search") {
+        {MOBILE_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const active = isItemActive(item.href);
+          if (item.isSearch) {
             return (
               <button
                 key={item.label}
                 type="button"
                 onClick={() => window.dispatchEvent(new Event("open-search-palette"))}
-                className="text-muted flex min-h-14 flex-col items-center justify-center gap-1 rounded-sm text-[11px]"
+                className={cn(
+                  "text-muted flex min-h-14 flex-col items-center justify-center gap-1 rounded-sm text-[11px]",
+                  active && "text-accent"
+                )}
               >
                 <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
                 {item.label}
@@ -56,16 +67,6 @@ export default function MobileNav({ user }) {
             </Link>
           );
         })}
-        <Link
-          href={user ? "/dashboard" : "/signin"}
-          className={cn(
-            "text-muted flex min-h-14 flex-col items-center justify-center gap-1 rounded-sm text-[11px]",
-            pathname === "/dashboard" && "text-accent"
-          )}
-        >
-          <UserRound size={20} strokeWidth={1.8} aria-hidden="true" />
-          Account
-        </Link>
       </div>
     </nav>
   );

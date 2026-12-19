@@ -4,6 +4,7 @@ import { useState } from "react";
 import Modal from "@/components/ui/Modal";
 import { Input, Select } from "@/components/ui/Fields";
 import { useToast } from "@/components/ui/Toast";
+import { EmptyState } from "@/components/ui/Supporting";
 import { tagAction } from "@/server/actions/admin";
 
 export default function AdminTags({ tags: initialTags }) {
@@ -19,6 +20,15 @@ export default function AdminTags({ tags: initialTags }) {
     const result = await tagAction({ action, ...payload });
     if (result.ok) window.location.reload();
     else toast(result.error, "warning");
+  }
+
+  if (!tags.length) {
+    return (
+      <EmptyState
+        title="No tags yet"
+        description="Tags appear here once questions are tagged in the editor or via import."
+      />
+    );
   }
 
   return (

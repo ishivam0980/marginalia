@@ -57,7 +57,7 @@ export default async function PlansPage() {
               .filter((slug) => !GUIDE_REGISTRY.some((guide) => guide.slug === slug));
             return (
               <Card key={plan.id}>
-                <p className="text-muted text-xs">{plan.days.length} days · {plan.level}</p>
+                <p className="text-muted text-xs">{plan.days.length} {plan.days.length === 1 ? "day" : "days"} · {plan.level}</p>
                 <h3 className="font-heading text-text mt-3 text-xl font-semibold">{plan.title}</h3>
                 <p className="text-muted mt-2 text-sm leading-6">{plan.description}</p>
                 {comingSoon.length ? <p className="text-warning mt-3 text-xs">Includes coming-soon guides</p> : null}

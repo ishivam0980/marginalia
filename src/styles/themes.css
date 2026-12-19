@@ -1,5 +1,6 @@
 :root,
 html[data-theme="paper"] {
+  color-scheme: light;
   --bg: #f5f0e6;
   --surface: #fbf8f1;
   --surface-2: #ede5d6;
@@ -23,6 +24,7 @@ html[data-theme="paper"] {
 }
 
 html[data-theme="ink"] {
+  color-scheme: dark;
   --bg: #1a1816;
   --surface: #23201d;
   --surface-2: #2d2925;
@@ -46,6 +48,7 @@ html[data-theme="ink"] {
 }
 
 html[data-theme="terminal"] {
+  color-scheme: dark;
   --bg: #0c0f0c;
   --surface: #131813;
   --surface-2: #1a211a;
@@ -69,6 +72,7 @@ html[data-theme="terminal"] {
 }
 
 html[data-theme="sepia"] {
+  color-scheme: light;
   --bg: #eadfc8;
   --surface: #f1e8d4;
   --surface-2: #e0d2b6;

@@ -7,11 +7,17 @@ export default function PwaClient({ user }) {
   const [online, setOnline] = useState(true);
   const [waitingWorker, setWaitingWorker] = useState(null);
   const [installEvent, setInstallEvent] = useState(null);
+  const [installDismissed, setInstallDismissed] = useState(false);
   const [iosHint, setIosHint] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
-    window.queueMicrotask(() => setOnline(navigator.onLine));
+    window.queueMicrotask(() => {
+      setOnline(navigator.onLine);
+      if (sessionStorage.getItem("pwa-install-dismissed") === "true") {
+        setInstallDismissed(true);
+      }
+    });
     const ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
     if (ios && window.matchMedia("(display-mode: standalone)").matches === false) {
       window.queueMicrotask(() => setIosHint(true));
@@ -87,25 +93,35 @@ export default function PwaClient({ user }) {
     setInstallEvent(null);
   }
 
+  function dismissInstall() {
+    setInstallDismissed(true);
+    sessionStorage.setItem("pwa-install-dismissed", "true");
+  }
+
   return (
     <>
       {!online ? (
-        <div role="status" className="bg-warning text-accent-contrast fixed right-4 bottom-20 z-[85] rounded-sm px-3 py-2 text-xs shadow md:bottom-4">
+        <div role="status" className="bg-warning text-accent-contrast fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom)+0.5rem)] z-[85] rounded-sm px-3 py-2 text-xs shadow lg:bottom-4">
           Offline. Showing saved content.
         </div>
       ) : null}
       {waitingWorker ? (
-        <button type="button" onClick={refreshWorker} className="bg-accent text-accent-contrast fixed bottom-20 left-4 z-[85] h-11 rounded-sm px-4 text-sm md:bottom-4">
+        <button type="button" onClick={refreshWorker} className="bg-accent text-accent-contrast fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom)+0.5rem)] left-4 z-[85] h-10 rounded-sm px-4 text-xs shadow lg:bottom-4">
           Refresh new version
         </button>
       ) : null}
-      {installEvent && window.matchMedia("(display-mode: standalone)").matches === false ? (
-        <button type="button" onClick={installApp} className="bg-surface border-border text-text fixed right-4 bottom-32 z-[85] h-11 rounded-sm border px-4 text-sm md:bottom-16">
-          Install app
-        </button>
+      {installEvent && !installDismissed && window.matchMedia("(display-mode: standalone)").matches === false ? (
+        <div className="bg-surface border-border text-text fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom)+0.5rem)] z-[85] flex items-center gap-1 rounded-sm border p-1 shadow-sm lg:bottom-4">
+          <button type="button" onClick={installApp} className="hover:bg-surface-2 h-8 rounded-sm px-3 text-xs font-medium">
+            Install app
+          </button>
+          <button type="button" onClick={dismissInstall} aria-label="Dismiss install prompt" className="text-muted hover:text-text flex h-8 w-8 items-center justify-center rounded-sm text-sm">
+            ×
+          </button>
+        </div>
       ) : null}
       {iosHint ? (
-        <button type="button" onClick={() => setIosHint(false)} className="bg-surface border-border text-text fixed right-4 bottom-32 z-[85] max-w-[280px] rounded-sm border px-4 py-3 text-left text-xs md:bottom-16">
+        <button type="button" onClick={() => setIosHint(false)} className="bg-surface border-border text-text fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom)+0.5rem)] z-[85] max-w-[280px] rounded-sm border px-4 py-3 text-left text-xs shadow-sm lg:bottom-4">
           On iPhone or iPad: tap Share, then Add to Home Screen.
         </button>
       ) : null}

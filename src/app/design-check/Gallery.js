@@ -16,7 +16,6 @@ import Tooltip from "@/components/ui/Tooltip";
 import { useToast } from "@/components/ui/Toast";
 import { Skeleton, Spinner, ProgressRing, ProgressBar } from "@/components/ui/Feedback";
 import { EmptyState, Kbd, Avatar, Divider } from "@/components/ui/Supporting";
-import ThemeSwitcher from "@/components/layout/ThemeSwitcher";
 
 export default function Gallery() {
   const [modalOpen, setModalOpen] = useState(false);
@@ -25,13 +24,12 @@ export default function Gallery() {
   const { toast } = useToast();
 
   return (
-    <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-12 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-12 px-4 py-10 sm:px-6 lg:px-8">
       <header className="border-border flex flex-col gap-5 border-b pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-muted font-mono text-xs tracking-[0.18em] uppercase">Component gallery</p>
           <h1 className="font-heading text-text mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Design system</h1>
         </div>
-        <ThemeSwitcher />
       </header>
 
       <section className="grid gap-8 lg:grid-cols-2">
@@ -97,6 +95,6 @@ export default function Gallery() {
         <p className="text-muted text-sm leading-6">Dialog content remains inside the themed surface.</p>
         <div className="mt-5 flex justify-end"><Button onClick={() => setModalOpen(false)}>Done</Button></div>
       </Modal>
-    </main>
+    </div>
   );
 }

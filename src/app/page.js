@@ -59,19 +59,19 @@ export default async function Home() {
       <ContinueCard />
 
       <div className="border-border mt-12 grid grid-cols-2 border-y py-5 sm:grid-cols-4 sm:py-6">
-        <div className="border-border border-r px-3 sm:px-5">
+        <div className="border-border border-r px-3 pb-4 sm:px-5 sm:pb-0">
           <p className="font-heading text-text text-3xl font-semibold">{liveGuides.length}</p>
           <p className="text-muted mt-1 text-xs sm:text-sm">Live guides</p>
         </div>
-        <div className="border-border border-r px-3 sm:px-5">
+        <div className="border-border px-3 pb-4 sm:border-r sm:px-5 sm:pb-0">
           <p className="font-heading text-text text-3xl font-semibold">{totalQuestions}</p>
           <p className="text-muted mt-1 text-xs sm:text-sm">Questions</p>
         </div>
-        <div className="px-3 sm:px-5">
+        <div className="border-border border-t border-r px-3 pt-4 sm:border-t-0 sm:px-5 sm:pt-0">
           <p className="font-heading text-text text-3xl font-semibold">{totalSections}</p>
           <p className="text-muted mt-1 text-xs sm:text-sm">Sections</p>
         </div>
-        <div className="border-border mt-4 border-t px-3 pt-4 sm:mt-0 sm:border-t-0 sm:border-l sm:pt-0 sm:px-5">
+        <div className="border-border border-t px-3 pt-4 sm:border-t-0 sm:px-5 sm:pt-0">
           <p className="font-heading text-text text-3xl font-semibold">{totalCheatsheets}</p>
           <p className="text-muted mt-1 text-xs sm:text-sm">Cheatsheets</p>
         </div>

@@ -5,6 +5,15 @@ import PageContainer from "@/components/layout/PageContainer";
 import Card from "@/components/ui/Card";
 import { getAdminOverview } from "@/server/services/admin/content";
 
+function plainPreview(text = "") {
+  return text
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/[#*_~>\[\]]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export default async function AdminOverviewPage() {
   const session = await auth();
   if (!session?.user || session.user.role !== "admin") redirect("/");
@@ -34,7 +43,7 @@ export default async function AdminOverviewPage() {
           <h2 className="font-heading text-text text-xl font-semibold">Draft questions</h2>
           <div className="mt-4 divide-border divide-y">
             {overview.draftQuestions.length ? overview.draftQuestions.map((item) => (
-              <Link key={item.id} href={`/admin/questions/${item.id}`} className="text-text block py-3 text-sm line-clamp-2">{item.question}</Link>
+              <Link key={item.id} href={`/admin/questions/${item.id}`} className="text-text block py-3 text-sm line-clamp-2">{plainPreview(item.question)}</Link>
             )) : <p className="text-muted text-sm">No draft questions.</p>}
           </div>
         </Card>
@@ -42,7 +51,7 @@ export default async function AdminOverviewPage() {
           <h2 className="font-heading text-text text-xl font-semibold">Recently edited</h2>
           <div className="mt-4 divide-border divide-y">
             {overview.recent.length ? overview.recent.map((item) => (
-              <Link key={item.id} href={`/admin/questions/${item.id}`} className="text-text block py-3 text-sm line-clamp-2">{item.question}</Link>
+              <Link key={item.id} href={`/admin/questions/${item.id}`} className="text-text block py-3 text-sm line-clamp-2">{plainPreview(item.question)}</Link>
             )) : <p className="text-muted text-sm">No recent edits.</p>}
           </div>
         </Card>

@@ -36,9 +36,9 @@ export default async function SignInPage({ searchParams }) {
     <PageContainer className="grid min-h-[calc(100vh-9rem)] items-center gap-10 py-12 lg:grid-cols-[1fr_420px]">
       <div className="hidden lg:block">
         <p className="text-accent font-mono text-xs tracking-[0.18em] uppercase">Your study desk</p>
-        <h1 className="font-heading text-text mt-5 max-w-2xl text-6xl leading-[0.98] font-semibold tracking-tight">
+        <p className="font-heading text-text mt-5 max-w-2xl text-6xl leading-[0.98] font-semibold tracking-tight">
           Keep your preparation close.
-        </h1>
+        </p>
         <p className="text-muted mt-6 max-w-lg text-lg leading-8">
           Save progress, revisit difficult answers and return to the right guide when the time comes.
         </p>

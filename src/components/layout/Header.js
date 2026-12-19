@@ -52,6 +52,7 @@ export default function Header({ user }) {
           {user ? (
             <Popover
               label={user.name || user.email}
+              icon={<Avatar src={user.image} name={user.name || user.email} size="sm" className="h-6 w-6 text-[10px]" />}
               buttonClassName="border-border bg-surface text-text hover:bg-surface-2 px-2"
               align="right"
             >
@@ -105,18 +106,17 @@ export default function Header({ user }) {
                 </Link>
               ) : null}
               <div className="border-border mt-1 border-t pt-1">
-                <ThemeSwitcher />
+                <form action={handleSignOut}>
+                  <button type="submit" role="menuitem" className="text-danger hover:bg-surface-2 w-full rounded-sm px-3 py-2.5 text-left text-sm">
+                    Sign out
+                  </button>
+                </form>
               </div>
-              <form action={handleSignOut}>
-                <button type="submit" role="menuitem" className="text-danger hover:bg-surface-2 w-full rounded-sm px-3 py-2.5 text-left text-sm">
-                  Sign out
-                </button>
-              </form>
             </Popover>
           ) : (
             <Link
               href="/signin"
-              className="bg-accent text-accent-contrast border-accent hidden h-11 items-center rounded-sm border px-4 text-sm font-medium sm:inline-flex"
+              className="bg-accent text-accent-contrast border-accent inline-flex h-10 items-center rounded-sm border px-3 text-xs font-medium sm:h-11 sm:px-4 sm:text-sm"
             >
               Sign in
             </Link>
